@@ -1,0 +1,54 @@
+/*
+ * Karusel produktů bez JS (náhrada slicku): vodorovný posun se scroll-snap.
+ * Použití: skupiny produktů na HP (#products-<id>) a související/alternativní produkty na detailu.
+ * Na mobilu karusel, od 1024 px mřížka. Šipky (volitelně) doplní JS později – posun funguje i bez nich (prst, trackpad, klávesnice).
+ * Žádný layout shift: šířka karet je daná CSS, nic se nepřepočítává po načtení.
+ */
+@layer components {
+  body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) {
+    --karusel-karta: 78%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--karusel-karta);
+    gap: var(--space-m);
+    padding: 0 0 var(--space-s);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) > .product {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  /* detail: Shoptet ukazuje jen část souvisejících a zbytek stránkuje – v karuselu zobrazit vše, stránkování skrýt */
+  body.blank-mode-css .products-block.products-additional > .product:is(.related-sm-screen-hide, .inactive) {
+    display: block;
+  }
+  body.blank-mode-css .products-block.products-additional ~ .browse-p {
+    display: none;
+  }
+
+  @media (min-width: 600px) {
+    body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) {
+      --karusel-karta: 45%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) {
+      scroll-behavior: smooth;
+    }
+  }
+}
