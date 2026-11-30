@@ -11,3 +11,6 @@ playwright-report/
 # Interní podklady – nepatří do veřejného repa
 CHROAST_BRIEF.md
 docs/internal/
+
+# Lokální nastavení Claude Code (hooky výkazu času)
+.claude/
