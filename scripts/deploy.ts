@@ -39,11 +39,12 @@ function commit(): string {
 }
 
 function hlavicka(sha: string): string {
-  const css = `https://cdn.jsdelivr.net/gh/${REPO}@${sha}/dist/chroast.css`;
+  const zaklad = `https://cdn.jsdelivr.net/gh/${REPO}@${sha}/dist/`;
   return [
     `<!-- Chroast šablona ${sha.slice(0, 7)} – spravuje scripts/deploy.ts, ručně neupravovat -->`,
     `<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>`,
-    `<link rel="stylesheet" href="${css}">`,
+    `<link rel="stylesheet" href="${zaklad}chroast.css">`,
+    `<script src="${zaklad}chroast.js" defer></script>`,
   ].join("\n");
 }
 

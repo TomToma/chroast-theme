@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
     "lightningcss": "^1.28.2",
     "playwright": "^1.49.1",
     "postcss": "^8.4.49",

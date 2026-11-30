@@ -1,0 +1,86 @@
+/*
+ * Karta produktu – FUNKČNÍ základ přepínače gramáže a tlačítka (vzhled doplníme podle Figmy).
+ * Rezervace místa: wrapper gramáží a nástroje mají min-height už před spuštěním JS → bez layout shiftu.
+ */
+@layer components {
+  body.blank-mode-css .products .p .widget-parameter-wrapper {
+    min-height: calc(var(--tap-min) + 1.5em); /* volby + řádek ceny/kg */
+  }
+  body.blank-mode-css .products .p .p-tools {
+    min-height: var(--tap-min);
+  }
+
+  /* po vylepšení skrýt původní odkazy gramáží a tlačítko Detail (stejný cíl jako název produktu) */
+  body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
+  body.blank-mode-css .p-tools.ch-enhanced > a.btn {
+    display: none;
+  }
+
+  body.blank-mode-css .ch-gramaz {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css .ch-gramaz__volba {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-gramaz__volba input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  body.blank-mode-css .ch-gramaz__volba:has(input:checked) {
+    border-color: var(--c-black);
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css .ch-gramaz__volba:has(input:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  body.blank-mode-css .ch-gramaz__volba:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  body.blank-mode-css .ch-cena-kg {
+    min-height: 1.5em;
+    margin: var(--space-2xs) 0 0;
+    font-size: var(--fs-s);
+    color: var(--c-text-muted);
+  }
+
+  body.blank-mode-css .ch-do-kosiku {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: var(--tap-min);
+    padding: 0 var(--space-m);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-black);
+    color: var(--c-white);
+    font-weight: var(--fw-bold);
+  }
+  body.blank-mode-css .ch-do-kosiku__cena:not(:empty)::after {
+    content: "|";
+    margin-left: var(--space-s);
+    opacity: 0.6;
+  }
+  body.blank-mode-css .ch-do-kosiku:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
