@@ -37,13 +37,16 @@ async function pripravKontext(ctx: BrowserContext) {
     await ctx.route("**/chroast-theme@*/dist/chroast.css", (r) => r.fulfill({ contentType: "text/css", body: dist("chroast.css") }));
     await ctx.route("**/chroast-theme@*/dist/chroast.js", (r) => r.fulfill({ contentType: "text/javascript", body: dist("chroast.js") }));
     await ctx.route("**/chroast-theme@*/dist/variants.json", (r) => r.fulfill({ contentType: "application/json", body: dist("variants.json") }));
+    await ctx.route("**/chroast-theme@*/dist/fonts/*", (r) =>
+      r.fulfill({ contentType: "font/woff2", body: readFileSync(join(ROOT, "dist", "fonts", new URL(r.request().url()).pathname.split("/").pop()!)) }),
+    );
   }
   await ctx.addInitScript(() => {
     const w = window as any;
     w.__cls = 0;
     w.__lcp = 0;
     new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) w.__cls += e.value;
+      for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) { w.__cls += e.value; (w.__zdroje ||= []).push(+e.value.toFixed(3) + " " + (e.sources || []).map((s: any) => s.node ? (s.node.id || String(s.node.className || s.node.nodeName)).slice(0, 30) : "?").join(",")); }
     }).observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) w.__lcp = e.startTime;
@@ -66,7 +69,7 @@ const MERENI = `(() => {
     return { sku: q("sku"), price: Number(q("price")) };
   });
   return {
-    cls: window.__cls, lcp: Math.round(window.__lcp), rolujeDoStrany,
+    zdroje: window.__zdroje || [], cls: window.__cls, lcp: Math.round(window.__lcp), rolujeDoStrany,
     h1: document.querySelectorAll("h1").length,
     popupy: vis(".popup-widget") + vis(".user-action-in > div"),
     product: document.querySelectorAll('[itemtype$="schema.org/Product"]').length,
@@ -112,7 +115,7 @@ try {
       const m: any = await page.evaluate(MERENI);
 
       if (jsChyby.length) fail(kde, `JS chyby: ${jsChyby.slice(0, 2).join(" | ")}`);
-      if (m.cls >= 0.1) fail(kde, `CLS ${m.cls.toFixed(3)} ≥ 0,1`);
+      if (m.cls >= 0.1) fail(kde, `CLS ${m.cls.toFixed(3)} ≥ 0,1 (${m.zdroje.join(" | ")})`);
       if (m.rolujeDoStrany) fail(kde, "stránka roluje do strany");
       // známá výjimka: prázdný košík má od Shoptetu h1.sr-only + h1 „košík je prázdný“ (HTML nelze měnit, /kosik/ je v robots.txt zakázaný)
       const maxH1 = s.nazev === "košík" ? 2 : 1;

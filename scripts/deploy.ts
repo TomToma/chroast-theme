@@ -43,6 +43,9 @@ function hlavicka(sha: string): string {
   return [
     `<!-- Chroast šablona ${sha.slice(0, 7)} – spravuje scripts/deploy.ts, ručně neupravovat -->`,
     `<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>`,
+    // hlavní písmo (Dosis) – čeština potřebuje latin i latin-ext
+    `<link rel="preload" href="${zaklad}fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="preload" href="${zaklad}fonts/dosis-latin-ext.woff2" as="font" type="font/woff2" crossorigin>`,
     `<link rel="stylesheet" href="${zaklad}chroast.css">`,
     `<script src="${zaklad}chroast.js" defer></script>`,
   ].join("\n");

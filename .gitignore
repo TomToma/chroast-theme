@@ -16,3 +16,7 @@ docs/internal/
 .claude/
 vendor/
 POZNAMKY.md
+
+# Ilustrace a logo z nevydaného návrhu – do veřejného repa až při spuštění
+assets/ilustrace/
+assets/ikony/logo.svg

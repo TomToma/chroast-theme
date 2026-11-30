@@ -27,13 +27,14 @@
     margin: 0 0 var(--space-s);
     font-family: var(--font-heading);
     font-weight: var(--fw-bold);
-    line-height: var(--lh-tight);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
     text-transform: uppercase;
     text-wrap: balance;
   }
-  body.blank-mode-css h1 { font-size: var(--fs-xxl); }
-  body.blank-mode-css h2 { font-size: var(--fs-xl); }
-  body.blank-mode-css h3 { font-size: var(--fs-l); }
+  body.blank-mode-css h1 { font-size: var(--fs-h1); }
+  body.blank-mode-css h2 { font-size: var(--fs-h2); }
+  body.blank-mode-css h3 { font-size: var(--fs-h3); }
   body.blank-mode-css :is(h4, h5, h6) { font-size: var(--fs-m); }
 
   body.blank-mode-css :is(p, ul, ol, dl, figure, blockquote, table) {

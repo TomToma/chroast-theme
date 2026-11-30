@@ -4,6 +4,7 @@
  */
 @layer shoptet-states, tokens, reset, layout, components, pages, utilities;
 
+@import "./base/fonts.css";
 @import "./base/shoptet-states.css";
 @import "./base/tokens.css";
 @import "./base/reset.css";
