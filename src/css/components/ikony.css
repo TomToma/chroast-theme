@@ -1,0 +1,40 @@
+/*
+ * Ikony z Figmy na místech, kde je dřív kreslil ikonový font Shoptetu (v Blank módu vypnutý).
+ * Jen ikona – rozvržení, velikosti prvků a vzhled hlavičky řešíme až podle Figmy (Dev sedadlo).
+ * Technika: ::before s mask-image (proměnné z ikony-data.css) → barva = currentColor, pevná velikost = bez posunu layoutu.
+ */
+@layer components {
+  body.blank-mode-css :is(
+      a.toggle-window[data-target="cart"],
+      a.toggle-window[data-target="login"],
+      a.toggle-window[data-target="search"],
+      a.toggle-window[data-target="navigation"]
+    )::before,
+  body.blank-mode-css .submenu-arrow::before,
+  body.blank-mode-css .site-msg .close::before,
+  body.blank-mode-css .ch-do-kosiku__text::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: var(--ikona-velikost, 1.5rem);
+    height: var(--ikona-velikost, 1.5rem);
+    vertical-align: middle;
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+
+  /* hlavička */
+  body.blank-mode-css a.toggle-window[data-target="cart"] { --ikona: var(--ikona-kosik); }
+  body.blank-mode-css a.toggle-window[data-target="login"] { --ikona: var(--ikona-ucet); }
+  body.blank-mode-css a.toggle-window[data-target="search"] { --ikona: var(--ikona-hledat); }
+  body.blank-mode-css a.toggle-window[data-target="navigation"] { --ikona: var(--ikona-menu); }
+  body.blank-mode-css.navigation-window-visible a.toggle-window[data-target="navigation"] { --ikona: var(--ikona-zavrit); }
+
+  /* šipka podmenu, zavření informační lišty */
+  body.blank-mode-css .submenu-arrow { --ikona: var(--ikona-sipka-dolu); --ikona-velikost: 1rem; }
+  body.blank-mode-css .site-msg .close { --ikona: var(--ikona-zavrit); --ikona-velikost: 1.25rem; cursor: pointer; }
+
+  /* tlačítko Do košíku na kartě */
+  body.blank-mode-css .ch-do-kosiku__text { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  body.blank-mode-css .ch-do-kosiku__text::before { --ikona: var(--ikona-kosik); --ikona-velikost: 1.25rem; }
+}

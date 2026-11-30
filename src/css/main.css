@@ -7,6 +7,8 @@
 @import "./base/fonts.css";
 @import "./base/shoptet-states.css";
 @import "./base/tokens.css";
+@import "./base/ikony-data.css";
 @import "./base/reset.css";
 @import "./components/karta.css";
 @import "./components/karusel.css";
+@import "./components/ikony.css";

@@ -44,6 +44,15 @@ const zdroj = postcss.parse(await nactiCss());
 const vystup = postcss.root();
 let pocet = 0;
 
+// 1. průchod: všechny selektory, které něco skrývají
+const skryteSelektory: string[] = [];
+zdroj.walkRules((rule: Rule) => {
+  const skryva = rule.nodes.some(
+    (n: any) => n.type === "decl" && n.prop === "display" && n.value.replace(/\s*!important/, "") === "none",
+  );
+  if (skryva) skryteSelektory.push(...rule.selectors.map((s) => s.trim()));
+});
+
 zdroj.walkRules((rule: Rule) => {
   // keyframes apod. přeskočit
   if (rule.parent?.type === "atrule" && /keyframes/.test((rule.parent as any).name)) return;
@@ -51,7 +60,10 @@ zdroj.walkRules((rule: Rule) => {
   if (!decls.length) return;
   const skryva = decls.some((d: any) => d.value.replace(/\s*!important/, "") === "none" || d.value.startsWith("hidden"));
   const stavovy = STAVY.test(rule.selector);
-  if (!skryva && !stavovy) return;
+  // „zase ukaž“ bez stavové třídy: selektor je zpřesněním skrytého selektoru
+  // (např. skryto .top-navigation-bar .container>div → ukázat …>div.top-navigation-tools)
+  const zpresnuje = !skryva && rule.selectors.some((s) => skryteSelektory.some((h) => s.startsWith(h) && s.length > h.length));
+  if (!skryva && !stavovy && !zpresnuje) return;
 
   const nove = postcss.rule({ selector: rule.selectors.map(sPrefixem).join(",\n") });
   for (const d of decls) nove.append(d.clone());

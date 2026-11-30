@@ -124,4 +124,17 @@ for (const [nazev, v] of Object.entries(vysledky)) {
   console.log(`  ${nazev.padEnd(22)} ${String(v.pocet).padStart(3)} prvků  ${(obsah.length / 1024).toFixed(1)} kB  ${v.viewBox.map(Math.round).join("×")}`);
 }
 writeFileSync(join(ROOT, "dist", "ikony.svg"), `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${symboly.join("")}</svg>\n`);
+
+// UI ikony jako CSS proměnné (data URI) pro mask-image → barva z currentColor, žádné další požadavky na síť
+const promenne = Object.entries(vysledky)
+  .filter(([nazev, v]) => nazev.startsWith("ikona-") && v.pocet && !v.defs)
+  .map(([nazev]) => {
+    const soubor = readFileSync(join(ROOT, "assets", "ikony", `${nazev}.svg`), "utf8").trim().replace(/currentColor/g, "#000");
+    return `    --${nazev}: url("data:image/svg+xml,${encodeURIComponent(soubor).replace(/'/g, "%27")}");`;
+  });
+writeFileSync(
+  join(ROOT, "src", "css", "base", "ikony-data.css"),
+  `/* GENEROVÁNO scripts/extract-icons.ts – ručně neupravovat. UI ikony z Figmy jako data URI pro mask-image. */\n@layer tokens {\n  :root {\n${promenne.join("\n")}\n  }\n}\n`,
+);
+console.log(`src/css/base/ikony-data.css: ${promenne.length} ikon`);
 console.log(`dist/ikony.svg: ${symboly.length} symbolů`);

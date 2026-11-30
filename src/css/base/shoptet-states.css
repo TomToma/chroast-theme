@@ -2,13 +2,17 @@
  * GENEROVÁNO scripts/extract-shoptet-states.ts – ručně neupravovat.
  * Pravidla viditelnosti z CSS Shoptetu (Classic, main-11): výchozí skrytí a stavové třídy Shoptet JS.
  * Zdroj: https://cdn.myshoptet.com/prj/dist/master/shop/dist/main-11.less.a5b6130dbfbdd2f3e708.css
- * Pravidel: 284
+ * Pravidel: 350
  */
 @layer shoptet-states {
   body.blank-mode-css audio:not([controls]) {display:none
   }
   body.blank-mode-css [hidden],
   body.blank-mode-css template {display:none
+  }
+  body.blank-mode-css .carousel-inner>.item>a>img,
+  body.blank-mode-css .carousel-inner>.item>img,
+  body.blank-mode-css .img-responsive {display:block
   }
   body.blank-mode-css .collapse {display:none
   }
@@ -20,6 +24,9 @@
   }
   body.blank-mode-css .dropdown-menu {display:none
   }
+  body.blank-mode-css .dropdown-menu>li>a,
+  body.blank-mode-css .dropdown-menu>li>span {display:block
+  }
   body.blank-mode-css .open>.dropdown-menu {display:block
   }
   body.blank-mode-css .carousel-inner>.item {display:none
@@ -27,6 +34,13 @@
   body.blank-mode-css .carousel-inner>.active,
   body.blank-mode-css .carousel-inner>.next,
   body.blank-mode-css .carousel-inner>.prev {display:block
+  }
+  body.blank-mode-css .carousel-control .glyphicon-chevron-left,
+  body.blank-mode-css .carousel-control .glyphicon-chevron-right,
+  body.blank-mode-css .carousel-control .icon-next,
+  body.blank-mode-css .carousel-control .icon-prev {display:inline-block
+  }
+  body.blank-mode-css .carousel-indicators li {display:inline-block
   }
   body.blank-mode-css .hide {display:none!important
   }
@@ -174,6 +188,12 @@
   }
   body.blank-mode-css .ui-datepicker {display:none
   }
+  body.blank-mode-css .ui-datepicker .ui-datepicker-next span,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-prev span {display:block
+  }
+  body.blank-mode-css .ui-datepicker td a,
+  body.blank-mode-css .ui-datepicker td span {display:block
+  }
   body.blank-mode-css .select2-search--dropdown.select2-search--hide {display:none
   }
   body.blank-mode-css .select2-container--default.select2-container--disabled .select2-selection--single .select2-selection__clear {display:none
@@ -201,6 +221,100 @@
   }
   body.blank-mode-css iframe[name=google_conversion_frame] {display:none
   }
+  body.blank-mode-css #categories .expandable>.topic>a>span:before,
+  body.blank-mode-css #categories .expandable>a>span:before,
+  body.blank-mode-css #cboxClose:before,
+  body.blank-mode-css #cboxNext:before,
+  body.blank-mode-css #cboxPrevious:before,
+  body.blank-mode-css .advanced-parameter-inner:before,
+  body.blank-mode-css .browse-p .p-next:before,
+  body.blank-mode-css .browse-p .p-prev:before,
+  body.blank-mode-css .btn.add-to-cart-button:before,
+  body.blank-mode-css .btn.btn-arrow-down.btn-after:after,
+  body.blank-mode-css .btn.btn-arrow-down:before,
+  body.blank-mode-css .btn.btn-arrow-left.btn-after:after,
+  body.blank-mode-css .btn.btn-arrow-left:before,
+  body.blank-mode-css .btn.btn-arrow-right.btn-after:after,
+  body.blank-mode-css .btn.btn-arrow-right:before,
+  body.blank-mode-css .btn.btn-arrow-up.btn-after:after,
+  body.blank-mode-css .btn.btn-arrow-up:before,
+  body.blank-mode-css .btn.btn-cart:before,
+  body.blank-mode-css .btn.btn-cofidis.btn-after:after,
+  body.blank-mode-css .btn.btn-cofidis:before,
+  body.blank-mode-css .btn.btn-login.btn-after:after,
+  body.blank-mode-css .btn.btn-login:before,
+  body.blank-mode-css .btn.cart-count:before,
+  body.blank-mode-css .btn.express-checkout-button:before,
+  body.blank-mode-css .btn.next-step-forward:after,
+  body.blank-mode-css .carousel-control:before,
+  body.blank-mode-css .cart-toggle-unselected-options:after,
+  body.blank-mode-css .cart-widget-button .btn:after,
+  body.blank-mode-css .cart-widget-product-delete button:before,
+  body.blank-mode-css .cart-xyDiscount__icon:before,
+  body.blank-mode-css .chevron-after:after,
+  body.blank-mode-css .close-after:after,
+  body.blank-mode-css .contact-box ul li>span:before,
+  body.blank-mode-css .discount-coupon:before,
+  body.blank-mode-css .empty-content-404 h2:after,
+  body.blank-mode-css .empty-content-category h2:after,
+  body.blank-mode-css .extra.delivery:before,
+  body.blank-mode-css .extra.discount:before,
+  body.blank-mode-css .extra.gift:before,
+  body.blank-mode-css .form-group .rating-star:before,
+  body.blank-mode-css .goToTop__button:before,
+  body.blank-mode-css .image360:after,
+  body.blank-mode-css .instagram-follow-btn>span:before,
+  body.blank-mode-css .link-icon:before,
+  body.blank-mode-css .menu-helper:after,
+  body.blank-mode-css .navigation-close:before,
+  body.blank-mode-css .navigation-home-icon-wrapper:before,
+  body.blank-mode-css .p-thumbnails .thumbnail-next:before,
+  body.blank-mode-css .p-thumbnails .thumbnail-prev:before,
+  body.blank-mode-css .pagination__link--next:before,
+  body.blank-mode-css .pagination__link--prev:before,
+  body.blank-mode-css .quantity .decrease:before,
+  body.blank-mode-css .quantity .increase:before,
+  body.blank-mode-css .remove-item-placeholder:before,
+  body.blank-mode-css .remove-item:before,
+  body.blank-mode-css .responsive-tools>a:before,
+  body.blank-mode-css .search-whisperer-category em:before,
+  body.blank-mode-css .show-related:after,
+  body.blank-mode-css .show360image:after,
+  body.blank-mode-css .shp-icon,
+  body.blank-mode-css .site-msg .close:before,
+  body.blank-mode-css .subcategories li a:before,
+  body.blank-mode-css .submenu-arrow:after,
+  body.blank-mode-css .top-navigation-bar .dropdown .caret:before,
+  body.blank-mode-css .top-navigation-contacts a.project-email:before,
+  body.blank-mode-css .top-navigation-contacts a.project-phone:before,
+  body.blank-mode-css .top-navigation-menu-trigger:before,
+  body.blank-mode-css .xyDiscount__icon:before,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .add-comment .comment-icon:before,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .add-comment .rating-icon:before,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .stars a:before,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .stars span:before,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--on) .star:before,
+  body.blank-mode-css :where(.ums_forms_redesign--off) .co-box h4:before,
+  body.blank-mode-css :where(.ums_forms_redesign--on) .form-group .msg-error:before,
+  body.blank-mode-css :where(.ums_forms_redesign--on) :where(.cart-content) .co-box h2:before,
+  body.blank-mode-css a.btn.add-to-cart-button:before,
+  body.blank-mode-css a.btn.btn-arrow-down.btn-after:after,
+  body.blank-mode-css a.btn.btn-arrow-down:before,
+  body.blank-mode-css a.btn.btn-arrow-left.btn-after:after,
+  body.blank-mode-css a.btn.btn-arrow-left:before,
+  body.blank-mode-css a.btn.btn-arrow-right.btn-after:after,
+  body.blank-mode-css a.btn.btn-arrow-right:before,
+  body.blank-mode-css a.btn.btn-arrow-up.btn-after:after,
+  body.blank-mode-css a.btn.btn-arrow-up:before,
+  body.blank-mode-css a.btn.btn-cart:before,
+  body.blank-mode-css a.btn.btn-cofidis.btn-after:after,
+  body.blank-mode-css a.btn.btn-cofidis:before,
+  body.blank-mode-css a.btn.btn-login.btn-after:after,
+  body.blank-mode-css a.btn.btn-login:before,
+  body.blank-mode-css a.btn.cart-count:before,
+  body.blank-mode-css a.btn.express-checkout-button:before,
+  body.blank-mode-css a.social-icon:before {display:inline-block
+  }
   body.blank-mode-css .tab-content>.tab-pane {display:none
   }
   body.blank-mode-css .tab-content>.active {display:block
@@ -217,6 +331,16 @@
   }
   body.blank-mode-css .sidebar.sidebar-left .sidebar-inner.visible {display:block
   }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .sidebar-indented .content {display:flex
+  }
+  }
+  body.blank-mode-css .menu-helper ul li,
+  body.blank-mode-css .navigation-in ul li {display:block
+  }
+  body.blank-mode-css .menu-helper ul li a,
+  body.blank-mode-css .navigation-in ul li a {display:block
   }
   body.blank-mode-css .menu-helper ul li.appended-category,
   body.blank-mode-css .navigation-in ul li.appended-category {display:none
@@ -244,14 +368,36 @@
   }
   body.blank-mode-css .submenu-visible .navigation-in ul li.splitted {display:none
   }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li {display:flex
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li>a img {display:block
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li>div {display:flex
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li>div>ul {display:inline-block
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li>div>ul>li {display:inline-block
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li>div>ul>li>a {display:inline
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>ul>li.has-third-level>a {display:block
+  }
   body.blank-mode-css .navigation-in>ul>li.ext>a>span {display:none
   }
   body.blank-mode-css .submenu-visible .navigation-in>ul>li.ext.exp>ul {display:flex
   }
+  }
+  body.blank-mode-css .navigation-buttons>a[data-target=cart] i {display:block
+  }
+  @media (min-width:768px) {
   body.blank-mode-css .navigation-buttons>a[data-target=navigation] {display:none
   }
   }
   body.blank-mode-css .navigation-close {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .navigation-close:before {display:block
+  }
   }
   body.blank-mode-css .navigationActions__submenu__item--active:before {display:inline-block
   }
@@ -327,6 +473,8 @@
   }
   body.blank-mode-css .update-preview-active:after {display:flex
   }
+  body.blank-mode-css .quantity-discounts__item {display:flex
+  }
   body.blank-mode-css .tooltip_bubble {visibility:hidden
   }
   body.blank-mode-css .tooltip_bubble--hidden {display:none
@@ -350,12 +498,25 @@
   }
   body.blank-mode-css :where(.ums_forms_redesign--off) .watchdog-row #watchdog-reset {display:none
   }
+  body.blank-mode-css .link-icons {display:flex
+  }
+  body.blank-mode-css .link-icon:before {display:block
+  }
   @media (max-width:991px) {
   body.blank-mode-css .link-icon.print {display:none
   }
   }
   body.blank-mode-css #cboxCurrent,
   body.blank-mode-css #cboxTitle {display:none!important
+  }
+  body.blank-mode-css .pagination__list {display:flex
+  }
+  body.blank-mode-css .pagination .pagination__link,
+  body.blank-mode-css .pagination__currentPage {display:flex
+  }
+  body.blank-mode-css .pagination-wrapper {display:flex
+  }
+  body.blank-mode-css .pagination-wrapper .pagination {display:flex
   }
   body.blank-mode-css #footer .contact-box>img,
   body.blank-mode-css #footer .contact-box>strong {display:none
@@ -367,6 +528,8 @@
   body.blank-mode-css .checkout-box .box.box-sm {visibility:hidden
   }
   body.blank-mode-css .checkout-box .box.box-sm.visible {visibility:visible
+  }
+  body.blank-mode-css .quantity input {display:inline-block
   }
   body.blank-mode-css .decrease__sign,
   body.blank-mode-css .increase__sign {display:none
@@ -380,7 +543,23 @@
   body.blank-mode-css .admin-bar {display:none
   }
   @media (min-width:992px) {
+  body.blank-mode-css .admin-bar ul li a,
+  body.blank-mode-css .admin-bar ul li span {display:block
+  }
+  body.blank-mode-css .admin-bar .container>ul {display:flex
+  }
+  body.blank-mode-css .admin-bar .container>ul:after,
+  body.blank-mode-css .admin-bar .container>ul:before {display:table
+  }
+  body.blank-mode-css .admin-bar .container>ul li.hover>ul,
+  body.blank-mode-css .admin-bar .container>ul li:hover>ul {display:block
+  }
+  body.blank-mode-css .admin-bar .container>ul>li {display:block
+  }
   body.blank-mode-css .admin-bar .container>ul>li ul {display:none
+  }
+  body.blank-mode-css .admin-bar .container>a,
+  body.blank-mode-css .admin-bar .container>span {display:block
   }
   }
   body.blank-mode-css .cpost-delivery-point-opening-hours {display:none
@@ -401,13 +580,24 @@
   }
   body.blank-mode-css .search-whisperer {display:none
   }
+  body.blank-mode-css .search-whisperer ul li a {display:flex
+  }
+  body.blank-mode-css .search-whisperer .p-info span {display:block
+  }
+  body.blank-mode-css .search-whisperer .p-info span span {display:inline
+  }
   body.blank-mode-css .search-whisperer.active {display:block
+  }
+  body.blank-mode-css .search-whisperer-documents a {display:flex
   }
   body.blank-mode-css .discussion-wrapper.unveiled .add-comment,
   body.blank-mode-css .rate-wrapper.unveiled .add-comment {display:none
   }
   body.blank-mode-css .discussion-wrapper.unveiled .vote-content .add-comment,
   body.blank-mode-css .rate-wrapper.unveiled .vote-content .add-comment {display:inline-block
+  }
+  body.blank-mode-css .footer .vote-wrap a,
+  body.blank-mode-css .sidebar .vote-wrap a {display:block
   }
   body.blank-mode-css :where(.ums_discussion_rating_forms--on) .footer .vote-rating:not(:has(.vote-name)) .vote-delimeter,
   body.blank-mode-css :where(.ums_discussion_rating_forms--on) .sidebar .vote-rating:not(:has(.vote-name)) .vote-delimeter {display:none
@@ -443,9 +633,33 @@
   }
   body.blank-mode-css .btn.unveil-button {display:none
   }
+  @media (max-width:767px) {
+  body.blank-mode-css #content .btn.unveil-button,
+  body.blank-mode-css #footer .btn.unveil-button {display:block
+  }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css #content .btn.unveil-button,
+  body.blank-mode-css #footer .btn.unveil-button {display:inline-block
+  }
+  }
   body.blank-mode-css #content .sidebar .btn.unveil-button {display:none
   }
   body.blank-mode-css .content .filter-section-button {display:none
+  }
+  @media (min-width:480px) {
+  body.blank-mode-css #content .filter-section:after,
+  body.blank-mode-css #content .filter-section:before,
+  body.blank-mode-css #footer .filter-section:after,
+  body.blank-mode-css #footer .filter-section:before {display:table
+  }
+  }
+  @media (min-width:1200px) {
+  body.blank-mode-css #content .filter-section:after,
+  body.blank-mode-css #content .filter-section:before,
+  body.blank-mode-css #footer .filter-section:after,
+  body.blank-mode-css #footer .filter-section:before {display:table
+  }
   }
   body.blank-mode-css #category-filter-hover,
   body.blank-mode-css .content .sidebar #category-filter-hover {display:none
@@ -516,6 +730,18 @@
   }
   body.blank-mode-css .ui-datepicker .ui-corner-all .ui-icon {display:none
   }
+  body.blank-mode-css .ui-datepicker .ui-datepicker-next,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-next-hover,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-prev,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-prev-hover {display:table
+  }
+  body.blank-mode-css .ui-datepicker .ui-datepicker-next-hover:after,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-next:after,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-prev-hover:after,
+  body.blank-mode-css .ui-datepicker .ui-datepicker-prev:after {display:table-cell
+  }
+  body.blank-mode-css .country-flags {display:flex
+  }
   body.blank-mode-css .country-flag {display:none
   }
   body.blank-mode-css .country-flag.selected,
@@ -574,6 +800,25 @@
   }
   body.blank-mode-css .express-checkout__result-button.btn-conversion:after {display:none
   }
+  body.blank-mode-css .banner-content .banner-content-in {display:table
+  }
+  body.blank-mode-css .banner-content .banner-content-in>div {display:table-cell
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .banner-content .banner-content-in>div>div {display:table
+  }
+  body.blank-mode-css .banner-content .banner-content-in>div>div span,
+  body.blank-mode-css .banner-content .banner-content-in>div>div strong {display:table-cell
+  }
+  }
+  body.blank-mode-css .banner-category a,
+  body.blank-mode-css .banner-footer a,
+  body.blank-mode-css .banner-wrapper a,
+  body.blank-mode-css .banners-content a,
+  body.blank-mode-css .footer-banner a {display:inline-block
+  }
+  body.blank-mode-css .banners-footer {display:flex
+  }
   body.blank-mode-css .extended-banner-link:empty,
   body.blank-mode-css .extended-banner-text:empty,
   body.blank-mode-css .extended-banner-title:empty {display:none
@@ -587,6 +832,11 @@
   body.blank-mode-css .menu-helper>span {display:none
   }
   body.blank-mode-css .breadcrumbs {display:none
+  }
+  @media (min-width:992px) {
+  body.blank-mode-css .breadcrumbs>span>a,
+  body.blank-mode-css .breadcrumbs>span>span {display:block
+  }
   }
   body.blank-mode-css .breadcrumbs .navigation-bullet {display:none
   }
@@ -603,6 +853,9 @@
   body.blank-mode-css .responsive-nav .hidden-links>li a {display:block
   }
   body.blank-mode-css .responsive-nav .hidden {visibility:hidden
+  }
+  body.blank-mode-css .free-gifts li label,
+  body.blank-mode-css .free-product-gifts li label {display:flex
   }
   body.blank-mode-css .free-gifts li.active,
   body.blank-mode-css .free-product-gifts li.active {display:block
@@ -654,6 +907,12 @@
   }
   body.blank-mode-css .top-navigation-bar .container>div {display:none
   }
+  body.blank-mode-css .top-navigation-bar .container>div.top-navigation-tools {display:block
+  }
+  body.blank-mode-css .top-navigation-bar .container>div.top-navigation-tools--language {display:flex
+  }
+  body.blank-mode-css .top-navigation-bar .dropdown {display:inline-block
+  }
   body.blank-mode-css .top-navigation-bar .dropdown>span {display:none
   }
   @media (max-width:767px) {
@@ -662,12 +921,29 @@
   }
   }
   @media (min-width:768px) {
+  body.blank-mode-css .top-navigation-bar .top-nav-button-account,
+  body.blank-mode-css .top-navigation-bar .top-nav-button-login {display:inline
+  }
+  body.blank-mode-css .top-navigation-bar .container {display:flex
+  }
+  body.blank-mode-css .top-navigation-bar .container>div {display:block
+  }
   body.blank-mode-css .responsive-tools {display:none
   }
   }
   body.blank-mode-css .top-navigation-contacts>strong {display:none
   }
   body.blank-mode-css .top-navigation-contacts a>span {display:none
+  }
+  @media (min-width:992px) {
+  body.blank-mode-css .top-navigation-contacts a>span {display:inline
+  }
+  }
+  body.blank-mode-css .top-navigation-bar-menu li,
+  body.blank-mode-css .top-navigation-bar-menu-helper li {display:inline-block
+  }
+  body.blank-mode-css .top-navigation-bar-menu li a,
+  body.blank-mode-css .top-navigation-bar-menu-helper li a {display:block
   }
   body.blank-mode-css .top-navigation-bar-menu li:first-child:before {display:none
   }
@@ -694,6 +970,12 @@
   }
   body.blank-mode-css #footer .site-name {display:none
   }
+  @media (min-width:1200px) {
+  body.blank-mode-css #footer .site-name {display:block
+  }
+  body.blank-mode-css #footer .site-name small {display:block
+  }
+  }
   @media (min-width:321px) and (max-width:767px) {
   body.blank-mode-css .columns-mobile-2 .products-block>div .p .p-code {display:none
   }
@@ -719,6 +1001,12 @@
   body.blank-mode-css .p-detail-inner-header .p-code-label {display:none
   }
   body.blank-mode-css .p-detail-info:has(.flag.hidden:only-child) .stars-wrapper:before {display:none
+  }
+  body.blank-mode-css ol.cart-header li a,
+  body.blank-mode-css ol.cart-header li strong {display:block
+  }
+  body.blank-mode-css ol.cart-header li a span:before,
+  body.blank-mode-css ol.cart-header li strong span:before {display:inline-block
   }
   @media (max-width:767px) {
   body.blank-mode-css ol.cart-header li {display:none
