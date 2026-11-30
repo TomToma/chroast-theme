@@ -36,6 +36,7 @@ const js = await build({
   target: ["es2020", "safari15.4", "chrome111", "firefox113"],
   write: false,
   legalComments: "none",
+  loader: { ".svg": "text" },
 });
 const jsKod = js.outputFiles[0].text;
 writeFileSync(join(ROOT, "dist", "chroast.js"), jsKod);

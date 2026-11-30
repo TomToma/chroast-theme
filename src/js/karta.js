@@ -8,7 +8,23 @@
  * - Vložení do košíku: shoptet.cartShared.addToCart({ priceId, amount }) – stejná cesta jako tlačítko na detailu (měření zůstává).
  */
 
+import ikonaKosik from "../../assets/ikony/ikona-kosik.svg";
+
 const HLAVNI_CENIK = 1;
+
+// texty na kartě (Figma: chip přípravy, „Ovocná chuť“, štítek země česky)
+const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu" };
+const CHUT = { "Sladké": "Sladká chuť", "Ovocné": "Ovocná chuť", "Exotické": "Exotická chuť" };
+const ZEME = {
+  Ethiopia: ["Etiopie", "etiopie"],
+  Brazil: ["Brazílie", "brazilie"],
+  Nicaragua: ["Nikaragua", "nikaragua"],
+  "Costa Rica": ["Kostarika", "kostarika"],
+  Colombia: ["Kolumbie", "kolumbie"],
+  Peru: ["Peru", "peru"],
+  Kenya: ["Keňa", "kena"],
+  Indonesia: ["Indonésie", "indonesie"],
+};
 const PREFEROVANA_GRAMAZ = 250; // předvolba; nejbližší dostupná varianta (Figma: „Nejoblíbenější“ – upřesnit)
 
 const kc = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 0 });
@@ -76,6 +92,35 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   const tools = karta.querySelector(".p-tools");
   if (!wrapper || !tools) return;
 
+  karta.classList.add("ch-karta");
+
+  // štítek země na obrázku (absolutně umístěný → bez posunu layoutu)
+  const zeme = ZEME[produkt.zeme];
+  const obrazek = karta.querySelector("a.image");
+  if (zeme && obrazek) {
+    const stitek = document.createElement("span");
+    stitek.className = `ch-zeme ch-zeme--${zeme[1]}`;
+    stitek.textContent = zeme[0];
+    obrazek.append(stitek);
+  }
+
+  // chip přípravy + chuť (místo rezervuje CSS: .p-in-in má min-height)
+  const meta = document.createElement("div");
+  meta.className = "ch-meta";
+  if (PRIPRAVA[produkt.priprava]) {
+    const chip = document.createElement("span");
+    chip.className = "ch-chip";
+    chip.textContent = PRIPRAVA[produkt.priprava];
+    meta.append(chip);
+  }
+  if (produkt.chut.length) {
+    const chut = document.createElement("p");
+    chut.className = "ch-chut";
+    chut.textContent = produkt.chut.map((c) => CHUT[c] ?? c).join(", ");
+    meta.append(chut);
+  }
+  karta.querySelector(".p-in-in")?.append(meta);
+
   // přepínač gramáže
   const fs = document.createElement("fieldset");
   fs.className = "ch-gramaz";
@@ -109,7 +154,14 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   const btnText = document.createElement("span");
   btnText.className = "ch-do-kosiku__text";
   btnText.textContent = "Do košíku";
-  btn.append(btnCena, btnText);
+  const btnIkona = document.createElement("span");
+  btnIkona.className = "ch-ikona";
+  btnIkona.setAttribute("aria-hidden", "true");
+  btnIkona.innerHTML = ikonaKosik; // vlastní SVG z repa (Figma), ne vstup od uživatele
+  const btnPrava = document.createElement("span");
+  btnPrava.className = "ch-do-kosiku__akce";
+  btnPrava.append(btnIkona, btnText);
+  btn.append(btnCena, btnPrava);
 
   wrapper.classList.add("ch-enhanced");
   wrapper.append(fs, cenaKg);
