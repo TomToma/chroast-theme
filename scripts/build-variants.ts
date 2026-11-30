@@ -24,17 +24,24 @@ const PRIPRAVA: Record<string, string> = {
 // Země původu zatím není v parametrech → odvozujeme z názvu („NÁZEV - Země Espresso“). Doporučení: filtrovací parametr „Země“.
 const ZEME = ["Brazil", "Colombia", "Costa Rica", "Ethiopia", "Guatemala", "Honduras", "Indonesia", "Kenya", "Nicaragua", "Peru", "Rwanda", "Burundi", "El Salvador", "Panama", "Mexico", "Uganda", "Tanzania", "Yemen", "India"];
 
-type Varianta = {
+type Cena = {
+  cena: number;
+  cenaPuvodni: number | null; // když je akční cena
+  cenaZaKg: number | null;
+  sDph: boolean;
+};
+type Varianta = Cena & {
   priceId: number;
   kod: string;
   label: string;
   gramy: number | null;
-  cena: number;
-  cenaPuvodni: number | null; // když je akční cena
-  cenaZaKg: number | null;
   dostupnost: string;
   skladem: boolean;
 };
+// Do veřejného JSON jde VÝHRADNĚ hlavní ceník (= ceny, které vidí každý návštěvník).
+// Ostatní ceníky (velkoobchod, firmy) jsou důvěrné – karta je pro přihlášené zákazníky
+// s jiným ceníkem (dataLayer customer.priceListId ≠ 1) bere ze Shoptetu (HTML), ne odsud.
+const HLAVNI_CENIK = 1;
 type Kava = {
   guid: string;
   nazev: string;
@@ -66,6 +73,29 @@ async function vsechnyProdukty(): Promise<any[]> {
   }
 }
 
+/** Hlavní ceník: kód varianty → položka ceníku. */
+async function nactiHlavniCenik(): Promise<Map<string, any>> {
+  const polozky = new Map<string, any>();
+  for (let strana = 1; ; strana++) {
+    const r = await api("GET", `/api/pricelists/${HLAVNI_CENIK}?itemsPerPage=1000&page=${strana}`);
+    for (const p of r.data.pricelist ?? []) polozky.set(p.code, p);
+    if (strana >= (r.data.paginator?.pageCount ?? 1)) return polozky;
+    await sleep(150);
+  }
+}
+
+function cenaZCeniku(p: any, gramy: number | null): Cena {
+  const zakladni = Number(p.price.price);
+  const akcni = p.price.actionPrice ? Number(p.price.actionPrice) : null;
+  const cena = akcni ?? zakladni;
+  return {
+    cena,
+    cenaPuvodni: akcni ? zakladni : null,
+    cenaZaKg: gramy ? Math.round((cena / gramy) * 1000) : null,
+    sDph: p.includingVat !== false,
+  };
+}
+
 function prevedVariantu(v: any, nazev: string): Varianta | null {
   if (!v.visible) return null;
   const priceId = Number(v.url?.match(/variantId=(\d+)/)?.[1]);
@@ -77,21 +107,32 @@ function prevedVariantu(v: any, nazev: string): Varianta | null {
   const g = gramy(label);
   if (g === null) nesrovnalosti.push(`${nazev}: nelze přečíst gramáž z „${label}“`);
   if (/\d(g|kg)\b/i.test(label)) nesrovnalosti.push(`${nazev}: hodnota „${label}“ bez mezery (sjednotit na „250 g“)`);
-  const zakladni = Number(v.price);
-  const akcni = v.actionPrice ? Number(v.actionPrice) : null;
-  const cena = akcni ?? zakladni;
+  // hlavní ceník; když varianta v ceníku chybí, vezme se cena z produktu
+  const hlavni = hlavniCenik.get(v.code);
+  const zaklad = hlavni
+    ? cenaZCeniku(hlavni, g)
+    : cenaZCeniku({ price: { price: v.price, actionPrice: v.actionPrice }, includingVat: v.includingVat }, g);
+  if (!hlavni) nesrovnalosti.push(`${nazev}: varianta ${v.code} chybí v hlavním ceníku`);
+  else if (Number(hlavni.price.price) !== Number(v.price))
+    nesrovnalosti.push(`${nazev}: ${v.code} cena produktu ${v.price} ≠ hlavní ceník ${hlavni.price.price}`);
+
+  if (zaklad.cena === 0) {
+    nesrovnalosti.push(`${nazev}: ${v.code} má v hlavním ceníku cenu 0 – vynecháno`);
+    return null;
+  }
+
   return {
     priceId,
     kod: v.code,
     label: label.replace(/(\d)(g|kg)\b/i, "$1 $2"),
     gramy: g,
-    cena,
-    cenaPuvodni: akcni ? zakladni : null,
-    cenaZaKg: g ? Math.round((cena / g) * 1000) : null,
+    ...zaklad,
     dostupnost: v.availability?.name ?? "",
     skladem: v.availability?.id === -1 || /skladem/i.test(v.availability?.name ?? ""),
   };
 }
+
+const hlavniCenik = await nactiHlavniCenik();
 
 const vysledek: Record<string, Kava> = {};
 for (const p of await vsechnyProdukty()) {
