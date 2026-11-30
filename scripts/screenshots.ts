@@ -2,17 +2,23 @@
  * Screenshoty klíčových stránek testovacího shopu 823520 (HP, /kava/, detail, košík) na 390 a 1440 px.
  * Přihlásí se přes ochranu přístupu (SHOPTET_TEST_USER, SHOPTET_TEST_PASSWORD), do košíku vloží 1. kávu z výpisu.
  *
- * Spuštění: npx tsx scripts/screenshots.ts [nazev-sady]   (výchozí: baseline-RRRR-MM-DD)
+ * Spuštění: npx tsx scripts/screenshots.ts [nazev-sady] [--css=live|none|local]
+ *   live  (výchozí) – stránka tak, jak ji shop servíruje
+ *   none  – zablokuje Chroast-v1.6.css z HTML kódů → čistý Blank mód bez stylů
+ *   local – místo Chroast-v1.6.css podstrčí lokální dist/chroast.css (náhled bez zápisu do Shoptetu)
  * Výstup:   docs/internal/screenshots/<nazev-sady>/
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
 import { ROOT, vyzaduj } from "./lib/env.ts";
 
 const SHOP = "https://823520.myshoptet.com";
 const SIRKY = [390, 1440];
-const sada = process.argv[2] ?? `baseline-${new Date().toISOString().slice(0, 10)}`;
+const argumenty = process.argv.slice(2);
+const rezimCss = (argumenty.find((a) => a.startsWith("--css="))?.slice(6) ?? "live") as "live" | "none" | "local";
+const sada = argumenty.find((a) => !a.startsWith("--")) ?? `baseline-${new Date().toISOString().slice(0, 10)}`;
+const STARE_CSS = "**/Chroast-v1.6.css*";
 const VYSTUP = join(ROOT, "docs", "internal", "screenshots", sada);
 
 async function prihlas(page: Page) {
@@ -42,6 +48,11 @@ try {
       hasTouch: mobil,
       locale: "cs-CZ",
     });
+    if (rezimCss === "none") await ctx.route(STARE_CSS, (r) => r.abort());
+    if (rezimCss === "local") {
+      const css = readFileSync(join(ROOT, "dist", "chroast.css"), "utf8");
+      await ctx.route(STARE_CSS, (r) => r.fulfill({ status: 200, contentType: "text/css", body: css }));
+    }
     const page = await ctx.newPage();
     await prihlas(page);
 
@@ -61,7 +72,8 @@ try {
     await page.waitForTimeout(500);
     await Promise.all([
       page.waitForResponse((r) => r.url().includes("/action/Cart/"), { timeout: 15000 }).catch(() => null),
-      page.locator("#product-detail-form .add-to-cart-button").first().click(),
+      // klik přes DOM – popupy (Klaviyo, cookie lišta) jinak tlačítko překryjí
+      page.locator("#product-detail-form .add-to-cart-button").first().evaluate((el: HTMLElement) => el.click()),
     ]);
     await page.waitForTimeout(1500);
     await fotka(page, `${SHOP}/kosik/`, "kosik", sirka);

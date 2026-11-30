@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "lightningcss": "^1.28.2",
     "playwright": "^1.49.1",
+    "postcss": "^8.4.49",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

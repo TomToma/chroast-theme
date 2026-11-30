@@ -1,0 +1,794 @@
+/*
+ * GENEROVÁNO scripts/extract-shoptet-states.ts – ručně neupravovat.
+ * Pravidla viditelnosti z CSS Shoptetu (Classic, main-11): výchozí skrytí a stavové třídy Shoptet JS.
+ * Zdroj: https://cdn.myshoptet.com/prj/dist/master/shop/dist/main-11.less.a5b6130dbfbdd2f3e708.css
+ * Pravidel: 284
+ */
+@layer shoptet-states {
+  body.blank-mode-css audio:not([controls]) {display:none
+  }
+  body.blank-mode-css [hidden],
+  body.blank-mode-css template {display:none
+  }
+  body.blank-mode-css .collapse {display:none
+  }
+  body.blank-mode-css .collapse.in {display:block
+  }
+  body.blank-mode-css tr.collapse.in {display:table-row
+  }
+  body.blank-mode-css tbody.collapse.in {display:table-row-group
+  }
+  body.blank-mode-css .dropdown-menu {display:none
+  }
+  body.blank-mode-css .open>.dropdown-menu {display:block
+  }
+  body.blank-mode-css .carousel-inner>.item {display:none
+  }
+  body.blank-mode-css .carousel-inner>.active,
+  body.blank-mode-css .carousel-inner>.next,
+  body.blank-mode-css .carousel-inner>.prev {display:block
+  }
+  body.blank-mode-css .hide {display:none!important
+  }
+  body.blank-mode-css .show {display:block!important
+  }
+  body.blank-mode-css .invisible {visibility:hidden
+  }
+  body.blank-mode-css .hidden {display:none!important
+  }
+  body.blank-mode-css .visible-lg,
+  body.blank-mode-css .visible-lg-block,
+  body.blank-mode-css .visible-lg-inline,
+  body.blank-mode-css .visible-lg-inline-block,
+  body.blank-mode-css .visible-md,
+  body.blank-mode-css .visible-md-block,
+  body.blank-mode-css .visible-md-inline,
+  body.blank-mode-css .visible-md-inline-block,
+  body.blank-mode-css .visible-sm,
+  body.blank-mode-css .visible-sm-block,
+  body.blank-mode-css .visible-sm-inline,
+  body.blank-mode-css .visible-sm-inline-block,
+  body.blank-mode-css .visible-xs,
+  body.blank-mode-css .visible-xs-block,
+  body.blank-mode-css .visible-xs-inline,
+  body.blank-mode-css .visible-xs-inline-block {display:none!important
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .visible-xs {display:block!important
+  }
+  body.blank-mode-css table.visible-xs {display:table!important
+  }
+  body.blank-mode-css tr.visible-xs {display:table-row!important
+  }
+  body.blank-mode-css td.visible-xs,
+  body.blank-mode-css th.visible-xs {display:table-cell!important
+  }
+  body.blank-mode-css .visible-xs-block {display:block!important
+  }
+  body.blank-mode-css .visible-xs-inline {display:inline!important
+  }
+  body.blank-mode-css .visible-xs-inline-block {display:inline-block!important
+  }
+  }
+  @media (min-width:768px) and (max-width:991px) {
+  body.blank-mode-css .visible-sm {display:block!important
+  }
+  body.blank-mode-css table.visible-sm {display:table!important
+  }
+  body.blank-mode-css tr.visible-sm {display:table-row!important
+  }
+  body.blank-mode-css td.visible-sm,
+  body.blank-mode-css th.visible-sm {display:table-cell!important
+  }
+  body.blank-mode-css .visible-sm-block {display:block!important
+  }
+  body.blank-mode-css .visible-sm-inline {display:inline!important
+  }
+  body.blank-mode-css .visible-sm-inline-block {display:inline-block!important
+  }
+  }
+  @media (min-width:992px) and (max-width:1199px) {
+  body.blank-mode-css .visible-md {display:block!important
+  }
+  body.blank-mode-css table.visible-md {display:table!important
+  }
+  body.blank-mode-css tr.visible-md {display:table-row!important
+  }
+  body.blank-mode-css td.visible-md,
+  body.blank-mode-css th.visible-md {display:table-cell!important
+  }
+  body.blank-mode-css .visible-md-block {display:block!important
+  }
+  body.blank-mode-css .visible-md-inline {display:inline!important
+  }
+  body.blank-mode-css .visible-md-inline-block {display:inline-block!important
+  }
+  }
+  @media (min-width:1200px) {
+  body.blank-mode-css .visible-lg {display:block!important
+  }
+  body.blank-mode-css table.visible-lg {display:table!important
+  }
+  body.blank-mode-css tr.visible-lg {display:table-row!important
+  }
+  body.blank-mode-css td.visible-lg,
+  body.blank-mode-css th.visible-lg {display:table-cell!important
+  }
+  body.blank-mode-css .visible-lg-block {display:block!important
+  }
+  body.blank-mode-css .visible-lg-inline {display:inline!important
+  }
+  body.blank-mode-css .visible-lg-inline-block {display:inline-block!important
+  }
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .hidden-xs {display:none!important
+  }
+  }
+  @media (min-width:768px) and (max-width:991px) {
+  body.blank-mode-css .hidden-sm {display:none!important
+  }
+  }
+  @media (min-width:992px) and (max-width:1199px) {
+  body.blank-mode-css .hidden-md {display:none!important
+  }
+  }
+  @media (min-width:1200px) {
+  body.blank-mode-css .hidden-lg {display:none!important
+  }
+  }
+  body.blank-mode-css .visible-print {display:none!important
+  }
+  @media print {
+  body.blank-mode-css .visible-print {display:block!important
+  }
+  body.blank-mode-css table.visible-print {display:table!important
+  }
+  body.blank-mode-css tr.visible-print {display:table-row!important
+  }
+  body.blank-mode-css td.visible-print,
+  body.blank-mode-css th.visible-print {display:table-cell!important
+  }
+  }
+  body.blank-mode-css .visible-print-block {display:none!important
+  }
+  @media print {
+  body.blank-mode-css .visible-print-block {display:block!important
+  }
+  }
+  body.blank-mode-css .visible-print-inline {display:none!important
+  }
+  @media print {
+  body.blank-mode-css .visible-print-inline {display:inline!important
+  }
+  }
+  body.blank-mode-css .visible-print-inline-block {display:none!important
+  }
+  @media print {
+  body.blank-mode-css .visible-print-inline-block {display:inline-block!important
+  }
+  body.blank-mode-css .hidden-print {display:none!important
+  }
+  }
+  body.blank-mode-css .ui-helper-hidden {display:none
+  }
+  body.blank-mode-css .ui-datepicker {display:none
+  }
+  body.blank-mode-css .select2-search--dropdown.select2-search--hide {display:none
+  }
+  body.blank-mode-css .select2-container--default.select2-container--disabled .select2-selection--single .select2-selection__clear {display:none
+  }
+  body.blank-mode-css .select2-container--default.select2-container--disabled .select2-selection__choice__remove {display:none
+  }
+  body.blank-mode-css .select2-selection__arrow {display:none
+  }
+  body.blank-mode-css .hide,
+  body.blank-mode-css .no-display {display:none!important
+  }
+  body.blank-mode-css .js-hidden {visibility:hidden
+  }
+  body.blank-mode-css .js-hidden.visible,
+  body.blank-mode-css .js-hidden.visible-permanent {visibility:visible
+  }
+  body.blank-mode-css .p-final-price-wrapper .price-save>span.empty,
+  body.blank-mode-css .p-final-price-wrapper .price-standard>span.empty {visibility:hidden
+  }
+  body.blank-mode-css .price-measure .empty {visibility:hidden
+  }
+  body.blank-mode-css :where(.ums_variant_and_filter_labels--off) .parameter-value {display:none
+  }
+  body.blank-mode-css #payu_ {display:none
+  }
+  body.blank-mode-css iframe[name=google_conversion_frame] {display:none
+  }
+  body.blank-mode-css .tab-content>.tab-pane {display:none
+  }
+  body.blank-mode-css .tab-content>.active {display:block
+  }
+  body.blank-mode-css .more-categories-wrap .more-categories-list,
+  body.blank-mode-css .more-categories-wrap.unveiled .more-categories-trigger {display:none
+  }
+  body.blank-mode-css .more-categories-wrap.unveiled .more-categories-list.visible {display:inline
+  }
+  body.blank-mode-css .recapitulation-shipping-billing-label {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .sidebar.sidebar-left .sidebar-inner {display:none
+  }
+  body.blank-mode-css .sidebar.sidebar-left .sidebar-inner.visible {display:block
+  }
+  }
+  body.blank-mode-css .menu-helper ul li.appended-category,
+  body.blank-mode-css .navigation-in ul li.appended-category {display:none
+  }
+  body.blank-mode-css .menu-helper>ul>li.ext>ul,
+  body.blank-mode-css .navigation-in>ul>li.ext>ul {display:none
+  }
+  body.blank-mode-css .submenu-visible .menu-helper>ul>li.ext.exp>ul,
+  body.blank-mode-css .submenu-visible .navigation-in>ul>li.ext.exp>ul {display:block
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .menu-helper .navigationActions,
+  body.blank-mode-css .menu-helper-visible .menu-helper .navigationActions,
+  body.blank-mode-css .menu-helper-visible .navigation-in .navigationActions,
+  body.blank-mode-css .navigation-in .navigationActions {display:none
+  }
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .navigation-in .has-third-level ul,
+  body.blank-mode-css .navigation-in a.menu-image {display:none
+  }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .navigation-in ul li.splitted {visibility:hidden
+  }
+  body.blank-mode-css .submenu-visible .navigation-in ul li.splitted {display:none
+  }
+  body.blank-mode-css .navigation-in>ul>li.ext>a>span {display:none
+  }
+  body.blank-mode-css .submenu-visible .navigation-in>ul>li.ext.exp>ul {display:flex
+  }
+  body.blank-mode-css .navigation-buttons>a[data-target=navigation] {display:none
+  }
+  }
+  body.blank-mode-css .navigation-close {display:none
+  }
+  body.blank-mode-css .navigationActions__submenu__item--active:before {display:inline-block
+  }
+  body.blank-mode-css .products-inline>div .p .image .extra-flags {display:none
+  }
+  body.blank-mode-css .products-inline>div .p .p-in .p-in-in .ratings-wrapper .stars-placeholder {display:none
+  }
+  body.blank-mode-css .products-inline>div .p .p-in .p-in-in .p-desc {display:none
+  }
+  body.blank-mode-css .products-inline>div .p .p-in .p-bottom>div .prices .price-standard-wrapper.price-standard-wrapper-placeholder {display:none
+  }
+  body.blank-mode-css .products-inline>div .p .p-in .p-bottom>div .p-tools .to-cart-text {display:none
+  }
+  body.blank-mode-css .products-inline .price-standard-label,
+  body.blank-mode-css .products-inline .secondary-to-cart-btn {display:none
+  }
+  body.blank-mode-css .products-inline.products-top>div .p .p-code,
+  body.blank-mode-css .products-inline.products-top>div .p .p-desc,
+  body.blank-mode-css .products-inline.products-top>div .p .price-additional,
+  body.blank-mode-css .products-inline.products-top>div .p .price-save,
+  body.blank-mode-css .products-inline.products-top>div .p .price-standard-wrapper,
+  body.blank-mode-css .products-inline.products-top>div .p .stars-placeholder,
+  body.blank-mode-css .products-inline.products-top>div .p .stars-wrapper {display:none!important
+  }
+  @media print {
+  body.blank-mode-css #footer,
+  body.blank-mode-css #navigation,
+  body.blank-mode-css .add-to-cart,
+  body.blank-mode-css .admin-bar,
+  body.blank-mode-css .availability-label,
+  body.blank-mode-css .banner,
+  body.blank-mode-css .banner-category,
+  body.blank-mode-css .banner-footer,
+  body.blank-mode-css .banner-wrapper,
+  body.blank-mode-css .banners-content,
+  body.blank-mode-css .box-subscribe,
+  body.blank-mode-css .breadcrumbs,
+  body.blank-mode-css .btn-cart,
+  body.blank-mode-css .carousel,
+  body.blank-mode-css .cart-count,
+  body.blank-mode-css .category-header,
+  body.blank-mode-css .chevron-down-after,
+  body.blank-mode-css .choose-variant,
+  body.blank-mode-css .content-window,
+  body.blank-mode-css .filters,
+  body.blank-mode-css .filters-wrapper,
+  body.blank-mode-css .link-icon,
+  body.blank-mode-css .menu-helper,
+  body.blank-mode-css .navigation-buttons,
+  body.blank-mode-css .next-prev,
+  body.blank-mode-css .no-display,
+  body.blank-mode-css .p-details h1,
+  body.blank-mode-css .p-intro .p-final-price,
+  body.blank-mode-css .p-switcher-wrapper,
+  body.blank-mode-css .p-thumbnails-wrapper,
+  body.blank-mode-css .pagination,
+  body.blank-mode-css .quantity,
+  body.blank-mode-css .sb-button,
+  body.blank-mode-css .search,
+  body.blank-mode-css .shp-tabs-wrapper,
+  body.blank-mode-css .sidebar,
+  body.blank-mode-css .social-icons,
+  body.blank-mode-css .surcharge-list,
+  body.blank-mode-css .top-nav,
+  body.blank-mode-css .top-navigation-bar,
+  body.blank-mode-css .user-action,
+  body.blank-mode-css .variant-list,
+  body.blank-mode-css [itemprop=aggregateRating] {display:none
+  }
+  body.blank-mode-css iframe,
+  body.blank-mode-css ins {display:none
+  }
+  }
+  body.blank-mode-css .update-preview-active:after {display:flex
+  }
+  body.blank-mode-css .tooltip_bubble {visibility:hidden
+  }
+  body.blank-mode-css .tooltip_bubble--hidden {display:none
+  }
+  body.blank-mode-css .tooltip_bubble--visible {visibility:visible
+  }
+  body.blank-mode-css .SizeID-button .sb-button .sb-label:after,
+  body.blank-mode-css .SizeID-button .sb-button .sb-label:before {display:none!important
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css table.table.breakable>thead {display:none
+  }
+  body.blank-mode-css table.table.breakable>tbody>tr>td.empty {display:none
+  }
+  }
+  body.blank-mode-css :where(.ums_forms_redesign--off) .select2-selection::-ms-expand,
+  body.blank-mode-css :where(.ums_forms_redesign--off) select.form-control::-ms-expand,
+  body.blank-mode-css :where(.ums_forms_redesign--off) select::-ms-expand {display:none
+  }
+  body.blank-mode-css .js-location--hidden {display:none
+  }
+  body.blank-mode-css :where(.ums_forms_redesign--off) .watchdog-row #watchdog-reset {display:none
+  }
+  @media (max-width:991px) {
+  body.blank-mode-css .link-icon.print {display:none
+  }
+  }
+  body.blank-mode-css #cboxCurrent,
+  body.blank-mode-css #cboxTitle {display:none!important
+  }
+  body.blank-mode-css #footer .contact-box>img,
+  body.blank-mode-css #footer .contact-box>strong {display:none
+  }
+  @media (min-width:768px) and (max-width:9999em) {
+  body.blank-mode-css .contact-box>img {display:none
+  }
+  }
+  body.blank-mode-css .checkout-box .box.box-sm {visibility:hidden
+  }
+  body.blank-mode-css .checkout-box .box.box-sm.visible {visibility:visible
+  }
+  body.blank-mode-css .decrease__sign,
+  body.blank-mode-css .increase__sign {display:none
+  }
+  body.blank-mode-css #categories .expandable>ul {display:none
+  }
+  body.blank-mode-css #categories .expandable.expanded>ul {display:block
+  }
+  body.blank-mode-css .categories ul a:before {display:none
+  }
+  body.blank-mode-css .admin-bar {display:none
+  }
+  @media (min-width:992px) {
+  body.blank-mode-css .admin-bar .container>ul>li ul {display:none
+  }
+  }
+  body.blank-mode-css .cpost-delivery-point-opening-hours {display:none
+  }
+  body.blank-mode-css .cpost-delivery-point-opening-hours.active {display:table
+  }
+  body.blank-mode-css .pickup-point-opening-hours {display:none
+  }
+  body.blank-mode-css .pickup-point-opening-hours.active {display:table
+  }
+  body.blank-mode-css .pickup-point-point-opening-hours {display:none
+  }
+  body.blank-mode-css .pickup-point-point-opening-hours.active {display:table
+  }
+  body.blank-mode-css .branch-saved {display:inline-block;visibility:hidden
+  }
+  body.blank-mode-css .branch-saved.branch-saved-visible {visibility:visible
+  }
+  body.blank-mode-css .search-whisperer {display:none
+  }
+  body.blank-mode-css .search-whisperer.active {display:block
+  }
+  body.blank-mode-css .discussion-wrapper.unveiled .add-comment,
+  body.blank-mode-css .rate-wrapper.unveiled .add-comment {display:none
+  }
+  body.blank-mode-css .discussion-wrapper.unveiled .vote-content .add-comment,
+  body.blank-mode-css .rate-wrapper.unveiled .vote-content .add-comment {display:inline-block
+  }
+  body.blank-mode-css :where(.ums_discussion_rating_forms--on) .footer .vote-rating:not(:has(.vote-name)) .vote-delimeter,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--on) .sidebar .vote-rating:not(:has(.vote-name)) .vote-delimeter {display:none
+  }
+  @media (max-width:1439px) {
+  body.blank-mode-css .sidebar .vote-pic {display:none
+  }
+  body.blank-mode-css .sidebar .vote-initials {display:none
+  }
+  }
+  body.blank-mode-css :where(.ums_forms_redesign--on) #discussion-form {display:none
+  }
+  body.blank-mode-css .p-thumbnails a.cbox-gal {display:none
+  }
+  body.blank-mode-css .advanced-order .p-desc {display:none
+  }
+  body.blank-mode-css .from i,
+  body.blank-mode-css .to i {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .filters {display:none
+  }
+  body.blank-mode-css .filters.visible {display:block
+  }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css #content .filters,
+  body.blank-mode-css #footer .filters {display:none
+  }
+  body.blank-mode-css #content .filters.visible,
+  body.blank-mode-css #footer .filters.visible {display:block
+  }
+  }
+  body.blank-mode-css .btn.unveil-button {display:none
+  }
+  body.blank-mode-css #content .sidebar .btn.unveil-button {display:none
+  }
+  body.blank-mode-css .content .filter-section-button {display:none
+  }
+  body.blank-mode-css #category-filter-hover,
+  body.blank-mode-css .content .sidebar #category-filter-hover {display:none
+  }
+  body.blank-mode-css #category-filter-hover.visible,
+  body.blank-mode-css .content #category-filter-hover,
+  body.blank-mode-css .content .sidebar #category-filter-hover.visible {display:block
+  }
+  @media (min-width:1200px) {
+  body.blank-mode-css .client-table-heading {display:none
+  }
+  }
+  @media (max-width:1199px) {
+  body.blank-mode-css .customer-page .table-mobile-enriched th,
+  body.blank-mode-css .customer-page .table-mobile-enriched thead {display:none
+  }
+  body.blank-mode-css .customer-page .table-mobile-enriched td:empty {display:none
+  }
+  }
+  body.blank-mode-css .p-switchable .inactive {display:none
+  }
+  @media (max-width:992px) {
+  body.blank-mode-css .p-switchable .related-sm-screen-hide {display:none
+  }
+  }
+  body.blank-mode-css .browse-p .p-all.inactive {display:none
+  }
+  body.blank-mode-css .browse-p .p-next,
+  body.blank-mode-css .browse-p .p-prev {display:none
+  }
+  body.blank-mode-css .browse-p .p-next.inactive,
+  body.blank-mode-css .browse-p .p-prev.inactive {visibility:hidden
+  }
+  @media (min-width:992px) {
+  body.blank-mode-css .browse-p .p-all {display:none
+  }
+  }
+  body.blank-mode-css .not-possible-info {display:none
+  }
+  body.blank-mode-css #payu_ input[type=radio] {display:inline;visibility:hidden
+  }
+  body.blank-mode-css .cart-table tr.related {display:none
+  }
+  body.blank-mode-css .cart-table tr.related.visible {display:table-row
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .cart-table tr.related.visible {display:block
+  }
+  body.blank-mode-css .cart-table tr.related.visible td {display:block
+  }
+  }
+  body.blank-mode-css .quantity-form .p-label {display:none
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .p-label {display:none
+  }
+  }
+  body.blank-mode-css .remove-item-placeholder {display:none
+  }
+  body.blank-mode-css .cart-xyDiscount__description {display:none
+  }
+  body.blank-mode-css .loader-overlay,
+  body.blank-mode-css .overlay.visible {display:block
+  }
+  body.blank-mode-css.msg-visible .overlay,
+  body.blank-mode-css.spinner-visible .overlay,
+  body.blank-mode-css.user-action-visible .overlay {display:block
+  }
+  body.blank-mode-css .ui-datepicker .ui-corner-all .ui-icon {display:none
+  }
+  body.blank-mode-css .country-flag {display:none
+  }
+  body.blank-mode-css .country-flag.selected,
+  body.blank-mode-css .country-flags.active .country-flag {display:flex
+  }
+  body.blank-mode-css .country-flags.active .country-flag.selected {display:flex
+  }
+  body.blank-mode-css .shp-flag-name {display:none
+  }
+  body.blank-mode-css .country-flags.active .shp-flag-name {display:inline-block
+  }
+  body.blank-mode-css .country-flags.active .shp-flag-label:before {display:none
+  }
+  body.blank-mode-css .phone-combined-input select {display:none
+  }
+  body.blank-mode-css .menu-helper {display:none;visibility:hidden
+  }
+  body.blank-mode-css .menu-helper>ul {display:none
+  }
+  body.blank-mode-css .menu-helper-visible .menu-helper>ul {display:block
+  }
+  body.blank-mode-css .menu-helper>ul>li.splitted {display:none
+  }
+  body.blank-mode-css .menu-helper>ul>li a.menu-image {display:none
+  }
+  body.blank-mode-css .menu-helper .has-third-level ul {display:none
+  }
+  body.blank-mode-css .menu-helper.visible {visibility:visible
+  }
+  body.blank-mode-css .widget-parameter-wrapper .widget-parameter-more {visibility:hidden
+  }
+  body.blank-mode-css .widget-parameter-wrapper .widget-parameter-more.visible {visibility:visible
+  }
+  body.blank-mode-css .blog-wrapper .news-item .read-article {display:none
+  }
+  body.blank-mode-css #colorbox.express-checkout #cboxMiddleLeft,
+  body.blank-mode-css #colorbox.express-checkout #cboxMiddleRight {display:none!important
+  }
+  body.blank-mode-css .express-checkout__product-image {display:none
+  }
+  body.blank-mode-css .express-checkout__gift-image {display:none
+  }
+  body.blank-mode-css .express-checkout__pre-authorization-button .btn-conversion:after {display:none
+  }
+  body.blank-mode-css .express-checkout__login-footer .btn-conversion:after {display:none
+  }
+  body.blank-mode-css .express-checkout__info-shipping-inner[hidden] {display:none
+  }
+  body.blank-mode-css .express-checkout__summary .btn-conversion:after {display:none
+  }
+  body.blank-mode-css .express-checkout__invoicing h4 i {display:none
+  }
+  body.blank-mode-css .express-checkout__invoicing-button .btn-conversion:after {display:none
+  }
+  body.blank-mode-css .express-checkout__discount-coupon .btn-conversion:after {display:none
+  }
+  body.blank-mode-css .express-checkout__result-button.btn-conversion:after {display:none
+  }
+  body.blank-mode-css .extended-banner-link:empty,
+  body.blank-mode-css .extended-banner-text:empty,
+  body.blank-mode-css .extended-banner-title:empty {display:none
+  }
+  body.blank-mode-css .banners-empty {display:none;visibility:hidden
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css :where(body.ums_page_element_headings--on) .sidebar__heading {display:none
+  }
+  }
+  body.blank-mode-css .menu-helper>span {display:none
+  }
+  body.blank-mode-css .breadcrumbs {display:none
+  }
+  body.blank-mode-css .breadcrumbs .navigation-bullet {display:none
+  }
+  body.blank-mode-css .listItemsTotal {display:none
+  }
+  body.blank-mode-css .products-top-wrapper:not(.has-inactive):not(.has-revealed) .button-wrapper {display:none
+  }
+  body.blank-mode-css .responsive-nav .visible-links {display:table
+  }
+  body.blank-mode-css .responsive-nav .visible-links>li {display:table-cell
+  }
+  body.blank-mode-css .responsive-nav .hidden-links>li {display:block
+  }
+  body.blank-mode-css .responsive-nav .hidden-links>li a {display:block
+  }
+  body.blank-mode-css .responsive-nav .hidden {visibility:hidden
+  }
+  body.blank-mode-css .free-gifts li.active,
+  body.blank-mode-css .free-product-gifts li.active {display:block
+  }
+  body.blank-mode-css .free-gifts li {display:none
+  }
+  body.blank-mode-css .free-gifts-img .free-gifts-img-hover {display:none
+  }
+  body.blank-mode-css #colorbox .free-gifts-img:hover .free-gifts-img-hover {display:none
+  }
+  body.blank-mode-css .free-gifts-heading {display:none
+  }
+  body.blank-mode-css .latest-contribution-placeholder {display:none
+  }
+  body.blank-mode-css .languagesMenu.open .languagesMenu__content {display:block
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .languagesMenu__flags {display:none
+  }
+  }
+  body.blank-mode-css .languagesMenu__content {display:none
+  }
+  body.blank-mode-css .languagesMenu__box.open .languagesMenu__list {display:block
+  }
+  body.blank-mode-css .languagesMenu__header--actual {display:none
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .languagesMenu__header--name {display:none
+  }
+  body.blank-mode-css .languagesMenu__list {display:none
+  }
+  }
+  html.cookies-visible body.blank-mode-css .siteCookies {display:none
+  }
+  body.blank-mode-css .user-action .user-action-in>div {display:none
+  }
+  body.blank-mode-css .login-window-visible .user-action .user-action-in>div.user-action-login {display:block
+  }
+  body.blank-mode-css .search-window-visible .user-action .user-action-in>div.user-action-search {display:block
+  }
+  body.blank-mode-css .cart-window-visible .user-action .user-action-in>div.user-action-cart {display:block
+  }
+  body.blank-mode-css .cart-widget .popup-widget-inner+.cart-widget-button {display:none
+  }
+  body.blank-mode-css .login-wrapper .btn:before {display:none
+  }
+  body.blank-mode-css .top-navigation-bar .top-nav-button-account,
+  body.blank-mode-css .top-navigation-bar .top-nav-button-login {display:none
+  }
+  body.blank-mode-css .top-navigation-bar .container>div {display:none
+  }
+  body.blank-mode-css .top-navigation-bar .dropdown>span {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css .navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
+  body.blank-mode-css .navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu {display:block
+  }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .responsive-tools {display:none
+  }
+  }
+  body.blank-mode-css .top-navigation-contacts>strong {display:none
+  }
+  body.blank-mode-css .top-navigation-contacts a>span {display:none
+  }
+  body.blank-mode-css .top-navigation-bar-menu li:first-child:before {display:none
+  }
+  body.blank-mode-css .top-navigation-bar-menu li.cropped {display:none
+  }
+  body.blank-mode-css .top-navigation-bar-menu-helper {display:none
+  }
+  body.blank-mode-css .top-navigation-bar-menu-helper li,
+  body.blank-mode-css .top-navigation-menu-visible .top-navigation-bar-menu-helper {display:block
+  }
+  body.blank-mode-css .top-navigation-menu-trigger {display:none
+  }
+  body.blank-mode-css .top-menu-trigger-visible .top-navigation-menu-trigger {display:block
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css #header .search-form {display:none
+  }
+  body.blank-mode-css :where(.ums_forms_redesign--on).search-window-visible #header .search-form {display:flex
+  }
+  body.blank-mode-css :where(.ums_forms_redesign--off).search-window-visible #header .search-form {display:block
+  }
+  body.blank-mode-css .ordering-process .site-name {display:none
+  }
+  }
+  body.blank-mode-css #footer .site-name {display:none
+  }
+  @media (min-width:321px) and (max-width:767px) {
+  body.blank-mode-css .columns-mobile-2 .products-block>div .p .p-code {display:none
+  }
+  }
+  body.blank-mode-css .price-standard-wrapper-placeholder {display:none
+  }
+  body.blank-mode-css .products-related .p .availability,
+  body.blank-mode-css .products-related .p .flags-inline,
+  body.blank-mode-css .products-related .p .p-desc,
+  body.blank-mode-css .products-related .p .price-standard-wrapper,
+  body.blank-mode-css .tab-content .p .availability,
+  body.blank-mode-css .tab-content .p .flags-inline,
+  body.blank-mode-css .tab-content .p .p-desc,
+  body.blank-mode-css .tab-content .p .price-standard-wrapper,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .products-related .p .stars-wrapper,
+  body.blank-mode-css :where(.ums_discussion_rating_forms--off) .tab-content .p .stars-wrapper {display:none
+  }
+  @media (min-width:480px) {
+  body.blank-mode-css .wide .p-info-wrapper .add-to-cart__quantity-label {display:none
+  }
+  }
+  body.blank-mode-css .p-detail-inner-header .default-variant,
+  body.blank-mode-css .p-detail-inner-header .p-code-label {display:none
+  }
+  body.blank-mode-css .p-detail-info:has(.flag.hidden:only-child) .stars-wrapper:before {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css ol.cart-header li {display:none
+  }
+  body.blank-mode-css ol.cart-header li a span:before,
+  body.blank-mode-css ol.cart-header li strong span:before {display:none
+  }
+  body.blank-mode-css ol.cart-header li.active {display:block
+  }
+  }
+  @media (max-width:1199px) {
+  body.blank-mode-css .cart-xyDiscount__description {display:none
+  }
+  }
+  @media (max-width:991px) {
+  body.blank-mode-css .checkout-box-wrapper {display:none
+  }
+  }
+  body.blank-mode-css .cart-item>div.cart-item-image {display:none
+  }
+  body.blank-mode-css .gift-items+.gift-items .for-free {display:none
+  }
+  @media (min-width:992px) {
+  body.blank-mode-css .cart-widget-product .cart-widget-product-delete {visibility:hidden
+  }
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css .narrow .banners-row .col-sm-4 {display:none
+  }
+  body.blank-mode-css .itemsTotal {display:none
+  }
+  body.blank-mode-css .has-more-items:focus-within .more-items-trigger {display:none
+  }
+  }
+  body.blank-mode-css .tab-manufacturer-name {display:none
+  }
+  html:not(.apple-pay-available) body.blank-mode-css .radio-wrapper.apple-pay,
+  html:not(.apple-pay-available) body.blank-mode-css .radio-wrapper[data-submethod=applepay] {display:none
+  }
+  @media (max-width:767px) {
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .navigation-buttons .dropdown,
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .navigation-buttons .languagesMenu {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) #header .site-name .text-logo small {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) #header .search {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on).search-window-visible #header .search {display:block
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--on).search-window-visible #header .search-form {display:flex
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--off).search-window-visible #header .search-form {display:block
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .top-navigation-bar .dropdown,
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .top-navigation-bar .languagesMenu {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
+  body.blank-mode-css :where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu {display:none
+  }
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .responsive-tools>a[data-target=login] {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on).ordering-process .responsive-tools>a[data-target=search] {visibility:hidden
+  }
+  @media (min-width:768px) {
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .navigation-buttons>a:not(.cart-count) {display:none
+  }
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on) .navigation-buttons>a[data-target=login] {display:none
+  }
+  body.blank-mode-css :where(.ums_mobile_header_v1--on).ordering-process .navigation-buttons>a[data-target=search] {display:none
+  }
+}
