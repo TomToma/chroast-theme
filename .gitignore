@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backups/
+test-results/
+playwright-report/
+.lighthouseci/
+.DS_Store
+
+# Interní podklady – nepatří do veřejného repa
+CHROAST_BRIEF.md
+docs/internal/

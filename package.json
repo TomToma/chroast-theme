@@ -1,0 +1,16 @@
+{
+  "name": "chroast-blank-css",
+  "private": true,
+  "type": "module",
+  "description": "Vlastní šablona Chroast pro Shoptet (Blank CSS mode)",
+  "scripts": {
+    "deploy:backup": "tsx scripts/deploy.ts backup",
+    "deploy": "tsx scripts/deploy.ts deploy",
+    "deploy:rollback": "tsx scripts/deploy.ts rollback",
+    "variants": "tsx scripts/build-variants.ts",
+    "test:visual": "playwright test tests/visual"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
