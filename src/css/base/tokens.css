@@ -53,8 +53,8 @@
     /* ── typografická škála (Figma, px → rem při 16px) ── */
     --fs-xxs: 0.625rem;     /* 10 – Inter/Text XXS */
     --fs-xs: 0.75rem;       /* 12 – Inter/Text XS */
-    --fs-s: 0.875rem;       /* 14 – Text S (Dosis), Inter/Text S */
-    --fs-s-plus: 0.9375rem; /* 15 – Text S semibold */
+    --fs-s: 0.9375rem;      /* 15 – Text S (Dosis; regular/semibold/bold) – export 1. 12. 2026 */
+    --fs-ui-s: 0.875rem;    /* 14 – Inter/Text S */
     --fs-m: 1.0625rem;      /* 17 – Text M */
     --fs-l: 1.1875rem;      /* 19 – Text L regular */
     --fs-ui-m: 1rem;        /* 16 – Inter/Text M medium */
@@ -66,8 +66,8 @@
     --lh-heading: 1.2;      /* H2, H3 */
     --lh-body: 1.4;         /* Text S/L */
     --lh-m: 1.38;           /* Text M */
-    --ls-heading: 2px;      /* H2, H3 – letterSpacing 2 */
-    --ls-small: 1px;        /* Text S – letterSpacing 1 */
+    --ls-heading: 0.02em;   /* H2, H3 – Figma letterSpacing 2 % */
+    --ls-small: 0.01em;     /* Text S, Dosis 12 – Figma 1 % */
 
     /* ── rozestupy (PROVIZORNÍ – ve Figmě nejsou proměnné) ── */
     --space-2xs: 0.25rem;
