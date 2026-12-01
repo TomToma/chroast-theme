@@ -21,8 +21,8 @@ const PRIPRAVA: Record<string, string> = {
   "/filtr/": "filtr",
   "/do-automatu/": "kancelar",
 };
-// Země původu zatím není v parametrech → odvozujeme z názvu („NÁZEV - Země Espresso“). Doporučení: filtrovací parametr „Země“.
-const ZEME = ["Brazil", "Colombia", "Costa Rica", "Ethiopia", "Guatemala", "Honduras", "Indonesia", "Kenya", "Nicaragua", "Peru", "Rwanda", "Burundi", "El Salvador", "Panama", "Mexico", "Uganda", "Tanzania", "Yemen", "India"];
+// Země původu = filtrovací parametr „Země původu“ (kód zeme-puvodu, založen 1. 12. 2026). Může mít víc hodnot (blendy).
+const PARAM_ZEME = "zeme-puvodu";
 
 type Cena = {
   cena: number;
@@ -48,7 +48,8 @@ type Kava = {
   url: string;
   priprava: string | null;
   chut: string[];
-  zeme: string | null;
+  /** země původu z parametru: kód hodnoty (= třída štítku) a název */
+  zeme: { kod: string; nazev: string }[];
   priznaky: string[];
   varianty: Varianta[];
 };
@@ -144,14 +145,16 @@ for (const p of await vsechnyProdukty()) {
     .filter((f: any) => /chu[tť]/i.test(f.displayName ?? f.name ?? ""))
     .flatMap((f: any) => (f.values ?? []).map((v: any) => v.name ?? v.value));
   const priznaky = (d.flags ?? []).map((f: any) => f.title);
-  const zeme = ZEME.find((z) => d.name.toLowerCase().includes(z.toLowerCase())) ?? null;
+  const zeme = (d.filteringParameters ?? [])
+    .filter((f: any) => f.code === PARAM_ZEME)
+    .flatMap((f: any) => (f.values ?? []).map((v: any) => ({ kod: v.valueIndex, nazev: v.name })));
 
   // kontrola: příznak chuti vs. filtrovací parametr Chuť
   const chutZPriznaku = priznaky.filter((t: string) => /sladk|ovocn|exoti/i.test(t));
   if (chutZPriznaku.length && chut.length && !chutZPriznaku.some((t: string) => chut.includes(t)))
     nesrovnalosti.push(`${d.name}: příznak „${chutZPriznaku.join(", ")}“ ≠ parametr Chuť „${chut.join(", ")}“`);
   if (!chut.length) nesrovnalosti.push(`${d.name}: chybí filtrovací parametr Chuť`);
-  if (!zeme && kategorie !== "/do-automatu/") nesrovnalosti.push(`${d.name}: země původu nejde odvodit z názvu`);
+  if (!zeme.length) nesrovnalosti.push(`${d.name}: chybí parametr Země původu`);
 
   const varianty = (d.variants ?? [])
     .map((v: any) => prevedVariantu(v, d.name))
