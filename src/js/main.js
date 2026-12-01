@@ -3,12 +3,14 @@
  * Data (variants.json) leží ve stejné složce jako tento soubor.
  */
 import { initKarty } from "./karta.js";
+import { initFiltry } from "./filtry.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
 function start() {
   if (!document.body.classList.contains("blank-mode-css")) return;
   initKarty(`${zaklad}variants.json`);
+  initFiltry();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

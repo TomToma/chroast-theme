@@ -1,0 +1,112 @@
+/*
+ * Filtry Chuť a Země původu jako štítky podle Figmy (Komponenty → Chut, Select lokalita).
+ * Rozměry z exportu: výška 40 px, zaoblení 8 px, vodorovný okraj 12 px, Dosis 15 semibold verzálkami, prostrkání 0,01 em.
+ * Chuť: aktivní černá / bílý text / počet #DEDEDE; neaktivní Bluegray / černý text / počet Grey.
+ * Země: podklad = barva hodnoty z administrace (inline style Shoptetu), „Celý svět“ černý.
+ * Zaškrtávátka zůstávají (klávesnice, čtečky, AJAX Shoptetu) – jen vizuálně schovaná.
+ */
+@layer components {
+  body.blank-mode-css .filter-section-parametric fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css .filter-section-parametric .advanced-filters-wrapper {
+    display: contents;
+  }
+  body.blank-mode-css .filter-section-parametric fieldset > div,
+  body.blank-mode-css .filter-section-parametric .advanced-filters-wrapper > div {
+    position: relative;
+  }
+
+  /* společný štítek */
+  body.blank-mode-css .filter-section-parametric :is(label.filter-label, label.advanced-parameter),
+  body.blank-mode-css .ch-filtr-vse {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-height: 2.5rem; /* 40 px */
+    padding: 0 0.75rem;
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+    color: var(--c-black);
+    font-family: var(--font-heading);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-small);
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    isolation: isolate;
+  }
+
+  /* zaškrtávátko schovat, ale nechat ovladatelné */
+  body.blank-mode-css .filter-section-parametric input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  body.blank-mode-css .filter-section-parametric input[type="checkbox"]:focus-visible + label {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* počet */
+  body.blank-mode-css .filter-section-parametric .filter-count,
+  body.blank-mode-css .ch-filtr-pocet {
+    font-weight: var(--fw-regular);
+    color: var(--c-grey);
+  }
+
+  /* Chuť – zvolená */
+  body.blank-mode-css .filter-section-parametric input:checked + label.filter-label,
+  body.blank-mode-css .ch-filtr-vse.is-active {
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css .filter-section-parametric input:checked + label.filter-label .filter-count,
+  body.blank-mode-css .ch-filtr-vse.is-active .ch-filtr-pocet {
+    color: var(--c-grey-light);
+  }
+
+  /* Země – podklad z barvy hodnoty (span s inline background přes celý štítek) */
+  body.blank-mode-css label.advanced-parameter .advanced-parameter-inner {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 0;
+  }
+  /* název (a počet) doplní JS do .ch-filtr-nazev; do té doby text pro čtečky zůstává v .sr-only */
+  body.blank-mode-css label.advanced-parameter .ch-filtr-nazev { pointer-events: none; }
+  body.blank-mode-css label.advanced-parameter .ch-filtr-nazev + .sr-only { display: none; }
+  body.blank-mode-css label.advanced-parameter .ch-filtr-pocet { color: inherit; opacity: 0.7; }
+  /* zvolená země – černý rámeček (ve Figmě stav není nakreslený, potvrdit s agenturou) */
+  body.blank-mode-css .filter-section-parametric input:checked + label.advanced-parameter {
+    box-shadow: inset 0 0 0 2px var(--c-black);
+  }
+
+  /* nedostupné hodnoty (0 produktů) */
+  body.blank-mode-css .filter-section-parametric :is(input:disabled + label, label.disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* „Celý svět“ / „Vše“ (odkaz doplněný JS) – neaktivní šedomodrý, aktivní černý */
+  body.blank-mode-css .ch-filtr-vse { order: -1; }
+
+  /* nadpis sekce filtru */
+  body.blank-mode-css .filter-section-parametric h4 {
+    margin: var(--space-m) 0 var(--space-xs);
+    font-size: var(--fs-s);
+  }
+}
