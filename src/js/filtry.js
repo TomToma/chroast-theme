@@ -16,6 +16,13 @@ function rozdel(text) {
 function nazvyZemi(sekce) {
   for (const label of sekce.querySelectorAll("label.advanced-parameter:not([data-ch])")) {
     label.dataset.ch = "1";
+    // bublina Shoptetu („Etiopie (5)“) – název je už ve štítku, bez stylů by se vykreslila přes nadpis
+    const inner = label.querySelector(".advanced-parameter-inner");
+    if (inner) {
+      inner.classList.remove("show-tooltip");
+      inner.removeAttribute("data-original-title");
+      inner.removeAttribute("title");
+    }
     const zdroj = label.querySelector(".sr-only")?.textContent ?? label.querySelector("[data-original-title]")?.dataset.originalTitle;
     const [nazev, pocet] = rozdel(zdroj);
     if (!nazev) continue;
