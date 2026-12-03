@@ -37,6 +37,10 @@ function sPrefixem(selektor: string): string {
   const s = selektor.trim();
   if (/^html\b/.test(s)) return s.replace(/^html((?:[.#:[][^\s>+~]*)?)/, `html$1 ${PREFIX}`).replace(` ${PREFIX} body`, ` ${PREFIX}`);
   if (/^body\b/.test(s)) return s.replace(/^body/, PREFIX);
+  // Stavové třídy …-visible (login-window-visible, menu-helper-visible…) dává Shoptet JS na <body>, i když je selektor
+  // v jeho CSS bez „body“. S mezerou za prefixem by pravidlo nikdy neplatilo (např. se neotevřelo okno přihlášení),
+  // proto obě varianty: třída na body i na potomkovi (u některých, např. submenu-visible, to není jisté).
+  if (/^(?::where\([^)]*\))*\.[\w-]+-visible(?![\w-])/.test(s)) return `${PREFIX}${s},\n${PREFIX} ${s}`;
   return `${PREFIX} ${s}`;
 }
 

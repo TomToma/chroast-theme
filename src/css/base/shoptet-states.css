@@ -348,12 +348,16 @@
   body.blank-mode-css .menu-helper>ul>li.ext>ul,
   body.blank-mode-css .navigation-in>ul>li.ext>ul {display:none
   }
+  body.blank-mode-css.submenu-visible .menu-helper>ul>li.ext.exp>ul,
   body.blank-mode-css .submenu-visible .menu-helper>ul>li.ext.exp>ul,
+  body.blank-mode-css.submenu-visible .navigation-in>ul>li.ext.exp>ul,
   body.blank-mode-css .submenu-visible .navigation-in>ul>li.ext.exp>ul {display:block
   }
   @media (min-width:768px) {
   body.blank-mode-css .menu-helper .navigationActions,
+  body.blank-mode-css.menu-helper-visible .menu-helper .navigationActions,
   body.blank-mode-css .menu-helper-visible .menu-helper .navigationActions,
+  body.blank-mode-css.menu-helper-visible .navigation-in .navigationActions,
   body.blank-mode-css .menu-helper-visible .navigation-in .navigationActions,
   body.blank-mode-css .navigation-in .navigationActions {display:none
   }
@@ -366,6 +370,7 @@
   @media (min-width:768px) {
   body.blank-mode-css .navigation-in ul li.splitted {visibility:hidden
   }
+  body.blank-mode-css.submenu-visible .navigation-in ul li.splitted,
   body.blank-mode-css .submenu-visible .navigation-in ul li.splitted {display:none
   }
   body.blank-mode-css .navigation-in>ul>li.ext>ul>li {display:flex
@@ -384,6 +389,7 @@
   }
   body.blank-mode-css .navigation-in>ul>li.ext>a>span {display:none
   }
+  body.blank-mode-css.submenu-visible .navigation-in>ul>li.ext.exp>ul,
   body.blank-mode-css .submenu-visible .navigation-in>ul>li.ext.exp>ul {display:flex
   }
   }
@@ -479,6 +485,7 @@
   }
   body.blank-mode-css .tooltip_bubble--hidden {display:none
   }
+  body.blank-mode-css.tooltip_bubble--visible,
   body.blank-mode-css .tooltip_bubble--visible {visibility:visible
   }
   body.blank-mode-css .SizeID-button .sb-button .sb-label:after,
@@ -761,6 +768,7 @@
   }
   body.blank-mode-css .menu-helper>ul {display:none
   }
+  body.blank-mode-css.menu-helper-visible .menu-helper>ul,
   body.blank-mode-css .menu-helper-visible .menu-helper>ul {display:block
   }
   body.blank-mode-css .menu-helper>ul>li.splitted {display:none
@@ -892,10 +900,13 @@
   }
   body.blank-mode-css .user-action .user-action-in>div {display:none
   }
+  body.blank-mode-css.login-window-visible .user-action .user-action-in>div.user-action-login,
   body.blank-mode-css .login-window-visible .user-action .user-action-in>div.user-action-login {display:block
   }
+  body.blank-mode-css.search-window-visible .user-action .user-action-in>div.user-action-search,
   body.blank-mode-css .search-window-visible .user-action .user-action-in>div.user-action-search {display:block
   }
+  body.blank-mode-css.cart-window-visible .user-action .user-action-in>div.user-action-cart,
   body.blank-mode-css .cart-window-visible .user-action .user-action-in>div.user-action-cart {display:block
   }
   body.blank-mode-css .cart-widget .popup-widget-inner+.cart-widget-button {display:none
@@ -916,7 +927,9 @@
   body.blank-mode-css .top-navigation-bar .dropdown>span {display:none
   }
   @media (max-width:767px) {
+  body.blank-mode-css.navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
   body.blank-mode-css .navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
+  body.blank-mode-css.navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu,
   body.blank-mode-css .navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu {display:block
   }
   }
@@ -952,17 +965,21 @@
   body.blank-mode-css .top-navigation-bar-menu-helper {display:none
   }
   body.blank-mode-css .top-navigation-bar-menu-helper li,
+  body.blank-mode-css.top-navigation-menu-visible .top-navigation-bar-menu-helper,
   body.blank-mode-css .top-navigation-menu-visible .top-navigation-bar-menu-helper {display:block
   }
   body.blank-mode-css .top-navigation-menu-trigger {display:none
   }
+  body.blank-mode-css.top-menu-trigger-visible .top-navigation-menu-trigger,
   body.blank-mode-css .top-menu-trigger-visible .top-navigation-menu-trigger {display:block
   }
   @media (max-width:767px) {
   body.blank-mode-css #header .search-form {display:none
   }
+  body.blank-mode-css:where(.ums_forms_redesign--on).search-window-visible #header .search-form,
   body.blank-mode-css :where(.ums_forms_redesign--on).search-window-visible #header .search-form {display:flex
   }
+  body.blank-mode-css:where(.ums_forms_redesign--off).search-window-visible #header .search-form,
   body.blank-mode-css :where(.ums_forms_redesign--off).search-window-visible #header .search-form {display:block
   }
   body.blank-mode-css .ordering-process .site-name {display:none
@@ -1054,16 +1071,21 @@
   }
   body.blank-mode-css :where(.ums_mobile_header_v1--on) #header .search {display:none
   }
+  body.blank-mode-css:where(.ums_mobile_header_v1--on).search-window-visible #header .search,
   body.blank-mode-css :where(.ums_mobile_header_v1--on).search-window-visible #header .search {display:block
   }
+  body.blank-mode-css:where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--on).search-window-visible #header .search-form,
   body.blank-mode-css :where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--on).search-window-visible #header .search-form {display:flex
   }
+  body.blank-mode-css:where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--off).search-window-visible #header .search-form,
   body.blank-mode-css :where(.ums_mobile_header_v1--on):where(.ums_forms_redesign--off).search-window-visible #header .search-form {display:block
   }
   body.blank-mode-css :where(.ums_mobile_header_v1--on) .top-navigation-bar .dropdown,
   body.blank-mode-css :where(.ums_mobile_header_v1--on) .top-navigation-bar .languagesMenu {display:none
   }
+  body.blank-mode-css:where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
   body.blank-mode-css :where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-contacts,
+  body.blank-mode-css:where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu,
   body.blank-mode-css :where(.ums_mobile_header_v1--on).navigation-window-visible .top-navigation-bar .container>div.top-navigation-menu {display:none
   }
   }
