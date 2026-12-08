@@ -1,6 +1,6 @@
 /**
  * Okna z hlavičky (PROZATÍMNÍ – BEZ NÁVRHU, viz okna.css).
- *  - Přihlášení: křížek a zavření klikem na ztmavení (Esc umí Shoptet sám, klik mimo okno jen na desktopu).
+ *  - Přihlášení: křížek; přihlášení i náhled košíku se zavřou klikem na ztmavení (Esc umí Shoptet sám, klik mimo okno jen na desktopu).
  *  - Náhled košíku: ukazatel dopravy zdarma. Shoptet vypíše jen „Objednejte ještě za X Kč…“;
  *    podíl = cena košíku / (cena košíku + X), takže hranice není v kódu natvrdo.
  *    Shoptet obsah náhledu po každé změně košíku překreslí (AJAX) → hlídáme MutationObserverem.
@@ -51,10 +51,11 @@ function ukazatelDopravy() {
 export function initOkna() {
   krizekPrihlaseni();
 
-  // Klik na ztmavení (body::after → cíl je body) zavře přihlášení. Na desktopu to Shoptet umí sám,
-  // na mobilu ne (ťuknutí mimo okno nic nedělalo).
+  // Klik na ztmavení (body::after → cíl je body) zavře přihlášení i náhled košíku. Na desktopu to Shoptet umí sám,
+  // na mobilu ne (ťuknutí mimo okno nic nedělalo / proklikl se banner pod ztmavením).
   document.addEventListener("click", (e) => {
-    if (e.target === document.body && document.body.classList.contains("login-window-visible")) zavritOkna();
+    const t = document.body.classList;
+    if (e.target === document.body && (t.contains("login-window-visible") || t.contains("cart-window-visible"))) zavritOkna();
   });
 
   const kosik = document.querySelector("#cart-widget");

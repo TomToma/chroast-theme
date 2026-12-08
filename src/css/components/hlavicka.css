@@ -87,6 +87,17 @@
   body.blank-mode-css #header .navigation-buttons > a.cart-count { right: calc(var(--hl-okraj) + 3.375rem); }
   body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 6.25rem); }
   body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 9.125rem); }
+  /* stránka košíku: Shoptet odkaz na košík nevypíše (navigation-buttons je prázdný) → stejná ikona jen jako značka, ať v hlavičce nezůstane díra */
+  body.blank-mode-css #header .navigation-buttons:not(:has(> a.cart-count))::before {
+    content: "";
+    position: absolute;
+    top: calc((var(--hl-vyska) - 1.75rem) / 2);
+    right: calc(var(--hl-okraj) + 3.375rem + (var(--hl-tlacitko) - 1.75rem) / 2);
+    width: 1.75rem;
+    height: 1.75rem;
+    background-color: var(--c-white);
+    mask: var(--ikona-kosik) center / contain no-repeat;
+  }
   /* cena v košíku: Shoptet ji ukazuje třídou visible-lg-inline-block s !important (vrstva shoptet-states vyhrává),
      proto jen vizuálně skrytá jako sr-only; u plného košíku na desktopu ji ukážeme (viz níže) */
   body.blank-mode-css #header .cart-count .cart-price {
@@ -246,6 +257,7 @@
     /* ikony: účet · hledání · košík, středy po 48 px, pravý okraj 80 px */
     body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="navigation"] { display: none; }
     body.blank-mode-css #header .navigation-buttons > a.cart-count { right: calc(var(--hl-okraj) + 4.625rem); }
+    body.blank-mode-css #header .navigation-buttons:not(:has(> a.cart-count))::before { right: calc(var(--hl-okraj) + 4.625rem + (var(--hl-tlacitko) - 1.75rem) / 2); }
     body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 7.625rem); }
     body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 10.625rem); }
 

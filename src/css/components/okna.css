@@ -25,8 +25,11 @@
     z-index: calc(var(--z-header) - 1);           /* pod hlavičkou – ta zůstane černá */
     background: rgb(0 0 0 / 0.4);
   }
-  /* náhled košíku se otevírá najetím myši – ztmavení nesmí brát myš, jinak by okno problikávalo */
-  body.blank-mode-css.cart-window-visible::after { pointer-events: none; }
+  /* náhled košíku se na počítači otevírá najetím myši – ztmavení nesmí brát myš, jinak by okno problikávalo.
+     Na dotykových zařízeních ho Shoptet otevírá ťuknutím → ztmavení musí ťuknutí zachytit (jinak se proklikne banner pod ním) a okno zavřít (okna.js) */
+  @media (hover: hover) and (pointer: fine) {
+    body.blank-mode-css.cart-window-visible::after { pointer-events: none; }
+  }
   /* přihlášení: ztmavit i hlavičku */
   body.blank-mode-css.login-window-visible::after { z-index: var(--z-overlay); }
   body.blank-mode-css.login-window-visible .user-action { z-index: var(--z-drawer); }

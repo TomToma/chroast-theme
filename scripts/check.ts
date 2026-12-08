@@ -62,7 +62,9 @@ async function prihlas(page: Page) {
 }
 
 const MERENI = `(() => {
-  scrollTo(9999, 0); const rolujeDoStrany = scrollX > 0; scrollTo(0, 0);
+  scrollTo(9999, 0); const D = document.documentElement;
+  // mobil při přetečení neroluje do strany, ale stránku oddálí (innerWidth > šířka displeje) – 8. 12. sr-only v karuselu
+  const rolujeDoStrany = scrollX > 0 || D.scrollWidth > D.clientWidth + 1 || innerWidth > D.clientWidth + 1; scrollTo(0, 0);
   const vis = (sel) => [...document.querySelectorAll(sel)].filter(e => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && e.offsetHeight > 0; }).length;
   const offers = [...document.querySelectorAll('[itemtype$="schema.org/Offer"]')].map(o => {
     const q = (p) => o.querySelector('[itemprop="' + p + '"]')?.getAttribute("content");

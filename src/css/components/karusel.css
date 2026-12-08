@@ -7,6 +7,8 @@
 @layer components {
   body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-block.products-additional) {
     --karusel-karta: 78%;
+    position: relative;  /* absolutní potomci (.sr-only v kartách) se jinak měří k celé stránce, obejdou overflow
+                            a roztáhnou ji do šířky → mobil stránku oddálí (8. 12.: šedá obrazovka s modálem) */
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: var(--karusel-karta);
