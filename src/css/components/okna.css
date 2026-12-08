@@ -11,7 +11,6 @@
 @layer components {
   /* ── společné: vrstva nad hlavičkou, ztmavení ── */
   body.blank-mode-css .user-action {
-    position: relative;
     z-index: calc(var(--z-header) + 2);
     height: 0;
   }

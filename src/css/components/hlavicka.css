@@ -5,7 +5,8 @@
  * Pevná výška pruhu (60 / 88 px) = žádný posun obsahu (CLS).
  *   Mobil a tablet (< 1200): logo vlevo, vpravo hledání · účet · košík · menu; menu = černý panel pod pruhem.
  *   Desktop (≥ 1200): logo vlevo, kategorie uprostřed, vpravo účet · hledání · košík.
- * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté, hledání = pruh pod hlavičkou, hlavička neukotvená.
+ * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté, hledání = pruh pod hlavičkou.
+ * Hlavička je ukotvená (sticky) na mobilu i desktopu – uživatel 8. 12.; informační lišta nad ní odjede.
  */
 @layer components {
   body.blank-mode-css {
@@ -14,9 +15,15 @@
     --hl-okraj: max(0px, (100% - var(--container-max)) / 2); /* nad 1440 px obsah na středu */
   }
 
+  /* ── ukotvení: okna (.user-action), horní lišta (výška 0, ikony) i pruh hlavičky jsou sourozenci → každý sticky nahoře ── */
+  html:has(body.blank-mode-css) { scroll-padding-top: calc(var(--hl-vyska, 3.75rem) + 0.5rem); } /* kotvy nezajedou pod hlavičku */
+  body.blank-mode-css :is(.user-action, .top-navigation-bar, #header) {
+    position: sticky;
+    top: 0;
+  }
+
   /* ── pruh hlavičky ── */
   body.blank-mode-css #header {
-    position: relative;
     z-index: var(--z-header);
     height: var(--hl-vyska);
     background: var(--c-black);
@@ -47,14 +54,13 @@
 
   /* ── horní lišta: nulová výška, ikony v pruhu hlavičky ── */
   body.blank-mode-css .top-navigation-bar {
-    position: relative;
     z-index: calc(var(--z-header) + 1);
     height: 0;
     color: var(--c-white);
   }
   /* .languagesMenu = přepínač jazyků (vlajka); pod 768 px ho Shoptet ukazuje a SVG vlajky v Blank módu nemá rozměry.
      V návrhu přepínač není – pokud přibudou jazyky, bude potřeba návrh. */
-  body.blank-mode-css .top-navigation-bar :is(.top-navigation-contacts, .top-navigation-menu, .dropdown, .top-nav-button-login, .languagesMenu) {
+  body.blank-mode-css .top-navigation-bar :is(.top-navigation-contacts, .top-navigation-menu, .dropdown, .top-nav-button, .languagesMenu) {
     display: none;
   }
   body.blank-mode-css .top-navigation-bar .responsive-tools { display: block; }
@@ -190,6 +196,9 @@
       top: 100%;
       left: 0;
       right: 0;
+      max-height: calc(100dvh - var(--hl-vyska)); /* hlavička je ukotvená → dlouhé menu se roluje uvnitř */
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 2.5rem var(--space-m) 2.5rem 3.5rem; /* text odsazený 56 px */
       background: var(--c-black);
     }

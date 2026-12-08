@@ -6,7 +6,7 @@
 @layer components {
   body.blank-mode-css :is(
       a.toggle-window[data-target="cart"],
-      a.toggle-window[data-target="login"],
+      .responsive-tools > a[data-target="login"],
       a.toggle-window[data-target="search"],
       a.toggle-window[data-target="navigation"]
     )::before,
@@ -25,7 +25,8 @@
 
   /* hlavička */
   body.blank-mode-css a.toggle-window[data-target="cart"] { --ikona: var(--ikona-kosik); }
-  body.blank-mode-css a.toggle-window[data-target="login"] { --ikona: var(--ikona-ucet); }
+  /* přihlášený zákazník: Shoptet vypíše odkaz na /klient/ bez .toggle-window → ikona podle data-target */
+  body.blank-mode-css .responsive-tools > a[data-target="login"] { --ikona: var(--ikona-ucet); }
   body.blank-mode-css a.toggle-window[data-target="search"] { --ikona: var(--ikona-hledat); }
   body.blank-mode-css a.toggle-window[data-target="navigation"] { --ikona: var(--ikona-menu); }
   body.blank-mode-css.navigation-window-visible a.toggle-window[data-target="navigation"] { --ikona: var(--ikona-zavrit); }

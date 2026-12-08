@@ -1,6 +1,6 @@
 /**
  * Okna z hlavičky (PROZATÍMNÍ – BEZ NÁVRHU, viz okna.css).
- *  - Přihlášení: křížek pro zavření (Esc a klik mimo okno umí Shoptet sám).
+ *  - Přihlášení: křížek a zavření klikem na ztmavení (Esc umí Shoptet sám, klik mimo okno jen na desktopu).
  *  - Náhled košíku: ukazatel dopravy zdarma. Shoptet vypíše jen „Objednejte ještě za X Kč…“;
  *    podíl = cena košíku / (cena košíku + X), takže hranice není v kódu natvrdo.
  *    Shoptet obsah náhledu po každé změně košíku překreslí (AJAX) → hlídáme MutationObserverem.
@@ -11,6 +11,10 @@ const cislo = (text) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
+const zavritOkna = () => {
+  if (window.shoptet?.global?.hideContentWindows) window.shoptet.global.hideContentWindows();
+};
+
 function krizekPrihlaseni() {
   const okno = document.querySelector("#login .popup-widget-inner");
   if (!okno || okno.querySelector(".ch-okno-zavrit")) return;
@@ -18,10 +22,7 @@ function krizekPrihlaseni() {
   btn.type = "button";
   btn.className = "ch-okno-zavrit";
   btn.setAttribute("aria-label", "Zavřít");
-  btn.addEventListener("click", () => {
-    if (window.shoptet?.global?.hideContentWindows) window.shoptet.global.hideContentWindows();
-    else document.querySelector('.top-navigation-bar a[data-target="login"]')?.click();
-  });
+  btn.addEventListener("click", zavritOkna);
   okno.prepend(btn);
 }
 
@@ -49,6 +50,12 @@ function ukazatelDopravy() {
 
 export function initOkna() {
   krizekPrihlaseni();
+
+  // Klik na ztmavení (body::after → cíl je body) zavře přihlášení. Na desktopu to Shoptet umí sám,
+  // na mobilu ne (ťuknutí mimo okno nic nedělalo).
+  document.addEventListener("click", (e) => {
+    if (e.target === document.body && document.body.classList.contains("login-window-visible")) zavritOkna();
+  });
 
   const kosik = document.querySelector("#cart-widget");
   if (!kosik) return;
