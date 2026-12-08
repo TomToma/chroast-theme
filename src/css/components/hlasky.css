@@ -1,0 +1,43 @@
+/*
+ * Hlášky Shoptetu (div.messages > .msg-wrapper > .msg.msg-error|msg-success|msg-info…) – např. „Neplatné přihlášení“.
+ * PROZATÍMNÍ – BEZ NÁVRHU (8. 12. 2026).
+ * Shoptet je vypisuje na konec <body> a po pár sekundách je sám odstraní → stačí je ukázat jako plovoucí oznámení nahoře.
+ * position: fixed = žádný posun obsahu (CLS).
+ */
+@layer components {
+  body.blank-mode-css .messages {
+    position: fixed;
+    top: var(--space-m);
+    left: 50%;
+    z-index: var(--z-toast);
+    width: min(36rem, 100% - 2rem);
+    transform: translateX(-50%);
+    pointer-events: none;                        /* mimo samotné hlášky neblokovat stránku */
+  }
+  body.blank-mode-css .messages .msg-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  body.blank-mode-css .messages .msg {
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25);
+    font: var(--fw-medium) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    pointer-events: auto;
+    animation: ch-hlaska 250ms var(--ease) both;
+  }
+  body.blank-mode-css .messages .msg .container { max-width: none; margin: 0; padding: 0; }
+  body.blank-mode-css .messages .msg br:last-child { display: none; }
+  body.blank-mode-css .messages .msg a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  body.blank-mode-css .messages .msg-error { background: var(--c-error); }
+
+  @keyframes ch-hlaska {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css .messages .msg { animation: none; }
+  }
+}
