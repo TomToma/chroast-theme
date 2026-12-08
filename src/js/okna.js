@@ -1,0 +1,62 @@
+/**
+ * Okna z hlavičky (PROZATÍMNÍ – BEZ NÁVRHU, viz okna.css).
+ *  - Přihlášení: křížek pro zavření (Esc a klik mimo okno umí Shoptet sám).
+ *  - Náhled košíku: ukazatel dopravy zdarma. Shoptet vypíše jen „Objednejte ještě za X Kč…“;
+ *    podíl = cena košíku / (cena košíku + X), takže hranice není v kódu natvrdo.
+ *    Shoptet obsah náhledu po každé změně košíku překreslí (AJAX) → hlídáme MutationObserverem.
+ */
+
+const cislo = (text) => {
+  const n = parseFloat((text ?? "").replace(/[^\d,.-]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+};
+
+function krizekPrihlaseni() {
+  const okno = document.querySelector("#login .popup-widget-inner");
+  if (!okno || okno.querySelector(".ch-okno-zavrit")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "ch-okno-zavrit";
+  btn.setAttribute("aria-label", "Zavřít");
+  btn.addEventListener("click", () => {
+    if (window.shoptet?.global?.hideContentWindows) window.shoptet.global.hideContentWindows();
+    else document.querySelector('.top-navigation-bar a[data-target="login"]')?.click();
+  });
+  okno.prepend(btn);
+}
+
+function ukazatelDopravy() {
+  const blok = document.querySelector("#cart-widget .cart-free-shipping");
+  if (!blok) return;
+  const silne = blok.querySelectorAll("strong");
+  const zbyva = silne.length > 1 ? cislo(silne[0].textContent) : 0; // „Dopravu máte zdarma!“ = jediný <strong>
+  const cena = cislo(document.querySelector("#header .cart-count .cart-price")?.textContent);
+  let podil = zbyva === 0 ? 1 : cena / (cena + zbyva);
+  if (!Number.isFinite(podil)) return;
+  podil = Math.min(1, Math.max(0, podil));
+
+  blok.classList.toggle("ch-zdarma", podil >= 1);
+  let ukazatel = blok.querySelector(".ch-doprava-ukazatel");
+  if (!ukazatel) {
+    ukazatel = document.createElement("div");
+    ukazatel.className = "ch-doprava-ukazatel";
+    ukazatel.setAttribute("aria-hidden", "true"); // informaci nese text Shoptetu
+    ukazatel.append(document.createElement("span"));
+    blok.append(ukazatel);
+  }
+  ukazatel.firstElementChild.style.setProperty("--podil", podil.toFixed(3));
+}
+
+export function initOkna() {
+  krizekPrihlaseni();
+
+  const kosik = document.querySelector("#cart-widget");
+  if (!kosik) return;
+  ukazatelDopravy();
+  let ceka = false;
+  new MutationObserver(() => {
+    if (ceka) return;
+    ceka = true;
+    requestAnimationFrame(() => { ceka = false; ukazatelDopravy(); });
+  }).observe(kosik, { childList: true, subtree: true });
+}

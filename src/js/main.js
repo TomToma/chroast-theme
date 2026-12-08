@@ -5,6 +5,7 @@
 import { initKarty } from "./karta.js";
 import { initFiltry } from "./filtry.js";
 import { initPaticka } from "./paticka.js";
+import { initOkna } from "./okna.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -13,6 +14,7 @@ function start() {
   initKarty(`${zaklad}variants.json`);
   initFiltry();
   initPaticka();
+  initOkna();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -1,0 +1,332 @@
+/*
+ * Okna z hlavičky: náhled košíku a přihlášení.
+ * PROZATÍMNÍ – BEZ NÁVRHU (8. 12. 2026). Figma je zatím nemá; rozložení podle Brainmarketu, vzhled z tokenů Chroastu.
+ *   Náhled košíku: bílý panel pod hlavičkou u ikony košíku (Shoptet ho otevírá najetím myši), stránka pod hlavičkou ztmavená.
+ *   Přihlášení: modál uprostřed obrazovky, ztmavené všechno včetně hlavičky.
+ * HTML i funkce zůstávají Shoptetu (otevírání/zavírání, Esc, klik mimo okno, AJAX košíku).
+ * Shoptet okna dává do .user-action (před hlavičkou) a při otevření přidá body.user-action-visible + *-window-visible;
+ * Ztmavení = body::after (div.overlay Shoptet v Blank módu nevypisuje).
+ * JS (okna.js) doplňuje jen křížek do modálu a ukazatel dopravy zdarma.
+ */
+@layer components {
+  /* ── společné: vrstva nad hlavičkou, ztmavení ── */
+  body.blank-mode-css .user-action {
+    position: relative;
+    z-index: calc(var(--z-header) + 2);
+    height: 0;
+  }
+  body.blank-mode-css .user-action > .container,
+  body.blank-mode-css .user-action .user-action-in { position: static; }
+
+  /* Shoptet v Blank módu svůj div.overlay nevypisuje → ztmavení je pseudoprvek body (klik na něj = klik mimo okno → Shoptet zavře) */
+  body.blank-mode-css.user-action-visible::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-header) - 1);           /* pod hlavičkou – ta zůstane černá */
+    background: rgb(0 0 0 / 0.4);
+  }
+  /* náhled košíku se otevírá najetím myši – ztmavení nesmí brát myš, jinak by okno problikávalo */
+  body.blank-mode-css.cart-window-visible::after { pointer-events: none; }
+  /* přihlášení: ztmavit i hlavičku */
+  body.blank-mode-css.login-window-visible::after { z-index: var(--z-overlay); }
+  body.blank-mode-css.login-window-visible .user-action { z-index: var(--z-drawer); }
+
+  body.blank-mode-css .popup-widget {
+    background: var(--c-white);
+    color: var(--c-black);
+    border-radius: var(--radius-m);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.2);
+  }
+
+  /* společné tlačítko (Přihlásit se, Pokračovat do košíku) */
+  body.blank-mode-css :where(#login .btn-primary, .cart-widget-button .btn) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 var(--space-m);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  body.blank-mode-css :where(#login .btn-primary, .cart-widget-button .btn):hover { background: #222; }
+  body.blank-mode-css :where(#login .btn-primary, .cart-widget-button .btn):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── náhled košíku ── */
+  body.blank-mode-css #cart-widget {
+    --kos-sirka: 26rem;
+    --kos-vpravo: calc(var(--hl-okraj) + 0.5rem);  /* pravý okraj panelu */
+    --kos-zobacek: 4.25rem;                        /* střed ikony košíku od pravého okraje panelu */
+    position: absolute;
+    top: calc(var(--hl-vyska) + 0.5rem);
+    right: var(--kos-vpravo);
+    width: min(var(--kos-sirka), 100% - 1rem);
+    padding: var(--space-l);
+  }
+  /* zobáček k ikoně */
+  body.blank-mode-css #cart-widget::before {
+    content: "";
+    position: absolute;
+    top: -0.4rem;
+    right: calc(var(--kos-zobacek) - 0.4rem);
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--c-white);
+    transform: rotate(45deg);
+  }
+  /* mezera mezi hlavičkou a panelem musí patřit panelu, jinak se při přejetí myší zavře */
+  body.blank-mode-css #cart-widget::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: calc(0.5rem + (var(--hl-vyska) - var(--hl-tlacitko)) / 2); /* od spodku ikony po panel */
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #cart-widget {
+      --kos-vpravo: calc(var(--hl-okraj) + 2rem);
+      --kos-zobacek: 4rem;                         /* ikona 4.625rem + 1.375rem (půl tlačítka) − 2rem */
+    }
+    body.blank-mode-css:has(#header .cart-count.full) #cart-widget { --kos-zobacek: 7rem; }
+  }
+
+  body.blank-mode-css .cart-widget-products {
+    max-height: min(26rem, 100vh - var(--hl-vyska) - 16rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* položka: fotka | název + křížek / množství · ks · cena */
+  body.blank-mode-css .cart-widget-product {
+    display: grid;
+    grid-template-columns: 4rem auto 1fr auto;
+    grid-template-areas:
+      "foto nazev nazev smazat"
+      "foto pocet jedn  cena";
+    align-items: center;
+    column-gap: var(--space-s);
+    row-gap: var(--space-xs);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--c-grey-light);
+  }
+  body.blank-mode-css .cart-widget-product:first-child { padding-top: 0; }
+  body.blank-mode-css .cart-widget-product-image { grid-area: foto; align-self: start; }
+  body.blank-mode-css .cart-widget-product-image img {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+    background: var(--c-bluegray);
+  }
+  body.blank-mode-css .cart-widget-product-amount { grid-area: pocet; }
+  body.blank-mode-css .cart-widget-product-unit {
+    grid-area: jedn;
+    color: var(--c-grey);
+    font: var(--fw-regular) var(--fs-ui-s) / 1 var(--font-ui);
+  }
+  body.blank-mode-css .cart-widget-product-name { display: contents; }
+  body.blank-mode-css .cart-widget-product-name strong { grid-area: nazev; font-weight: inherit; }
+  body.blank-mode-css .cart-widget-product-name a {
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-s) / var(--lh-heading) var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css .cart-widget-product-name a:hover { text-decoration: underline; }
+  body.blank-mode-css .cart-widget-product-variant {
+    display: block;
+    color: var(--c-grey);
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    text-transform: none;
+  }
+  body.blank-mode-css .cart-widget-product-name > span {
+    grid-area: cena;
+    font: var(--fw-semibold) var(--fs-ui-m) / 1 var(--font-ui);
+    white-space: nowrap;
+    text-align: right;
+  }
+  body.blank-mode-css .cart-widget-product-delete { grid-area: smazat; align-self: start; }
+  body.blank-mode-css .cart-widget-product .cart-widget-product-delete { visibility: visible; } /* Shoptet ji na desktopu ukazuje až při najetí */
+
+  /* množství: − číslo + */
+  body.blank-mode-css .cart-widget-product .quantity {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    border: 1px solid var(--c-grey-light);
+    border-radius: var(--radius-m);
+  }
+  body.blank-mode-css .cart-widget-product .quantity label { order: 1; }
+  body.blank-mode-css .cart-widget-product .quantity .decrease { order: 0; }
+  body.blank-mode-css .cart-widget-product .quantity .increase { order: 2; }
+  body.blank-mode-css .cart-widget-product .quantity input.amount {
+    width: 2.25rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--fw-semibold) var(--fs-ui-m) / 1 var(--font-ui);
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  body.blank-mode-css .cart-widget-product .quantity input.amount::-webkit-inner-spin-button,
+  body.blank-mode-css .cart-widget-product .quantity input.amount::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* tlačítka − + × : ikony z návrhu, text Shoptetu jen pro čtečky */
+  body.blank-mode-css :where(.cart-widget-product .quantity :is(.increase, .decrease), .cart-widget-product .remove-item) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--c-black);
+    cursor: pointer;
+  }
+  body.blank-mode-css .cart-widget-product :is(.increase__sign, .decrease__sign) { display: none; }
+  body.blank-mode-css .cart-widget-product .quantity :is(.increase, .decrease)::before,
+  body.blank-mode-css .cart-widget-product .remove-item::before {
+    content: "";
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css .cart-widget-product .quantity .increase { --ikona: var(--ikona-plus); }
+  body.blank-mode-css .cart-widget-product .quantity .decrease { --ikona: var(--ikona-minus); }
+  body.blank-mode-css .cart-widget-product .remove-item { --ikona: var(--ikona-zavrit); color: var(--c-grey); }
+  body.blank-mode-css .cart-widget-product .remove-item::before { width: 1.25rem; height: 1.25rem; }
+  body.blank-mode-css :where(.cart-widget-product .quantity :is(.increase, .decrease), .cart-widget-product .remove-item):hover { background: var(--c-bluegray); color: var(--c-black); }
+  body.blank-mode-css :where(.cart-widget-product .quantity :is(.increase, .decrease), .cart-widget-product .remove-item):focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+  /* doprava zdarma (+ ukazatel z okna.js) */
+  body.blank-mode-css .cart-free-shipping {
+    margin-top: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+  body.blank-mode-css .cart-free-shipping.ch-zdarma { background: var(--c-mint); }
+  body.blank-mode-css .cart-free-shipping strong { font-weight: var(--fw-semibold); }
+  body.blank-mode-css .ch-doprava-ukazatel {
+    height: 0.375rem;
+    margin-top: var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--c-white);
+    overflow: hidden;
+  }
+  body.blank-mode-css .ch-doprava-ukazatel > span {
+    display: block;
+    width: calc(var(--podil, 0) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-black);
+  }
+
+  /* tlačítko do košíku – Shoptet ho schová, když je košík prázdný (bez .full) */
+  body.blank-mode-css .cart-widget .popup-widget-inner.full + .cart-widget-button { display: block; margin-top: var(--space-m); }
+  body.blank-mode-css .cart-widget-button .btn::after {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: currentColor;
+    mask: var(--ikona-sipka-vpravo) center / contain no-repeat;
+  }
+
+  /* ── přihlášení: modál ── */
+  body.blank-mode-css #login {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(28rem, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: var(--space-xl) var(--space-l) var(--space-l);
+    transform: translate(-50%, -50%);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css #login { padding: 3rem; }
+  }
+  body.blank-mode-css #loginHeading {
+    margin: 0 2.5rem var(--space-l) 0;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css #login .form-group { margin: 0 0 var(--space-m); }
+  body.blank-mode-css #login .form-group > label {
+    display: block;
+    margin-bottom: var(--space-2xs);
+    font: var(--fw-medium) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+  body.blank-mode-css #login .form-control {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-grey-light);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-regular) var(--fs-ui-m) / 1 var(--font-ui);
+  }
+  /* fokus pole = černý okraj 2 px (Shoptet po otevření kurzor do pole sám vloží – modrý rámeček by působil jako chyba) */
+  body.blank-mode-css #login .form-control:focus { border-color: var(--c-black); box-shadow: inset 0 0 0 1px var(--c-black); outline: none; }
+  body.blank-mode-css #login .submit-wrapper { margin: var(--space-l) 0 0; }
+  body.blank-mode-css #login .alternative-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    margin: var(--space-m) 0 0;
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+  body.blank-mode-css #login .alternative-links a { color: var(--c-black); text-underline-offset: 0.2em; }
+
+  /* křížek (doplňuje okna.js) */
+  body.blank-mode-css .ch-okno-zavrit {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--c-black);
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-okno-zavrit::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-zavrit) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-okno-zavrit:hover { background: var(--c-bluegray); }
+  body.blank-mode-css .ch-okno-zavrit:focus-visible { outline: var(--focus-ring); }
+}
