@@ -89,7 +89,7 @@
 
   /* ── Newsletter (nativní prvek Shoptetu) ── */
   body.blank-mode-css #footer .newsletter-header p,
-  body.blank-mode-css #footer .ch-newsletter-souhlas {
+  body.blank-mode-css #footer .subscribe-form .consents p {
     margin: 0;
     color: var(--c-grey-light);
     font-size: var(--fs-ui-s);
@@ -139,7 +139,9 @@
     cursor: pointer;
   }
   body.blank-mode-css #footer .subscribe-form button[type="submit"]:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-  body.blank-mode-css #footer .ch-newsletter-souhlas a { text-decoration: underline; text-underline-offset: 0.2em; }
+  /* souhlas ze Shoptetu (Textový souhlas) – podtržení dává Shoptet inline span, odkaz ho jen zdědí */
+  body.blank-mode-css #footer .subscribe-form .consents { order: 1; margin: 0; } /* v HTML před tlačítkem, v návrhu pod ním */
+  body.blank-mode-css #footer .subscribe-form .consents a { text-decoration: underline; text-underline-offset: 0.2em; }
 
   /* desktop: pole a tlačítko v jednom řádku (tlačítko vpravo uvnitř rámečku, 118 px) */
   @media (min-width: 1200px) {
