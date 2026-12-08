@@ -1,0 +1,264 @@
+/*
+ * Patička podle Figmy (Komponenty → Footer mobil / Footer, export 8. 12. 2026).
+ * Obsah: nativní prvek Newsletter (texty upraví src/js/paticka.js) + bannery v Zápatí
+ *   „Footer – Kontakty“ (.ch-paticka-kontakty) a „Footer – Odkazy“ (.ch-paticka-odkazy).
+ * Mobil: vše pod sebou. Desktop (≥ 1200 px): 4 sloupce 400 | 1fr | 1fr | 1fr, mezera 80 px, okraje 80 px.
+ * „Copyright …“ a „Vytvořil Shoptet Premium“ (#signature) musí zůstat viditelné – podmínka Shoptet Premium.
+ */
+@layer components {
+  body.blank-mode-css #footer {
+    --paticka-okraj: var(--space-m);           /* 16 mobil */
+    background: var(--c-black);
+    color: var(--c-white);
+    font-family: var(--font-ui);
+    font-size: var(--fs-ui-s);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css #footer { --paticka-okraj: var(--gutter); }
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer { --paticka-okraj: 5rem; } /* 80 px */
+  }
+
+  body.blank-mode-css #footer :is(.footer-rows, .footer-bottom) {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--paticka-okraj);
+  }
+  body.blank-mode-css #footer .footer-rows { padding-top: 3rem; }            /* 48 mobil */
+  body.blank-mode-css #footer .footer-bottom { padding-block: 3rem; }        /* 52 od odkazů, 48 dole */
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer .footer-rows { padding-top: 5rem; }          /* 80 */
+    body.blank-mode-css #footer .footer-bottom { padding-block: 3.5rem 5rem; }
+  }
+
+  /* logo v patičce návrh nemá */
+  body.blank-mode-css #footer .site-name { display: none; }
+
+  /* ── rozvržení bloků ── */
+  body.blank-mode-css #footer .custom-footer {
+    display: grid;
+    gap: 2.5rem;                                /* 40 mezi bloky na mobilu */
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css #footer .custom-footer {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+    body.blank-mode-css #footer .custom-footer > :has(.ch-paticka-odkazy) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer .custom-footer {
+      grid-template-columns: 25rem repeat(3, minmax(0, 1fr)); /* 400 | kontakty | odkazy | odkazy */
+      column-gap: 5rem;
+    }
+    body.blank-mode-css #footer .custom-footer > :has(.ch-paticka-odkazy) { grid-column: span 2; }
+  }
+  /* obaly banneru Shoptetu (.banner > .banner-wrapper > span) bez vlastního vzhledu */
+  body.blank-mode-css #footer .custom-footer :is(.banner, .banner-wrapper) { display: block; }
+
+  /* ── nadpisy bloků: Dosis bold verzálky, 28 mobil / 24 desktop ── */
+  body.blank-mode-css #footer :is(.custom-footer__newsletter .pageElement__heading, .ch-paticka-kontakty h3) {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+    color: var(--c-white);
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer :is(.custom-footer__newsletter .pageElement__heading, .ch-paticka-kontakty h3) {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* ── odkazy obecně ── */
+  body.blank-mode-css #footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+  body.blank-mode-css #footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  body.blank-mode-css #footer a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css #footer :is(.ch-paticka-kontakty, .ch-paticka-odkazy) ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ── Newsletter (nativní prvek Shoptetu) ── */
+  body.blank-mode-css #footer .newsletter-header p,
+  body.blank-mode-css #footer .ch-newsletter-souhlas {
+    margin: 0;
+    color: var(--c-grey-light);
+    font-size: var(--fs-ui-s);
+    line-height: var(--lh-body);
+  }
+  body.blank-mode-css #footer .subscribe-form { margin-top: var(--space-s); }
+  body.blank-mode-css #footer .subscribe-form > fieldset {
+    display: grid;
+    gap: var(--space-s);                        /* 12 */
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css #footer .subscribe-form .form-group { margin: 0; }
+  /* popisek „E-mail“ zůstává pro čtečky, vizuálně placeholder „Tvůj e-mail“ (JS) */
+  body.blank-mode-css #footer .subscribe-form .smart-label-wrapper > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.blank-mode-css #footer .subscribe-form :is(input[type="email"], input[name="captcha"]) {
+    box-sizing: border-box;
+    width: 100%;
+    height: 3rem;                               /* 48 */
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-grey-light);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-medium) var(--fs-ui-m) / var(--lh-ui-tight) var(--font-ui);
+  }
+  body.blank-mode-css #footer .subscribe-form input::placeholder { color: var(--c-grey-light); opacity: 1; }
+  body.blank-mode-css #footer .subscribe-form input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css #footer .subscribe-form button[type="submit"] {
+    width: 100%;
+    height: 3rem;
+    padding: 0 var(--space-m);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  body.blank-mode-css #footer .subscribe-form button[type="submit"]:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css #footer .ch-newsletter-souhlas a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* desktop: pole a tlačítko v jednom řádku (tlačítko vpravo uvnitř rámečku, 118 px) */
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer .subscribe-form > fieldset {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-s) 0;
+    }
+    body.blank-mode-css #footer .subscribe-form > fieldset > :not(.smart-label-wrapper, button[type="submit"]) { grid-column: 1 / -1; }
+    body.blank-mode-css #footer .subscribe-form .smart-label-wrapper input[type="email"] { border-radius: var(--radius-m) 0 0 var(--radius-m); }
+    body.blank-mode-css #footer .subscribe-form button[type="submit"] {
+      grid-row: 1;
+      grid-column: 2;
+      width: 7.375rem;
+      border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    }
+  }
+
+  /* bezpečnostní kontrola (captcha) – v návrhu není; nastavení Shoptetu, jen ji srovnat do stylu */
+  body.blank-mode-css #footer .subscribe-form fieldset.box {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css #footer .subscribe-form fieldset.box h2 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--c-grey-light);
+  }
+  body.blank-mode-css #footer .subscribe-form .captcha-image { margin: 0; }
+  body.blank-mode-css #footer .subscribe-form .captcha-image img { display: block; border-radius: var(--radius-s); }
+
+  /* ── Kontakty (banner) ── */
+  body.blank-mode-css #footer .ch-paticka-kontakty {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-xl);
+  }
+  body.blank-mode-css #footer .ch-paticka-kontakty h3 { grid-column: 1 / -1; }
+  body.blank-mode-css #footer .ch-paticka-kontakty ul:first-of-type {
+    display: grid;
+    gap: var(--space-m);                        /* položky po 40 px */
+    font-size: var(--fs-ui-m);
+    font-weight: var(--fw-medium);
+    line-height: 1.5;                           /* 24 = výška ikony */
+  }
+  body.blank-mode-css #footer .ch-paticka-kontakty li { display: flex; }
+  body.blank-mode-css #footer .ch-paticka-kontakty a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);                       /* ikona 24 + 8 → text na 32 */
+  }
+  body.blank-mode-css #footer :is(.ch-kontakt-mail, .ch-kontakt-tel, .ch-site a)::before,
+  body.blank-mode-css #footer .ch-kontakt-bary::after {
+    content: "";
+    flex: none;
+    width: var(--ikona-velikost, 1.5rem);
+    height: var(--ikona-velikost, 1.5rem);
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css #footer .ch-kontakt-mail::before { --ikona: var(--ikona-mail); }
+  body.blank-mode-css #footer .ch-kontakt-tel::before { --ikona: var(--ikona-telefon); }
+  /* „Naše espresso bary“ bez ikony vlevo, chevron vpravo (zarovnaný na šířku sloupce kontaktů) */
+  body.blank-mode-css #footer .ch-kontakt-bary { justify-content: space-between; min-width: 10.5rem; }
+  body.blank-mode-css #footer .ch-kontakt-bary::after { --ikona: var(--ikona-chevron-mala); --ikona-velikost: 0.75rem; }
+
+  /* sociální sítě (volitelné ul.ch-site v banneru Kontakty): mobil vpravo od kontaktů 40 px, desktop pod nimi 32 px */
+  body.blank-mode-css #footer .ch-site {
+    display: flex;
+    gap: var(--space-m);
+    align-self: start;
+  }
+  body.blank-mode-css #footer .ch-site a { --ikona-velikost: 2.5rem; }
+  body.blank-mode-css #footer .ch-site a::before { --ikona: var(--ikona-facebook); }
+  body.blank-mode-css #footer .ch-site a[href*="instagram"]::before { --ikona: var(--ikona-instagram); }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer .ch-paticka-kontakty { grid-template-columns: 1fr; }
+    body.blank-mode-css #footer .ch-paticka-kontakty ul.ch-site { margin-top: var(--space-l); }
+    body.blank-mode-css #footer .ch-site a { --ikona-velikost: 2rem; }
+  }
+
+  /* ── Odkazy (banner): mobil pod sebou, desktop 2 sloupce po 4 ── */
+  body.blank-mode-css #footer .ch-paticka-odkazy ul {
+    display: grid;
+    gap: 1.375rem;                              /* řádky po 38 px */
+    font-size: var(--fs-ui-m);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui-tight);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css #footer .ch-paticka-odkazy ul {
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+      column-gap: 5rem;
+    }
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer .ch-paticka-odkazy ul { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0.25rem; }
+  }
+
+  /* ── spodní řádek: copyright + „Vytvořil Shoptet Premium“ (povinné) ── */
+  body.blank-mode-css #footer .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    color: var(--c-grey-light);
+    font-size: var(--fs-ui-s);
+    line-height: var(--lh-body);
+  }
+  body.blank-mode-css #footer .footer-bottom .copyright { order: -1; }
+  body.blank-mode-css #footer .footer-bottom .copyright strong { font-weight: inherit; }
+  body.blank-mode-css #footer #signature a { display: inline-flex; align-items: center; vertical-align: middle; }
+  body.blank-mode-css #footer #signature img { margin-right: var(--space-2xs); filter: invert(1); }
+}
