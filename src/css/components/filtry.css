@@ -2,7 +2,7 @@
  * Filtry Chuť a Země původu jako štítky podle Figmy (Komponenty → Chut, Select lokalita).
  * Rozměry z exportu: výška 40 px, zaoblení 8 px, vodorovný okraj 12 px, Dosis 15 semibold verzálkami, prostrkání 0,01 em.
  * Chuť: aktivní černá / bílý text / počet #DEDEDE; neaktivní Bluegray / černý text / počet Grey.
- * Země: podklad = barva hodnoty z administrace (inline style Shoptetu), „Celý svět“ černý.
+ * Země: podklad = barva hodnoty z administrace (inline style Shoptetu), zvolená černá; bez počtů, nedostupné skryté. „Celý svět“ aktivní černý, jinak šedý.
  * Zaškrtávátka zůstávají (klávesnice, čtečky, AJAX Shoptetu) – jen vizuálně schovaná.
  */
 @layer components {
@@ -89,23 +89,23 @@
   /* název (a počet) doplní JS do .ch-filtr-nazev; do té doby text pro čtečky zůstává v .sr-only */
   body.blank-mode-css label.advanced-parameter .ch-filtr-nazev { pointer-events: none; }
   body.blank-mode-css label.advanced-parameter .ch-filtr-nazev + .sr-only { display: none; }
-  body.blank-mode-css label.advanced-parameter .ch-filtr-pocet { color: inherit; opacity: 0.7; }
-  /* zvolená země – černý rámeček (ve Figmě stav není nakreslený, potvrdit s agenturou) */
-  /* outline se kreslí nad výplní (inset box-shadow by byl pod .advanced-parameter-inner) */
+  /* u zemí se počty neukazují (agentura 12/2026: stačí přehled podle barev karet); čtečka je dál přečte ze .sr-only */
+  body.blank-mode-css label.advanced-parameter .ch-filtr-pocet { display: none; }
+  /* zvolená země – černá s bílým textem jako u Chuti (agentura 12/2026); barvu hodnoty z administrace zakryjeme */
   body.blank-mode-css .filter-section-parametric input:checked + label.advanced-parameter {
-    outline: 2px solid var(--c-black);
-    outline-offset: -2px;
+    color: var(--c-white);
   }
-  body.blank-mode-css .filter-section-parametric input:checked:focus-visible + label.advanced-parameter {
-    outline: var(--focus-ring);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--c-black);
+  body.blank-mode-css .filter-section-parametric input:checked + label.advanced-parameter .advanced-parameter-inner {
+    background: var(--c-black) !important; /* přebíjí inline style Shoptetu */
   }
 
-  /* nedostupné hodnoty (0 produktů) */
+  /* nedostupné hodnoty (0 produktů): Chuť ztlumená, země se vůbec nezobrazí (agentura 12/2026) */
   body.blank-mode-css .filter-section-parametric :is(input:disabled + label, label.disabled) {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+  body.blank-mode-css .filter-section-parametric div:has(> :is(input:disabled + label.advanced-parameter, label.advanced-parameter.disabled)) {
+    display: none;
   }
 
   /* „Celý svět“ / „Vše“ (odkaz doplněný JS) – neaktivní šedomodrý, aktivní černý */
