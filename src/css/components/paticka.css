@@ -263,4 +263,33 @@
   body.blank-mode-css #footer .footer-bottom .copyright strong { font-weight: inherit; }
   body.blank-mode-css #footer #signature a { display: inline-flex; align-items: center; vertical-align: middle; }
   body.blank-mode-css #footer #signature img { margin-right: var(--space-2xs); filter: invert(1); }
+
+  /* Vlastní copyright z banneru (p.ch-paticka-copyright) místo textu Shoptetu – jen když banner existuje.
+     #signature („Vytvořil Shoptet Premium“) zůstává nativní a vždy viditelný (podmínka Shoptet Premium). */
+  body.blank-mode-css #footer:has(.ch-paticka-copyright) .footer-bottom .copyright { display: none; }
+  body.blank-mode-css #footer .custom-footer > :has(.ch-paticka-copyright),
+  body.blank-mode-css #footer .custom-footer > :has(.ch-paticka-copyright) :is(.banner, .banner-wrapper, span:has(> .ch-paticka-copyright)) {
+    display: contents;                          /* p je přímo položkou mřížky */
+  }
+  body.blank-mode-css #footer .ch-paticka-copyright {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--c-grey-light);
+    font-size: var(--fs-ui-s);
+    line-height: var(--lh-body);
+  }
+  body.blank-mode-css #footer:has(.ch-paticka-copyright) .footer-bottom { padding-top: var(--space-xs); }
+  /* desktop: copyright vlevo a „Vytvořil Shoptet Premium“ vpravo na jednom řádku */
+  @media (min-width: 1200px) {
+    body.blank-mode-css #footer:has(.ch-paticka-copyright) { position: relative; }
+    body.blank-mode-css #footer .ch-paticka-copyright {
+      position: absolute;
+      bottom: 5rem;                             /* = spodní odsazení .footer-bottom */
+      left: calc(max(0px, (100% - var(--container-max)) / 2) + var(--paticka-okraj));
+    }
+    body.blank-mode-css #footer:has(.ch-paticka-copyright) .footer-bottom {
+      justify-content: flex-end;
+      padding-top: 3.5rem;
+    }
+  }
 }
