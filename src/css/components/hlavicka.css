@@ -52,7 +52,9 @@
     height: 0;
     color: var(--c-white);
   }
-  body.blank-mode-css .top-navigation-bar :is(.top-navigation-contacts, .top-navigation-menu, .dropdown, .top-nav-button-login) {
+  /* .languagesMenu = přepínač jazyků (vlajka); pod 768 px ho Shoptet ukazuje a SVG vlajky v Blank módu nemá rozměry.
+     V návrhu přepínač není – pokud přibudou jazyky, bude potřeba návrh. */
+  body.blank-mode-css .top-navigation-bar :is(.top-navigation-contacts, .top-navigation-menu, .dropdown, .top-nav-button-login, .languagesMenu) {
     display: none;
   }
   body.blank-mode-css .top-navigation-bar .responsive-tools { display: block; }
@@ -159,8 +161,9 @@
   body.blank-mode-css #header .menu-helper {
     display: none;
   }
-  /* Shoptet skrývá „přetékající“ položky (li.splitted → nabídka „více“); nabídku nemáme, ukážeme všechny */
-  body.blank-mode-css #navigation .menu-level-1 > li.splitted { visibility: visible; }
+  /* Shoptet skrývá „přetékající“ položky (li.splitted → nabídka „více“; při najetí myší body.submenu-visible
+     → li.splitted { display: none }, menu mizelo/problikávalo); nabídku nemáme, ukážeme všechny */
+  body.blank-mode-css #navigation .menu-level-1 > li.splitted { display: block; visibility: visible; }
   body.blank-mode-css #navigation .menu-level-1 {
     margin: 0;
     padding: 0;
