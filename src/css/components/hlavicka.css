@@ -1,0 +1,254 @@
+/*
+ * Hlavička podle Figmy (Komponenty → Hlavička: Menu=Default / Menu=Rozbalená; Menu desktop), export 8. 12. 2026.
+ * Shoptet má ikony ve dvou pruzích: .top-navigation-bar (hledání, účet, menu) a #header (logo, hledání, košík, menu).
+ * Bez přesouvání HTML: horní lišta má nulovou výšku a její ikony leží absolutně v pruhu hlavičky, košík taky.
+ * Pevná výška pruhu (60 / 88 px) = žádný posun obsahu (CLS).
+ *   Mobil a tablet (< 1200): logo vlevo, vpravo hledání · účet · košík · menu; menu = černý panel pod pruhem.
+ *   Desktop (≥ 1200): logo vlevo, kategorie uprostřed, vpravo účet · hledání · košík.
+ * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté, hledání = pruh pod hlavičkou, hlavička neukotvená.
+ */
+@layer components {
+  body.blank-mode-css {
+    --hl-vyska: 3.75rem;                         /* 60 */
+    --hl-tlacitko: 2.75rem;                      /* 44 = min. dotyková plocha */
+    --hl-okraj: max(0px, (100% - var(--container-max)) / 2); /* nad 1440 px obsah na středu */
+  }
+
+  /* ── pruh hlavičky ── */
+  body.blank-mode-css #header {
+    position: relative;
+    z-index: var(--z-header);
+    height: var(--hl-vyska);
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css #header .navigation-wrapper {
+    height: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--space-m);
+  }
+  body.blank-mode-css #header .header-top {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  /* logo */
+  body.blank-mode-css #header .site-name,
+  body.blank-mode-css #header .site-name a { display: flex; align-items: center; }
+  body.blank-mode-css #header .site-name img {
+    display: block;
+    width: auto;
+    height: 1.5rem;                             /* 24 – mobil (logo 109 × 24) */
+    max-width: 10rem;
+    object-fit: contain;
+  }
+
+  /* ── horní lišta: nulová výška, ikony v pruhu hlavičky ── */
+  body.blank-mode-css .top-navigation-bar {
+    position: relative;
+    z-index: calc(var(--z-header) + 1);
+    height: 0;
+    color: var(--c-white);
+  }
+  body.blank-mode-css .top-navigation-bar :is(.top-navigation-contacts, .top-navigation-menu, .dropdown, .top-nav-button-login) {
+    display: none;
+  }
+  body.blank-mode-css .top-navigation-bar .responsive-tools { display: block; }
+
+  /* ikony – stejná velikost a tvar tlačítka; pozice zprava */
+  body.blank-mode-css :where(.top-navigation-bar .responsive-tools > a, #header .navigation-buttons > a.cart-count) {
+    --ikona-velikost: 1.75rem;                  /* 28 */
+    position: absolute;
+    top: calc((var(--hl-vyska) - var(--hl-tlacitko)) / 2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hl-tlacitko);
+    height: var(--hl-tlacitko);
+    color: var(--c-white);
+    text-decoration: none;
+  }
+  body.blank-mode-css :where(.top-navigation-bar .responsive-tools > a, #header .navigation-buttons > a.cart-count):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+  }
+  /* mobil: středy ikon po 46 px od pravého okraje (Figma 360 / 314 / 268 / 222) */
+  body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="navigation"] { right: calc(var(--hl-okraj) + 0.5rem); }
+  body.blank-mode-css #header .navigation-buttons > a.cart-count { right: calc(var(--hl-okraj) + 3.375rem); }
+  body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 6.25rem); }
+  body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 9.125rem); }
+  /* cena v košíku: Shoptet ji ukazuje třídou visible-lg-inline-block s !important (vrstva shoptet-states vyhrává),
+     proto jen vizuálně skrytá jako sr-only; u plného košíku na desktopu ji ukážeme (viz níže) */
+  body.blank-mode-css #header .cart-count .cart-price {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* počet kusů – odznak vpravo nahoře u ikony (Figma: Inter 10 semibold, černé číslo na bílém kolečku) */
+  body.blank-mode-css #header .cart-count i {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.125rem;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: normal var(--fw-semibold) 0.625rem / 1rem var(--font-ui);
+    text-align: center;
+  }
+
+  /* ── hledání: pruh pod hlavičkou po kliknutí na lupu ── */
+  body.blank-mode-css #header .search { display: none; }
+  body.blank-mode-css.search-window-visible #header .search {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--space-s) var(--space-m);
+    background: var(--c-black);
+    border-top: 1px solid var(--c-grey);
+  }
+  body.blank-mode-css.search-window-visible #header .search-form {
+    display: block;
+    max-width: var(--text-max);
+    margin-inline: auto;
+  }
+  body.blank-mode-css #header .search-form fieldset {
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css #header .search-input {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-grey-light);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-medium) var(--fs-ui-m) / var(--lh-ui-tight) var(--font-ui);
+  }
+  body.blank-mode-css #header .search-input::placeholder { color: var(--c-grey-light); opacity: 1; }
+  body.blank-mode-css #header .search-form button[type="submit"] {
+    height: 3rem;
+    padding: 0 var(--space-m);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* ── menu kategorií ── */
+  /* jen 1. úroveň (podkategorie zatím skryté), bez obrázků, šipek, „více“ a jazyků */
+  body.blank-mode-css #navigation :is(.menu-level-2, .submenu-arrow, .menu-image, .navigationActions, .navigation-close),
+  body.blank-mode-css #header .menu-helper {
+    display: none;
+  }
+  /* Shoptet skrývá „přetékající“ položky (li.splitted → nabídka „více“); nabídku nemáme, ukážeme všechny */
+  body.blank-mode-css #navigation .menu-level-1 > li.splitted { visibility: visible; }
+  body.blank-mode-css #navigation .menu-level-1 {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css #navigation .menu-level-1 > li > a {
+    display: block;
+    color: var(--c-white);
+    font-family: var(--font-heading);
+    font-weight: var(--fw-bold);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  body.blank-mode-css #navigation .menu-level-1 > li > a b { font-weight: inherit; }
+  body.blank-mode-css #navigation .menu-level-1 > li > a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* mobil a tablet: panel pod pruhem, otevírá ho ikona menu (body.navigation-window-visible) */
+  @media (max-width: 1199px) {
+    body.blank-mode-css #navigation { display: none; }
+    body.blank-mode-css.navigation-window-visible #navigation {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: 2.5rem var(--space-m) 2.5rem 3.5rem; /* text odsazený 56 px */
+      background: var(--c-black);
+    }
+    body.blank-mode-css.navigation-window-visible #navigation .navigation-in { display: block; }
+    body.blank-mode-css #navigation .menu-level-1 {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;                                /* řádky po 59 px */
+    }
+    body.blank-mode-css #navigation .menu-level-1 > li > a {
+      font-size: var(--fs-h3);                  /* 22 */
+      line-height: var(--lh-heading);
+      letter-spacing: var(--ls-heading);
+    }
+  }
+
+  /* ── desktop ── */
+  @media (min-width: 1200px) {
+    body.blank-mode-css { --hl-vyska: 5.5rem; } /* 88 */
+    body.blank-mode-css #header .navigation-wrapper { padding-inline: 5rem; }
+    body.blank-mode-css #header .site-name img { height: 2rem; max-width: 12rem; } /* 32 (logo 145 × 32) */
+
+    /* kategorie uprostřed pruhu */
+    body.blank-mode-css #navigation {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: var(--hl-vyska);
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+    }
+    body.blank-mode-css #navigation .navigation-in { display: block; }
+    body.blank-mode-css #navigation .menu-level-1 {
+      display: flex;
+      gap: 1.5rem;
+    }
+    body.blank-mode-css #navigation .menu-level-1 > li > a {
+      font-size: var(--fs-m);                   /* 17 */
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    body.blank-mode-css #navigation .menu-level-1 > li > a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+
+    /* ikony: účet · hledání · košík, středy po 48 px, pravý okraj 80 px */
+    body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="navigation"] { display: none; }
+    body.blank-mode-css #header .navigation-buttons > a.cart-count { right: calc(var(--hl-okraj) + 4.625rem); }
+    body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 7.625rem); }
+    body.blank-mode-css .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 10.625rem); }
+
+    /* plný košík: cena vpravo dole u ikony (Inter 14 semibold), ikony se posunou o 48 px doleva (Figma, 2. varianta) */
+    body.blank-mode-css #header .cart-count.full .cart-price {
+      top: calc(50% - 0.125rem);
+      left: calc(100% - 0.25rem);
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      font: var(--fw-semibold) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    }
+    body.blank-mode-css:has(#header .cart-count.full) #header .navigation-buttons > a.cart-count { right: calc(var(--hl-okraj) + 7.625rem); }
+    body.blank-mode-css:has(#header .cart-count.full) .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 10.625rem); }
+    body.blank-mode-css:has(#header .cart-count.full) .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 13.625rem); }
+  }
+}
