@@ -1,6 +1,8 @@
 /*
  * Designové tokeny.
- * ZDROJ: Figma „Chroast Coffee Roasters UI“, proměnné rámce Komponenty (node 17:4193), staženo 30. 11. 2026.
+ * ZDROJ: Figma „Chroast Coffee Roasters UI“, proměnné rámce Komponenty (node 17:4193), staženo 30. 11. 2026;
+ * barvy a typografie podle exportů Colors.svg a Typography.svg (docs/internal/figma, 8. 12. 2026).
+ * Plynulé velikosti nadpisů: mobil 390 px → desktop 1440 px (clamp).
  * Názvy proměnných Figmy jsou uvedené v komentářích. Rozestupy ve Figmě jako proměnné nejsou →
  * zatím provizorní, upřesníme z rozvržení komponent.
  * Komponenty používají jen tyto proměnné, nikdy přímé hodnoty.
@@ -18,6 +20,8 @@
     --c-pink: #ff95da;            /* Pink */
     --c-blue: #22c9ef;            /* Blue */
     --c-salmon: #ff9f8b;          /* Salmon */
+    --c-orange: #fda138;          /* Orange (Colors 8. 12.) */
+    --c-purple: #af3630;          /* Purple (Colors 8. 12.) – podle hexu cihlově červená, použití zatím neznámé; bílý text 6,9 : 1 ✓ */
     /* Pastelové plochy nesou černý text (kontrast černá na všech ≥ 10 : 1). Bílý text na nich NEPOUŽÍVAT (< 3 : 1). */
 
     /* ── štítky země původu (z exportu Komponent, nejsou proměnné Figmy; text vždy černý – kontrast ≥ 5,5 : 1) ── */
@@ -57,16 +61,19 @@
     --fs-ui-s: 0.875rem;    /* 14 – Inter/Text S */
     --fs-m: 1.0625rem;      /* 17 – Text M */
     --fs-l: 1.1875rem;      /* 19 – Text L regular */
-    --fs-ui-m: 1rem;        /* 16 – Inter/Text M medium */
-    --fs-h3: clamp(1.375rem, 1.3rem + 0.35vw, 1.5rem);  /* 22 mobil → 24 desktop (Mobile/H3, Desktop/H3) */
-    --fs-h2: 1.75rem;       /* 28 – Mobile/H2 (desktop H2 a H1 doplnit z HP desktop) */
-    --fs-h1: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);       /* provizorní – v Komponentách není */
+    --fs-ui-m: 1rem;        /* 16 – Plain M (Inter; medium řádek 100 %, regular 140 %) */
+    --fs-h3: clamp(1.375rem, 1.3286rem + 0.1905vw, 1.5rem);  /* 22 mobil → 24 desktop */
+    --fs-h2: clamp(1.75rem, 1.3786rem + 1.5238vw, 2.75rem);  /* 28 mobil → 44 desktop */
+    --fs-h1: clamp(2.125rem, 1.8rem + 1.3333vw, 3rem);       /* 34 mobil → 48 desktop (platí popisek, ne ukázka 56 px) */
     --fs-heading-ui: 1.25rem; /* 20 – Mobile/Heading (Inter SemiBold) */
 
-    --lh-heading: 1.2;      /* H2, H3 */
-    --lh-body: 1.4;         /* Text S/L */
-    --lh-m: 1.38;           /* Text M */
-    --ls-heading: 0.02em;   /* H2, H3 – Figma letterSpacing 2 % */
+    --lh-heading: 1.2;      /* H1, H2, H3 – 120 % */
+    --lh-body: 1.4;         /* Text S/L, Plain S/XS, Plain M regular – 140 % */
+    --lh-m: 1.38;           /* Text M – 138 % */
+    --lh-ui-tight: 1;       /* Plain M medium – 100 % */
+    --ls-heading: 0.02em;   /* H3 (mobil i desktop), H2 mobil – Figma 2 % */
+    --ls-h1: 0;             /* H1 mobil i desktop – 0 % */
+    --ls-h2: var(--ls-heading); /* H2: mobil 2 %, desktop 0 % (viz media níže) */
     --ls-small: 0.01em;     /* Text S, Dosis 12 – Figma 1 % */
 
     /* ── rozestupy (PROVIZORNÍ – ve Figmě nejsou proměnné) ── */
@@ -103,7 +110,7 @@
   }
 
   @media (min-width: 768px) {
-    :root { --gutter: 1.5rem; }
+    :root { --gutter: 1.5rem; --ls-h2: 0; }
   }
   @media (min-width: 1200px) {
     :root { --gutter: 2.5rem; }

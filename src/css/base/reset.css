@@ -32,8 +32,8 @@
     text-transform: uppercase;
     text-wrap: balance;
   }
-  body.blank-mode-css h1 { font-size: var(--fs-h1); }
-  body.blank-mode-css h2 { font-size: var(--fs-h2); }
+  body.blank-mode-css h1 { font-size: var(--fs-h1); letter-spacing: var(--ls-h1); }
+  body.blank-mode-css h2 { font-size: var(--fs-h2); letter-spacing: var(--ls-h2); }
   body.blank-mode-css h3 { font-size: var(--fs-h3); }
   body.blank-mode-css :is(h4, h5, h6) { font-size: var(--fs-m); }
 
