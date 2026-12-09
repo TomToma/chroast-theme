@@ -41,3 +41,17 @@
     body.blank-mode-css .messages .msg { animation: none; }
   }
 }
+
+/*
+ * Kontaktní box (prázdný košík, kontaktní stránky): obrázek z administrace (Kontaktní údaje) nemá rozměry
+ * → při načtení odsouval obsah (CLS 0,24–0,32 na /kosik/ mobil). Pevná velikost, obrázek se do ní vejde.
+ * PROZATÍMNÍ – stránka košíku zatím nemá návrh.
+ */
+@layer components {
+  body.blank-mode-css .contact-box img {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+  }
+}
