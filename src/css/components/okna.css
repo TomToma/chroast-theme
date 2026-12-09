@@ -331,4 +331,66 @@
   }
   body.blank-mode-css .ch-okno-zavrit:hover { background: var(--c-bluegray); }
   body.blank-mode-css .ch-okno-zavrit:focus-visible { outline: var(--focus-ring); }
+
+  /* ── modální okna Shoptetu (colorbox s třídou shoptet-modal-*: Nastavení cookies, Přidáno do košíku…) ──
+     Colorbox si rozměry a polohu píše do inline stylů → přebíjíme !important. Galerie fotek (colorbox bez shoptet-modal) se nemění. */
+  body.blank-mode-css #cboxOverlay[class*="shoptet-modal"] {
+    position: fixed !important;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: rgb(0 0 0 / 0.4);
+    opacity: 1 !important;
+  }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    z-index: var(--z-drawer);
+    width: min(34rem, 100% - 2rem) !important;
+    height: auto !important;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.2);
+    overflow: hidden;
+  }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] :is(#cboxWrapper, #cboxContent, #cboxLoadedContent) {
+    float: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] :is(#cboxTopLeft, #cboxTopCenter, #cboxTopRight, #cboxMiddleLeft, #cboxMiddleRight, #cboxBottomLeft, #cboxBottomCenter, #cboxBottomRight) { display: none; }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] #cboxLoadedContent {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  /* křížek – vzhled jako .ch-okno-zavrit */
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] #cboxClose {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--c-black);
+    font-size: 0;                              /* text „close“ pryč, aria-label zůstává */
+    cursor: pointer;
+  }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] #cboxClose::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-zavrit) center / contain no-repeat;
+  }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] #cboxClose:hover { background: var(--c-bluegray); }
+  body.blank-mode-css #colorbox[class*="shoptet-modal"] #cboxClose:focus-visible { outline: var(--focus-ring); }
 }

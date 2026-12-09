@@ -1,0 +1,180 @@
+/*
+ * Cookie lišta (.siteCookies) a okno Nastavení cookies (colorbox .cookiesDialog).
+ * PROZATÍMNÍ – BEZ NÁVRHU (9. 12. 2026). Vzhled z tokenů Chroastu, funkce zůstávají Shoptetu.
+ * Lišta: bílý pruh přichycený dole (position: fixed → neposouvá obsah, žádné CLS).
+ *   Mobil: text, pod ním Nastavení (obrys) + Souhlasím (černé) vedle sebe. Desktop: jeden řádek.
+ * Okno Nastavení: obecný modál Shoptetu (colorbox, viz okna.css) + přepínače místo zaškrtávátek.
+ */
+@layer components {
+  /* ── lišta ── */
+  body.blank-mode-css .siteCookies {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--z-header) + 3);
+    padding: var(--space-m);
+    padding-bottom: max(var(--space-m), env(safe-area-inset-bottom));
+    background: var(--c-white);
+    color: var(--c-black);
+    box-shadow: 0 -0.25rem 1.5rem rgb(0 0 0 / 0.15);
+  }
+  body.blank-mode-css .siteCookies__content { display: contents; }
+  body.blank-mode-css .siteCookies__text {
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+  /* tlačítka: Nastavení (obrys) | Souhlasím (černé) – Nastavení je v jiném rodiči, proto mřížka přes display: contents */
+  body.blank-mode-css .siteCookies__links,
+  body.blank-mode-css .siteCookies__buttonWrap { margin: 0; }
+  body.blank-mode-css .siteCookies__form {
+    display: grid;
+    gap: var(--space-s) var(--space-xs);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "text text"
+      "nast souh";
+  }
+  body.blank-mode-css .siteCookies__text { grid-area: text; }
+  body.blank-mode-css .siteCookies__links { grid-area: nast; }
+  body.blank-mode-css .siteCookies__buttonWrap { grid-area: souh; }
+
+  /* společný vzhled tlačítek lišty i okna Nastavení */
+  body.blank-mode-css :where(.siteCookies__link, .siteCookies__button, .cookiesSetting__button, .cookiesSetting__uncheckLink) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-m);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-s) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  body.blank-mode-css :where(.siteCookies__button, .cookiesSetting__button--green) {
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css :where(.siteCookies__link, .cookiesSetting__button:not(.cookiesSetting__button--green), .cookiesSetting__uncheckLink):hover { background: var(--c-bluegray); }
+  body.blank-mode-css :where(.siteCookies__button, .cookiesSetting__button--green):hover { background: #222; }
+  body.blank-mode-css :where(.siteCookies__link, .siteCookies__button, .cookiesSetting__button, .cookiesSetting__uncheckLink):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    body.blank-mode-css .siteCookies { padding-inline: var(--space-xl); }
+    body.blank-mode-css .siteCookies__form {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: "text nast souh";
+      align-items: center;
+      column-gap: var(--space-m);
+    }
+    body.blank-mode-css :where(.siteCookies__link, .siteCookies__button) { width: auto; min-width: 9rem; }
+  }
+
+  /* ── okno Nastavení cookies ── */
+  body.blank-mode-css .cookiesSetting__form { padding: var(--space-xl) var(--space-l) var(--space-l); }
+  @media (min-width: 768px) {
+    body.blank-mode-css .cookiesSetting__form { padding: 3rem; }
+  }
+  body.blank-mode-css .cookiesSetting__title {
+    margin: 0 2.5rem var(--space-s) 0;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .cookiesSetting__perex {
+    margin: 0 0 var(--space-m);
+    color: var(--c-grey);
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+  body.blank-mode-css .cookiesSetting__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--c-grey-light);
+  }
+  body.blank-mode-css .cookiesSetting__item__col1 { flex: 1; }
+  body.blank-mode-css .cookiesSetting__item__name {
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    color: var(--c-grey);
+  }
+  body.blank-mode-css .cookiesSetting__item__name strong {
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / var(--lh-heading) var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .cookiesSetting__item__text {
+    margin-top: var(--space-2xs);
+    font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+  }
+
+  /* přepínač místo zaškrtávátka; text „Zapnout“ zůstává jen pro čtečky */
+  body.blank-mode-css .cookiesSetting__item__status { display: flex; cursor: pointer; }
+  body.blank-mode-css .cookiesSetting__item__state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.blank-mode-css .cookiesSetting__item__checkbox {
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-grey-light);
+    appearance: none;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease);
+  }
+  body.blank-mode-css .cookiesSetting__item__checkbox::before {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--c-white);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  body.blank-mode-css .cookiesSetting__item__checkbox:checked { background: var(--c-black); }
+  body.blank-mode-css .cookiesSetting__item__checkbox:checked::before { transform: translateX(1.25rem); }
+  body.blank-mode-css .cookiesSetting__item__checkbox:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* tlačítka dole: mobil pod sebou (Povolit vše nahoře), desktop v řádku */
+  body.blank-mode-css .cookiesSetting__bottom {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-xs);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--c-grey-light);
+  }
+  body.blank-mode-css .cookiesSetting__uncheck { display: block; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .cookiesSetting__bottom { flex-direction: row; }
+    body.blank-mode-css .cookiesSetting__bottom > * { flex: 1 1 auto; }
+    body.blank-mode-css .cookiesSetting__bottom :where(.cookiesSetting__button, .cookiesSetting__uncheckLink) { white-space: nowrap; }
+    body.blank-mode-css .cookiesSetting__bottom :where(.cookiesSetting__button, .cookiesSetting__uncheckLink) { padding-inline: var(--space-s); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css .cookiesSetting__item__checkbox,
+    body.blank-mode-css .cookiesSetting__item__checkbox::before { transition: none; }
+  }
+}
