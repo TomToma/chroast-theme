@@ -15,9 +15,9 @@ import { ROOT } from "./lib/env.ts";
 import { api } from "./lib/shoptet.ts";
 
 const REPO = "TomToma/chroast-theme";
-// Hostitel jsDelivr. 12. 12. 2026 výpadek DNS u jsDelivr: cdn.jsdelivr.net vrací části světa NXDOMAIN
-// (servery Gcore), proto oficiální záložní fastly.jsdelivr.net (stejný obsah). Po opravě vrátit na "cdn.jsdelivr.net".
-const CDN = "fastly.jsdelivr.net";
+// Hostitel jsDelivr. Pozn.: 12. 12. 2026 výpadek DNS celé domény jsdelivr.net (servery Gcore vracely NXDOMAIN) –
+// záložní fastly.jsdelivr.net nepomohl, je ve stejné doméně.
+const CDN = "cdn.jsdelivr.net";
 const LOKACE = ["common-header", "common-footer", "order-confirmed"] as const;
 type Snippet = { location: string; html: string };
 const ZALOHY = join(ROOT, "backups");
