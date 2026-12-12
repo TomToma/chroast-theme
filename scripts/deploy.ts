@@ -15,6 +15,9 @@ import { ROOT } from "./lib/env.ts";
 import { api } from "./lib/shoptet.ts";
 
 const REPO = "TomToma/chroast-theme";
+// Hostitel jsDelivr. 12. 12. 2026 výpadek DNS u jsDelivr: cdn.jsdelivr.net vrací části světa NXDOMAIN
+// (servery Gcore), proto oficiální záložní fastly.jsdelivr.net (stejný obsah). Po opravě vrátit na "cdn.jsdelivr.net".
+const CDN = "fastly.jsdelivr.net";
 const LOKACE = ["common-header", "common-footer", "order-confirmed"] as const;
 type Snippet = { location: string; html: string };
 const ZALOHY = join(ROOT, "backups");
@@ -39,10 +42,10 @@ function commit(): string {
 }
 
 function hlavicka(sha: string): string {
-  const zaklad = `https://cdn.jsdelivr.net/gh/${REPO}@${sha}/dist/`;
+  const zaklad = `https://${CDN}/gh/${REPO}@${sha}/dist/`;
   return [
     `<!-- Chroast šablona ${sha.slice(0, 7)} – spravuje scripts/deploy.ts, ručně neupravovat -->`,
-    `<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>`,
+    `<link rel="preconnect" href="https://${CDN}" crossorigin>`,
     // hlavní písmo (Dosis) – čeština potřebuje latin i latin-ext
     `<link rel="preload" href="${zaklad}fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>`,
     `<link rel="preload" href="${zaklad}fonts/dosis-latin-ext.woff2" as="font" type="font/woff2" crossorigin>`,
@@ -56,7 +59,7 @@ async function deploy() {
   const html = hlavicka(sha);
   if (html.length > 8192) throw new Error(`Hlavička má ${html.length} znaků, limit je 8192.`);
 
-  const url = html.match(/href="(https:\/\/cdn\.jsdelivr[^"]+\.css)"/)![1];
+  const url = html.match(/href="(https:\/\/[a-z]+\.jsdelivr\.net[^"]+\.css)"/)![1];
   const res = await fetch(url);
   if (!res.ok || !res.headers.get("content-type")?.includes("text/css"))
     throw new Error(`jsDelivr soubor nevrací CSS: HTTP ${res.status} ${res.headers.get("content-type")}`);
