@@ -21,7 +21,7 @@
     --c-blue: #22c9ef;            /* Blue */
     --c-salmon: #ff9f8b;          /* Salmon */
     --c-orange: #fda138;          /* Orange (Colors 8. 12.) */
-    --c-purple: #af3630;          /* Purple (Colors 8. 12.) – podle hexu cihlově červená, použití zatím neznámé; bílý text 6,9 : 1 ✓ */
+    --c-purple: #af3630;          /* Purple – ve Figmě chybová barva (Input – Error), viz --c-error; bílý text 6,9 : 1 ✓ */
     /* Pastelové plochy nesou černý text (kontrast černá na všech ≥ 10 : 1). Bílý text na nich NEPOUŽÍVAT (< 3 : 1). */
 
     /* ── štítky země původu (z exportu Komponent, nejsou proměnné Figmy; text vždy černý – kontrast ≥ 5,5 : 1) ── */
@@ -42,7 +42,7 @@
     --c-bg: var(--c-white);
     --c-bg-soft: var(--c-bluegray);
     --c-focus: #0b57d0;           /* není ve Figmě – viditelný fokus pro klávesnici (AA na bílé i pastelech) */
-    --c-error: #b3261e;           /* není ve Figmě – doplnit od agentury */
+    --c-error: var(--c-purple);   /* Figma 12. 12.: „Purple“ #AF3630 = okraj a text chyby pole (Input – Error); na bílé 6,9 : 1 ✓ */
     --c-success: #146c2e;         /* není ve Figmě – doplnit od agentury */
 
     /* ── písma (Figma) ── */
@@ -64,7 +64,7 @@
     --fs-ui-m: 1rem;        /* 16 – Plain M (Inter; medium řádek 100 %, regular 140 %) */
     --fs-h3: clamp(1.375rem, 1.3286rem + 0.1905vw, 1.5rem);  /* 22 mobil → 24 desktop */
     --fs-h2: clamp(1.75rem, 1.3786rem + 1.5238vw, 2.75rem);  /* 28 mobil → 44 desktop */
-    --fs-h1: clamp(2.125rem, 1.8rem + 1.3333vw, 3rem);       /* 34 mobil → 48 desktop (platí popisek, ne ukázka 56 px) */
+    --fs-h1: clamp(2.125rem, 1.6143rem + 2.0952vw, 3.5rem);  /* 34 mobil → 56 desktop (Typography 12. 12.) */
     --fs-heading-ui: 1.25rem; /* 20 – Mobile/Heading (Inter SemiBold) */
 
     --lh-heading: 1.2;      /* H1, H2, H3 – 120 % */
