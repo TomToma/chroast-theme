@@ -48,6 +48,8 @@ type Kava = {
   url: string;
   priprava: string | null;
   chut: string[];
+  /** chuťové tóny z 1. řádku krátkého popisu („ŠVESTKY | MELASA | SUŠENKY“ → ["švestky", "melasa", "sušenky"]) */
+  tony: string[];
   /** země původu z parametru: kód hodnoty (= třída štítku) a název */
   zeme: { kod: string; nazev: string }[];
   priznaky: string[];
@@ -145,6 +147,20 @@ for (const p of await vsechnyProdukty()) {
     .filter((f: any) => /chu[tť]/i.test(f.displayName ?? f.name ?? ""))
     .flatMap((f: any) => (f.values ?? []).map((v: any) => v.name ?? v.value));
   const priznaky = (d.flags ?? []).map((f: any) => f.title);
+  // Chuťové tóny nejsou samostatný údaj – Chroast je píše jako 1. řádek krátkého popisu, oddělené „|“.
+  // Křehké (závisí na psaní textu) → doporučit klientovi parametr „Chuťové tóny“.
+  const prvniRadek =
+    (d.shortDescription ?? "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .split("\n")
+      .map((x: string) => x.trim())
+      .find(Boolean) ?? "";
+  const tony = prvniRadek.includes("|")
+    ? prvniRadek.split("|").map((x: string) => x.trim().toLocaleLowerCase("cs")).filter(Boolean)
+    : [];
+  if (!tony.length) nesrovnalosti.push(`${d.name}: krátký popis nezačíná chuťovými tóny („A | B | C“)`);
   const zeme = (d.filteringParameters ?? [])
     .filter((f: any) => f.code === PARAM_ZEME)
     .flatMap((f: any) => (f.values ?? []).map((v: any) => ({ kod: v.valueIndex, nazev: v.name })));
@@ -167,6 +183,7 @@ for (const p of await vsechnyProdukty()) {
     url,
     priprava: PRIPRAVA[kategorie] ?? null,
     chut,
+    tony,
     zeme,
     priznaky,
     varianty,

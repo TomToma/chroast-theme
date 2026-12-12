@@ -11,8 +11,7 @@
       a.toggle-window[data-target="navigation"]
     )::before,
   body.blank-mode-css .submenu-arrow::before,
-  body.blank-mode-css .site-msg .close::before,
-  body.blank-mode-css .ch-do-kosiku__text::before {
+  body.blank-mode-css .site-msg .close::before {
     content: "";
     display: inline-block;
     flex: none;
@@ -35,7 +34,5 @@
   body.blank-mode-css .submenu-arrow { --ikona: var(--ikona-sipka-dolu); --ikona-velikost: 1rem; }
   body.blank-mode-css .site-msg .close { --ikona: var(--ikona-zavrit); --ikona-velikost: 1.25rem; cursor: pointer; }
 
-  /* tlačítko Do košíku na kartě */
-  body.blank-mode-css .ch-do-kosiku__text { display: inline-flex; align-items: center; gap: var(--space-xs); }
-  body.blank-mode-css .ch-do-kosiku__text::before { --ikona: var(--ikona-kosik); --ikona-velikost: 1.25rem; }
+  /* tlačítko Do košíku na kartě: ikona v components/karta.css (jen desktop) */
 }

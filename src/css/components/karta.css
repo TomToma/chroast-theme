@@ -1,38 +1,193 @@
 /*
- * Karta produktu – FUNKČNÍ základ přepínače gramáže a tlačítka (vzhled doplníme podle Figmy).
- * Rezervace místa: wrapper gramáží a nástroje mají min-height už před spuštěním JS → bez layout shiftu.
+ * Karta produktu podle Figmy (export 12. 12. 2026: Komponenty → Card, stavy tlačítka; Výpis mobil i desktop).
+ * Pořadí: obrázek (štítek země vpravo, Novinka vlevo) → název → štítek přípravy → chuť s tóny → gramáž → cena/kg → „cena | Do košíku“.
+ * HTML Shoptetu má prvky v jiných obalech → obaly mají display: contents, pořadí řeší grid + order (DOM se nemění).
+ * Bez posunu layoutu (CLS): obrázek má aspect-ratio; blok názvu, gramáže i tlačítka mají min-height už před spuštěním JS.
+ * Rozměry: mobil karta 171 (2 sloupce, mezera 16, řádky 40), desktop 296 (4 sloupce, mezera 32, řádky 56).
+ *   Obrázek zaoblení 8; štítek země 24 vysoký, zaoblení 4, Dosis 12 / 500; název Dosis 17 bold (desktop 24, prostrkání 2 %);
+ *   příprava Inter 12 na Bluegray; chuť Inter 12 (desktop 14); gramáž 44 vysoká, Dosis 15 semibold; cena/kg Inter 10 (desktop 12);
+ *   tlačítko 44 vysoké, zaoblení 8, dvě poloviny s dělicí čárou 1 × 20 Grey; Dosis 15 (desktop 17 + ikona košíku, verzálky).
+ * Najetí myší (poznámka agentury): podtrhne se název a lehce se přiblíží fotka.
  */
 @layer components {
-  body.blank-mode-css .products .p .widget-parameter-wrapper {
-    min-height: calc(var(--tap-min) + 1.5em); /* volby + řádek ceny/kg */
+  /* ── mřížka výpisu ── */
+  body.blank-mode-css .products.products-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem var(--space-m);
   }
-  body.blank-mode-css .products .p .p-tools {
-    min-height: var(--tap-min);
+  @media (min-width: 768px) {
+    body.blank-mode-css .products.products-page { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem var(--space-l); }
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .products.products-page { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.5rem 2rem; }
   }
 
-  /* po vylepšení skrýt původní odkazy gramáží a tlačítko Detail (stejný cíl jako název produktu) */
-  body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
-  body.blank-mode-css .p-tools.ch-enhanced > a.btn {
-    display: none;
+  /* ── karta ── */
+  body.blank-mode-css .products .p {
+    --karta-nazev: var(--fs-m);
+    --karta-nazev-ls: 0;
+    --karta-text: var(--fs-xs);
+    --karta-cena-kg: var(--fs-xxs);
+    --karta-tlacitko: var(--fs-s);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    height: 100%;
+  }
+  body.blank-mode-css .products .p :is(.p-in, .p-bottom, .p-bottom > div) { display: contents; }
+
+  /* obrázek */
+  body.blank-mode-css .products .p a.image {
+    order: 1;
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+  }
+  body.blank-mode-css .products .p a.image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur) var(--ease);
   }
 
-  body.blank-mode-css .ch-gramaz {
+  /* štítky na obrázku */
+  body.blank-mode-css .products .p .flags {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
     display: flex;
     flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+  body.blank-mode-css .products .p .flag,
+  body.blank-mode-css .ch-zeme {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-s);
+    color: var(--c-black);
+    font: var(--fw-medium) var(--fs-xs) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  /* Novinka: v návrhu bílý štítek, Inter, bez verzálek */
+  body.blank-mode-css .products .p .flag-new {
+    background: var(--c-white) !important;    /* barvu příznaku z administrace (inline) přebíjíme – návrh je bílý */
+    font: var(--fw-regular) var(--fs-xs) / 1 var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  /* chuťové a ostatní vlastní příznaky na vylepšené kartě nahrazuje text chuti pod názvem */
+  body.blank-mode-css .ch-karta .flag:not(.flag-new, .flag-discount, .flag-action) { display: none; }
+
+  body.blank-mode-css .ch-zeme {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    background: var(--c-zeme-ostatni);
+  }
+  body.blank-mode-css .ch-zeme--etiopie { background: var(--c-zeme-etiopie); }
+  body.blank-mode-css .ch-zeme--brazilie { background: var(--c-zeme-brazilie); }
+  body.blank-mode-css .ch-zeme--nikaragua { background: var(--c-zeme-nikaragua); }
+  body.blank-mode-css .ch-zeme--kostarika { background: var(--c-zeme-kostarika); }
+  body.blank-mode-css .ch-zeme--kolumbie { background: #c481a8; } /* karta (Tag lokalita 12. 12.) je světlejší než filtr #AE6F94 */
+  body.blank-mode-css .ch-zeme--peru { background: var(--c-zeme-peru); }
+  body.blank-mode-css .ch-zeme--kena { background: var(--c-zeme-kena); }
+  body.blank-mode-css .ch-zeme--indonesie { background: var(--c-zeme-indonesie); }
+
+  /* název + příprava + chuť (místo rezervováno pro text doplněný JS) */
+  body.blank-mode-css .products .p .p-in-in {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-xs);
+    margin-top: var(--space-s);
+    min-height: 7.5rem;                         /* 2 řádky názvu + příprava + 2 řádky chuti */
+  }
+  body.blank-mode-css .products .p a.name {
+    color: var(--c-black);
+    font: var(--fw-bold) var(--karta-nazev) / 1.2 var(--font-heading);
+    letter-spacing: var(--karta-nazev-ls);
+    text-transform: uppercase;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  body.blank-mode-css .products .p .ratings-wrapper:not(:has(.stars)) { display: none; }
+
+  body.blank-mode-css .ch-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+  body.blank-mode-css .ch-priprava {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-s);
+    background: var(--c-bluegray);
+    font: var(--fw-regular) var(--fs-xs) / var(--lh-body) var(--font-ui);
+  }
+  body.blank-mode-css .ch-chut {
+    margin: 0;
+    font: var(--fw-regular) var(--karta-text) / var(--lh-body) var(--font-ui);
+  }
+
+  /* cena od Shoptetu: na vylepšené kartě je cena v tlačítku */
+  body.blank-mode-css .products .p .prices {
+    order: 3;
+    margin-top: var(--space-s);
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+  }
+  body.blank-mode-css .ch-karta .prices { display: none; }
+
+  /* ── gramáž: segmenty na Bluegray, zvolený bílý s černým okrajem ── */
+  body.blank-mode-css .products .p .widget-parameter-wrapper {
+    order: 4;
+    margin-top: var(--space-s);
+    min-height: calc(2.75rem + var(--space-xs) + 1.4em); /* segmenty + cena/kg */
+  }
+  body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
+  body.blank-mode-css .p-tools.ch-enhanced > a.btn { display: none; }
+
+  body.blank-mode-css .ch-gramaz {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
   }
   body.blank-mode-css .ch-gramaz__volba {
     position: relative;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    min-height: var(--tap-min);
-    padding: 0 var(--space-s);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius-pill);
+    justify-content: center;
+    height: 2.75rem;                            /* 44 */
+    padding: 0 var(--space-2xs);
+    border: 2px solid transparent;
+    border-radius: var(--radius-m);
+    font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    white-space: nowrap;
     cursor: pointer;
+  }
+  body.blank-mode-css .ch-gramaz__volba + .ch-gramaz__volba::before {
+    content: "";                                /* bílá dělicí čára mezi nezvolenými segmenty */
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    border-left: 2px solid var(--c-white);
   }
   body.blank-mode-css .ch-gramaz__volba input {
     position: absolute;
@@ -43,44 +198,167 @@
   }
   body.blank-mode-css .ch-gramaz__volba:has(input:checked) {
     border-color: var(--c-black);
-    background: var(--c-black);
-    color: var(--c-white);
+    background: var(--c-white);
   }
+  body.blank-mode-css .ch-gramaz__volba:has(input:checked)::before,
+  body.blank-mode-css .ch-gramaz__volba:has(input:checked) + .ch-gramaz__volba::before { display: none; }
   body.blank-mode-css .ch-gramaz__volba:has(input:disabled) {
-    opacity: 0.45;
+    color: var(--c-grey);
+    text-decoration: line-through;
     cursor: not-allowed;
   }
   body.blank-mode-css .ch-gramaz__volba:has(input:focus-visible) {
     outline: var(--focus-ring);
     outline-offset: 2px;
+    z-index: 1;
   }
 
   body.blank-mode-css .ch-cena-kg {
-    min-height: 1.5em;
-    margin: var(--space-2xs) 0 0;
-    font-size: var(--fs-s);
-    color: var(--c-text-muted);
+    min-height: 1.4em;
+    margin: var(--space-xs) 0 0;
+    font: var(--fw-regular) var(--karta-cena-kg) / var(--lh-body) var(--font-ui);
+    text-align: center;
   }
 
-  body.blank-mode-css .ch-do-kosiku {
-    display: inline-flex;
+  /* ── nákup: „cena | Do košíku“ nebo „cena | − 1 +“ ── */
+  body.blank-mode-css .products .p .p-tools {
+    order: 5;
+    align-self: end;
+    margin-top: var(--space-xs);
+    min-height: 2.75rem;
+  }
+  body.blank-mode-css .ch-nakup {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: var(--space-s);
-    min-height: var(--tap-min);
-    padding: 0 var(--space-m);
-    border: 0;
-    border-radius: var(--radius-pill);
+    height: 2.75rem;                            /* 44 */
+    border-radius: var(--radius-m);
     background: var(--c-black);
     color: var(--c-white);
-    font-weight: var(--fw-bold);
+    font-size: var(--karta-tlacitko);
   }
-  body.blank-mode-css .ch-do-kosiku__cena:not(:empty)::after {
-    content: "|";
-    margin-left: var(--space-s);
-    opacity: 0.6;
+  body.blank-mode-css .ch-nakup::after {         /* dělicí čára 1 × 20 */
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 0.625rem);
+    height: 1.25rem;
+    border-left: 1px solid var(--c-grey);
+  }
+  body.blank-mode-css .ch-nakup:has(.ch-nakup__cena:empty) { grid-template-columns: 1fr; }
+  body.blank-mode-css .ch-nakup:has(.ch-nakup__cena:empty)::after,
+  body.blank-mode-css .ch-nakup__cena:empty { display: none; }
+
+  body.blank-mode-css .ch-nakup__cena {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font: var(--fw-bold) 1em / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    white-space: nowrap;
+  }
+  body.blank-mode-css .ch-nakup__puvodni {
+    font-size: 0.8em;
+    font-weight: var(--fw-semibold);
+    text-decoration: line-through;
+  }
+  body.blank-mode-css .ch-nakup__sleva {       /* mátový štítek „−10 %“ přes horní hranu tlačítka */
+    position: absolute;
+    top: -0.625rem;
+    left: 0;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-s);
+    background: var(--c-mint);
+    color: var(--c-black);
+    font: var(--fw-regular) var(--fs-xs) / 1.2 var(--font-ui);
+  }
+
+  body.blank-mode-css .ch-do-kosiku,
+  body.blank-mode-css .ch-pocet button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-do-kosiku {
+    gap: var(--space-xs);
+    width: 100%;
+    font: var(--fw-semibold) 1em / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-do-kosiku__ikona {
+    display: none;                              /* jen desktop (viz níže) */
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: currentColor;
+    mask: var(--ikona-kosik) center / contain no-repeat;
   }
   body.blank-mode-css .ch-do-kosiku:disabled {
-    opacity: 0.5;
+    color: var(--c-grey-light);
     cursor: not-allowed;
+  }
+  body.blank-mode-css .ch-nakup :is(button):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -3px;
+    border-radius: var(--radius-m);
+  }
+
+  /* v košíku: − počet + */
+  body.blank-mode-css .ch-pocet {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 100%;
+  }
+  body.blank-mode-css .ch-pocet[hidden],
+  body.blank-mode-css .ch-do-kosiku[hidden] { display: none; }
+  body.blank-mode-css .ch-pocet button::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-pocet__minus { --ikona: var(--ikona-minus); }
+  body.blank-mode-css .ch-pocet__plus { --ikona: var(--ikona-plus); }
+  body.blank-mode-css .ch-pocet output {
+    min-width: 1.5em;
+    font: var(--fw-bold) 1em / 1 var(--font-heading);
+    text-align: center;
+  }
+  body.blank-mode-css .ch-nakup[aria-busy="true"] button { opacity: 0.5; cursor: progress; }
+
+  /* ── najetí myší ── */
+  @media (hover: hover) {
+    body.blank-mode-css .products .p:has(a:hover) a.name { text-decoration: underline; text-underline-offset: 0.15em; }
+    body.blank-mode-css .products .p:has(a:hover) a.image img { scale: 1.05; }
+    body.blank-mode-css .ch-do-kosiku:hover:not(:disabled) .ch-do-kosiku__text { text-decoration: underline; text-underline-offset: 0.3em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css .products .p a.image img { transition: none; }
+  }
+
+  /* ── desktop: větší písmo, ikona košíku v tlačítku, verzálky ceny ── */
+  @media (min-width: 1024px) {
+    body.blank-mode-css .products .p {
+      --karta-nazev: 1.5rem;                    /* 24 */
+      --karta-nazev-ls: 0.02em;
+      --karta-text: var(--fs-ui-s);             /* 14 */
+      --karta-cena-kg: var(--fs-xs);            /* 12 */
+      --karta-tlacitko: var(--fs-m);            /* 17 */
+    }
+    body.blank-mode-css .products .p .p-in-in { min-height: 8.75rem; }
+    body.blank-mode-css .ch-nakup__cena { text-transform: uppercase; }
+    body.blank-mode-css .ch-do-kosiku__ikona { display: block; }
+    /* v karuselu na HP/detailu jsou karty užší – ikonu jen tam, kde je místo */
+    body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-additional) .ch-do-kosiku__ikona { display: none; }
   }
 }
