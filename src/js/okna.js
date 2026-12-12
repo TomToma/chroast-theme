@@ -51,11 +51,11 @@ function ukazatelDopravy() {
 export function initOkna() {
   krizekPrihlaseni();
 
-  // Klik na ztmavení (body::after → cíl je body) zavře přihlášení i náhled košíku. Na desktopu to Shoptet umí sám,
+  // Klik na ztmavení (body::after → cíl je body) zavře přihlášení, náhled košíku i hledání. Na desktopu to Shoptet umí sám,
   // na mobilu ne (ťuknutí mimo okno nic nedělalo / proklikl se banner pod ztmavením).
   document.addEventListener("click", (e) => {
     const t = document.body.classList;
-    if (e.target === document.body && (t.contains("login-window-visible") || t.contains("cart-window-visible"))) zavritOkna();
+    if (e.target === document.body && (t.contains("login-window-visible") || t.contains("cart-window-visible") || t.contains("search-window-visible"))) zavritOkna();
   });
 
   const kosik = document.querySelector("#cart-widget");

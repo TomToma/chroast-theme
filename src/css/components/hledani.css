@@ -1,0 +1,277 @@
+/*
+ * Hledání a našeptávač podle Figmy (export 12. 12. 2026):
+ *   Komponenty → Menu desktop, Property 1=Vyhledavani; Utility Pages → „Hledání – našeptávač“.
+ * Desktop (≥ 1200): po kliknutí na lupu zmizí menu i ikony, uprostřed pruhu bílé pole 481 × 49 s černým tlačítkem HLEDAT
+ *   (104 × 43, uvnitř pole), vpravo křížek. Pod pruhem bílý panel 842 px (odsazení 40, spodní rohy 8) a ztmavení 40 %.
+ *   Panel: NALEZENO V PRODUKTECH (5 karet: fotka 140 čtverec, název Dosis 17 bold verzálkami, cena Inter 12),
+ *   NALEZENO V KATEGORIÍCH (štítky jako filtr Chuť), NALEZENO V ČLÁNCÍCH (Dosis 17), černé tlačítko ZOBRAZIT VŠECHNY VÝSLEDKY.
+ * Křížek = lupa Shoptetu (a[data-target=search]) přesunutá doprava s ikonou zavřít → zavírání řeší Shoptet (toggle, Esc).
+ * Shoptet dává do našeptávače nejdřív kategorie a články, pak produkty → pořadí přes flex order, nadpisy přes ::before.
+ * PROZATÍMNÍ – BEZ NÁVRHU: mobil a tablet (< 1200) – pole v pruhu místo loga, panel přes celou šířku, produkty jako vodorovný pás.
+ */
+@layer components {
+  body.blank-mode-css #header .search { display: none; }
+
+  body.blank-mode-css.search-window-visible {
+    /* v pruhu zůstane logo (desktop) a křížek */
+    & #navigation,
+    & .top-navigation-bar .responsive-tools > a:not([data-target="search"]),
+    & #header .navigation-buttons { display: none; }
+
+    & .top-navigation-bar .responsive-tools > a[data-target="search"] {
+      --ikona: var(--ikona-zavrit);
+      right: calc(var(--hl-okraj) + 0.5rem);
+    }
+
+    /* ztmavení stránky pod hlavičkou; klik na něj zavře (okna.js) */
+    &::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--z-header) - 1);
+      background: rgb(0 0 0 / 0.4);
+    }
+
+    & #header .search {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--hl-vyska);
+      padding-inline: calc(var(--hl-okraj) + var(--space-m)) calc(var(--hl-okraj) + 3.5rem);
+      pointer-events: none;                     /* pruh nesmí zakrýt křížek; pole a panel klik berou */
+    }
+    & #header .search-form {
+      display: block;
+      width: 100%;
+      pointer-events: auto;
+    }
+  }
+
+  /* ── pole s tlačítkem uvnitř ── */
+  body.blank-mode-css #header .search-form fieldset {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.blank-mode-css #header .search-input {
+    display: block;
+    width: 100%;
+    height: var(--hl-pole);
+    padding: 0 7.25rem 0 var(--space-m);        /* vpravo místo pro HLEDAT */
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-semibold) var(--fs-ui-m) / 1 var(--font-ui);
+    appearance: none;
+  }
+  body.blank-mode-css #header .search-input::-webkit-search-cancel-button { appearance: none; }
+  body.blank-mode-css #header .search-input::placeholder { color: var(--c-grey); opacity: 1; font-weight: var(--fw-regular); }
+  body.blank-mode-css #header .search-input:focus-visible { outline: 2px solid var(--c-white); outline-offset: 2px; } /* na černém pruhu */
+  /* tlačítko uvnitř pole: form i fieldset jsou static (panel našeptávače se vztahuje k celému pruhu .search),
+     proto pozice od pravého okraje pruhu: mobil = odsazení pro křížek, desktop = pole 481 na středu */
+  body.blank-mode-css #header .search {
+    --hl-pole: var(--hl-tlacitko);
+    --hl-pole-vpravo: calc(var(--hl-okraj) + 3.5rem);
+  }
+  body.blank-mode-css #header .search-form button[type="submit"] {
+    position: absolute;
+    top: calc((var(--hl-vyska) - var(--hl-pole)) / 2 + 3px);
+    right: calc(var(--hl-pole-vpravo) + 3px);
+    width: 6.5rem;                              /* 104 */
+    height: calc(var(--hl-pole) - 6px);
+    border: 0;
+    border-radius: 6px;
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  body.blank-mode-css #header .search-form button[type="submit"]:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── našeptávač: panel pod pruhem ── */
+  body.blank-mode-css #header .search-whisperer:not(.active) { display: none; }
+  /* absolutně k pruhu hledání (.search = celá šířka hlavičky) → panel začíná pod hlavičkou, i když nad ní je informační lišta */
+  body.blank-mode-css #header .search-whisperer.active {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    max-height: calc(100dvh - var(--hl-vyska));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-l) var(--space-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    text-align: left;
+  }
+  body.blank-mode-css #header .search-whisperer :is(a, a:visited) { color: var(--c-black); text-decoration: none; }
+
+  /* nadpisy sekcí */
+  body.blank-mode-css #header .search-whisperer-products::before,
+  body.blank-mode-css #header .search-whisperer-documents:has(> .search-whisperer-category)::before,
+  body.blank-mode-css #header .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger):is(:first-child, .search-whisperer-category + *)::before {
+    display: block;
+    flex-basis: 100%;
+    font: var(--fw-bold) var(--fs-m) / var(--lh-m) var(--font-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css #header .search-whisperer-products::before { content: "Nalezeno v produktech"; grid-column: 1 / -1; }
+  body.blank-mode-css #header .search-whisperer-documents:has(> .search-whisperer-category)::before { content: "Nalezeno v kategoriích"; margin-bottom: var(--space-2xs); }
+  body.blank-mode-css #header .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger):is(:first-child, .search-whisperer-category + *)::before {
+    content: "Nalezeno v článcích";
+    margin: 0 0 var(--space-s);
+  }
+  body.blank-mode-css #header .search-whisperer-category + .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger)::before { margin-top: var(--space-m); }
+
+  /* produkty */
+  body.blank-mode-css #header .search-whisperer-products {
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-s) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css #header .search-whisperer-products > li:nth-child(n + 6) { display: none; }
+  body.blank-mode-css #header .search-whisperer-products a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    height: 100%;
+  }
+  body.blank-mode-css #header .search-whisperer-image {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--c-bluegray);
+  }
+  body.blank-mode-css #header .search-whisperer-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur) var(--ease);
+  }
+  body.blank-mode-css #header .search-whisperer-products .p-name {
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  body.blank-mode-css #header .search-whisperer-products .p-availability { display: none; }
+  body.blank-mode-css #header .search-whisperer-products .price {
+    margin-top: auto;
+    font: var(--fw-regular) var(--fs-xs) / var(--lh-body) var(--font-ui);
+  }
+  @media (hover: hover) {
+    body.blank-mode-css #header .search-whisperer-products a:hover .p-name { text-decoration: underline; text-underline-offset: 0.15em; }
+    body.blank-mode-css #header .search-whisperer-products a:hover img { scale: 1.05; }
+  }
+
+  /* kategorie a články */
+  body.blank-mode-css #header .search-whisperer-documents {
+    order: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  body.blank-mode-css #header .search-whisperer-documents:not(:has(> a)) { display: none; }
+  body.blank-mode-css #header .search-whisperer-document > em { /* „Článek“ / prázdné u kategorie – v návrhu není */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.blank-mode-css #header .search-whisperer-category {
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+    font: var(--fw-semibold) var(--fs-s) / 1 var(--font-body);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css #header .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger) {
+    display: block;
+    flex-basis: 100%;
+    font: var(--fw-regular) var(--fs-m) / var(--lh-m) var(--font-body);
+  }
+  body.blank-mode-css #header .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger) span { text-transform: none; }
+  @media (hover: hover) {
+    body.blank-mode-css #header .search-whisperer-document:not(.search-whisperer-category, .whisperer-trigger):hover span { text-decoration: underline; text-underline-offset: 0.15em; }
+    body.blank-mode-css #header .search-whisperer-category:hover { background: var(--c-grey-light); }
+  }
+
+  /* Zobrazit všechny výsledky */
+  body.blank-mode-css #header .search-whisperer-documents.text-center { order: 3; justify-content: center; }
+  body.blank-mode-css #header .search-whisperer .whisperer-trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css #header .search-whisperer .whisperer-trigger:is(:link, :visited, :hover) { color: var(--c-white); }
+  body.blank-mode-css #header .search-whisperer .whisperer-trigger:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  body.blank-mode-css #header .search-whisperer a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── PROZATÍMNÍ – mobil a tablet: logo pryč, pole přes pruh; produkty jako vodorovný pás ── */
+  @media (max-width: 1199.98px) {
+    body.blank-mode-css.search-window-visible #header .site-name { visibility: hidden; }
+    body.blank-mode-css #header .search-whisperer-products {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 8.75rem;               /* 140 jako na desktopu */
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(var(--space-m) * -1);
+      padding-inline: var(--space-m);
+      scroll-padding-inline: var(--space-m);
+      position: relative;                       /* absolutní potomci nesmí roztáhnout stránku */
+    }
+    body.blank-mode-css #header .search-whisperer-products::before { position: sticky; left: 0; grid-row: 1; grid-column: 1 / span 2; }
+    body.blank-mode-css #header .search-whisperer-products > li { grid-row: 2; scroll-snap-align: start; }
+    body.blank-mode-css #header .search-whisperer-products > li:nth-child(n + 6) { display: block; }
+  }
+
+  /* ── desktop podle návrhu ── */
+  @media (min-width: 1200px) {
+    body.blank-mode-css.search-window-visible #header .search {
+      justify-content: center;
+      padding-inline: 0;
+    }
+    body.blank-mode-css.search-window-visible #header .search-form { width: 30.0625rem; }  /* 481 */
+    body.blank-mode-css #header .search {
+      --hl-pole: 3.0625rem;                                                    /* 49 */
+      --hl-pole-vpravo: calc((100% - 30.0625rem) / 2);
+    }
+    body.blank-mode-css.search-window-visible .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 4.625rem); }
+    body.blank-mode-css #header .search-whisperer.active {
+      left: 50%;
+      right: auto;
+      width: min(52.625rem, 100% - 2 * var(--space-m));                 /* 842 */
+      translate: -50% 0;
+      max-height: calc(100dvh - var(--hl-vyska) - var(--space-l));
+      padding: 2.5rem;                                                    /* 40 */
+      border-radius: 0 0 var(--radius-m) var(--radius-m);
+    }
+  }
+}

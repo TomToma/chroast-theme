@@ -5,7 +5,7 @@
  * Pevná výška pruhu (60 / 88 px) = žádný posun obsahu (CLS).
  *   Mobil a tablet (< 1200): logo vlevo, vpravo hledání · účet · košík · menu; menu = černý panel pod pruhem.
  *   Desktop (≥ 1200): logo vlevo, kategorie uprostřed, vpravo účet · hledání · košík.
- * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté, hledání = pruh pod hlavičkou.
+ * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté. Hledání: components/hledani.css.
  * Hlavička je ukotvená (sticky) na mobilu i desktopu – uživatel 8. 12.; informační lišta nad ní odjede.
  */
 @layer components {
@@ -124,53 +124,7 @@
     text-align: center;
   }
 
-  /* ── hledání: pruh pod hlavičkou po kliknutí na lupu ── */
-  body.blank-mode-css #header .search { display: none; }
-  body.blank-mode-css.search-window-visible #header .search {
-    display: block;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding: var(--space-s) var(--space-m);
-    background: var(--c-black);
-    border-top: 1px solid var(--c-grey);
-  }
-  body.blank-mode-css.search-window-visible #header .search-form {
-    display: block;
-    max-width: var(--text-max);
-    margin-inline: auto;
-  }
-  body.blank-mode-css #header .search-form fieldset {
-    display: flex;
-    gap: var(--space-xs);
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  body.blank-mode-css #header .search-input {
-    flex: 1;
-    min-width: 0;
-    height: 3rem;
-    padding: 0 var(--space-s);
-    border: 1px solid var(--c-grey-light);
-    border-radius: var(--radius-m);
-    background: var(--c-black);
-    color: var(--c-white);
-    font: var(--fw-medium) var(--fs-ui-m) / var(--lh-ui-tight) var(--font-ui);
-  }
-  body.blank-mode-css #header .search-input::placeholder { color: var(--c-grey-light); opacity: 1; }
-  body.blank-mode-css #header .search-form button[type="submit"] {
-    height: 3rem;
-    padding: 0 var(--space-m);
-    border: 0;
-    border-radius: var(--radius-m);
-    background: var(--c-white);
-    color: var(--c-black);
-    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
-    text-transform: uppercase;
-    cursor: pointer;
-  }
+  /* ── hledání → components/hledani.css ── */
 
   /* ── menu kategorií ── */
   /* jen 1. úroveň (podkategorie zatím skryté), bez obrázků, šipek, „více“ a jazyků */
