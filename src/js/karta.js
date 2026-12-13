@@ -331,6 +331,81 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   prekresli();
 }
 
+/**
+ * Karta bez variant (příslušenství, filtry…): Shoptet tam má vlastní formulář „Do košíku“ (form.pr-action s priceId).
+ * Nahradíme ho stejným tlačítkem jako u kávy: [cena | Do košíku] → po přidání [cena | − počet +].
+ * Cenu bereme z karty (vypsal ji Shoptet pro tohoto zákazníka, takže sedí i pro jiné ceníky).
+ */
+function jednoduchaKarta(karta) {
+  if (karta.dataset.chJednoducha) return;
+  const tools = karta.querySelector(".p-tools");
+  const form = tools?.querySelector("form.pr-action");
+  const priceId = Number(form?.querySelector("input[name=priceId]")?.value);
+  const cenaText = karta.querySelector(".price-final strong")?.textContent.replace(/\s+/g, " ").trim();
+  if (!priceId || !cenaText) return; // bez tlačítka (např. poukaz jen s „Detail“) nechat Shoptetu
+  karta.dataset.chJednoducha = "1";
+  karta.classList.add("ch-karta", "ch-karta--jednoducha");
+  const nazev = karta.querySelector("a.name")?.textContent.trim() ?? "";
+
+  const nakup = el("div", "ch-nakup");
+  const cena = el("span", "ch-nakup__cena");
+  cena.append(el("span", "", cenaText));
+  const btn = el("button", "ch-do-kosiku");
+  btn.type = "button";
+  btn.setAttribute("aria-label", `Do košíku – ${nazev}`);
+  const ikona = el("span", "ch-do-kosiku__ikona");
+  ikona.setAttribute("aria-hidden", "true");
+  btn.append(ikona, el("span", "ch-do-kosiku__text", "Do košíku"));
+  const pocet = el("div", "ch-pocet");
+  pocet.hidden = true;
+  const minus = el("button", "ch-pocet__minus");
+  minus.type = "button";
+  const plus = el("button", "ch-pocet__plus");
+  plus.type = "button";
+  plus.setAttribute("aria-label", "Přidat 1 ks");
+  const vystup = el("output", "");
+  vystup.setAttribute("aria-live", "polite");
+  pocet.append(minus, vystup, plus);
+  nakup.append(cena, btn, pocet);
+  tools.classList.add("ch-enhanced");
+  tools.append(nakup);
+
+  const shoptet = () => window.shoptet?.cartShared;
+  const zaneprazdneno = () => {
+    nakup.setAttribute("aria-busy", "true");
+    setTimeout(() => nakup.removeAttribute("aria-busy"), 6000);
+  };
+  function prekresli() {
+    nakup.removeAttribute("aria-busy");
+    const vKosiku = kosik().get(priceId);
+    btn.hidden = !!vKosiku;
+    pocet.hidden = !vKosiku;
+    if (vKosiku) {
+      vystup.textContent = String(vKosiku.quantity);
+      vystup.setAttribute("aria-label", `V košíku ${vKosiku.quantity} ks`);
+      minus.setAttribute("aria-label", vKosiku.quantity > 1 ? "Odebrat 1 ks" : "Odebrat z košíku");
+    }
+  }
+  btn.addEventListener("click", () => {
+    if (!shoptet()?.addToCart) return form.requestSubmit(); // záloha: formulář Shoptetu
+    zaneprazdneno();
+    shoptet().addToCart({ priceId, amount: 1 });
+  });
+  const zmenPocet = (o) => {
+    const polozka = kosik().get(priceId);
+    if (!polozka || nakup.getAttribute("aria-busy") === "true" || !shoptet()) return;
+    zaneprazdneno();
+    const novy = polozka.quantity + o;
+    if (novy < 1) shoptet().removeFromCart({ itemId: polozka.itemId, priceId });
+    else shoptet().updateQuantityInCart({ itemId: polozka.itemId, priceId, amount: novy });
+  };
+  minus.addEventListener("click", () => zmenPocet(-1));
+  plus.addEventListener("click", () => zmenPocet(1));
+  const priZmeneKosiku = () => (karta.isConnected ? prekresli() : prekreslitKarty.delete(priZmeneKosiku));
+  prekreslitKarty.add(priZmeneKosiku);
+  prekresli();
+}
+
 /** Spáruje karty na stránce s daty. Volá se po načtení i po AJAX překreslení výpisu (filtry, stránkování). */
 async function vylepsiVypis(dataUrl) {
   const karty = document.querySelectorAll(".products .p[data-micro-identifier]:not([data-ch-karta])");
@@ -340,11 +415,15 @@ async function vylepsiVypis(dataUrl) {
   const cenik = priceListId();
   for (const karta of karty) {
     const produkt = data.get(karta.dataset.microIdentifier);
-    if (!produkt) continue;
+    if (!produkt) {
+      jednoduchaKarta(karta);
+      continue;
+    }
     // pojistka: cena „od“ vyrenderovaná Shoptetem pro tohoto zákazníka musí sedět s nejnižší cenou v JSON
     const odShoptet = Number(karta.querySelector("[data-micro-price]")?.dataset.microPrice);
     if (!produkt.varianty.length) {
       vylepsiKartu(karta, produkt, false); // jen fotky
+      jednoduchaKarta(karta);
       continue;
     }
     const odJson = Math.min(...produkt.varianty.map((v) => v.cena));

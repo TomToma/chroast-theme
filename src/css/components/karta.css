@@ -155,7 +155,10 @@
     min-height: calc(var(--space-s) + 2.75rem + var(--space-xs) + 1.4em); /* odstup + segmenty + cena/kg (border-box) */
   }
   body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
-  body.blank-mode-css .p-tools.ch-enhanced > a.btn { display: none; }
+  body.blank-mode-css .p-tools.ch-enhanced > :is(a.btn, form.pr-action) { display: none; }
+  /* karta bez variant (příslušenství): bez gramáže → tlačítko ke spodku karty sám */
+  body.blank-mode-css .ch-karta--jednoducha .p-tools { margin-top: auto; padding-top: var(--space-s); }
+  body.blank-mode-css .ch-karta--jednoducha .p-in-in { min-height: 0; }       /* nemá přípravu ani chuť */
 
   body.blank-mode-css .ch-gramaz {
     display: grid;
