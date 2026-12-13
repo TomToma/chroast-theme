@@ -31,9 +31,44 @@ function fotoPodleNazvu(nazev) {
   return null;
 }
 
+const jeDesktop = () => matchMedia("(min-width: 768px)").matches;
+
+/* Panel začíná pod hlavičkou. Nad ní může být informační lišta, která při posunu stránky odjede → horní hranu
+   bereme ze skutečné polohy hlavičky (CSS proměnná) a hlídáme ji, dokud je okno otevřené. */
+function hornHrana() {
+  const h = document.querySelector("#header");
+  if (!h) return;
+  const spodek = Math.max(0, Math.round(h.getBoundingClientRect().bottom));
+  document.documentElement.style.setProperty("--ch-pridano-top", `${spodek}px`);
+}
+
+/* Desktop: panel vyjede zprava (uživatel 13. 12.). Colorbox okno nejdřív zobrazí skryté (měří ho) a odkryje později →
+   hned po vložení obsahu (ještě před vykreslením) ho odsuneme vpravo a animaci spustíme, až je opravdu vidět.
+   translate (ne transform – ten CSS přebíjí !important). Mobil beze změny. */
+function vyjed(colorbox) {
+  if (!jeDesktop() || matchMedia("(prefers-reduced-motion: reduce)").matches || !colorbox.animate) return;
+  colorbox.style.translate = "100% 0";
+  const konec = performance.now() + 2000;
+  const zkus = () => {
+    const s = getComputedStyle(colorbox);
+    const videt = s.display !== "none" && s.visibility === "visible" && Number(s.opacity) > 0.5;
+    if (videt || performance.now() > konec) {
+      colorbox.style.translate = "";
+      if (videt) colorbox.animate([{ translate: "100% 0" }, { translate: "0 0" }], { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    } else requestAnimationFrame(zkus);
+  };
+  requestAnimationFrame(zkus);
+}
+
 function upravOkno() {
   const okno = document.querySelector("#colorbox .advanced-order:not([data-ch])");
   if (!okno) return;
+  const colorbox = okno.closest("#colorbox");
+  hornHrana();
+  if (colorbox && !colorbox.dataset.chVyjelo) {
+    colorbox.dataset.chVyjelo = "1"; // jednou na otevření (přidání z doporučení v otevřeném okně = jen nový obsah)
+    vyjed(colorbox);
+  }
   okno.dataset.ch = "1";
 
   const nadpis = okno.querySelector(":scope > .h1:not(.advanced-order-suggestion)");
@@ -79,6 +114,18 @@ function upravOkno() {
 
 export function initPridano() {
   document.addEventListener("click", zapamatujFoto, true);
-  document.addEventListener("ShoptetDOMContentLoaded", upravOkno);
-  window.jQuery?.(document).on("cbox_complete", upravOkno);
+  // obsah okna zachytit hned po vložení (MutationObserver běží před vykreslením) – události Shoptetu chodí pozdě
+  new MutationObserver(() => {
+    if (document.getElementById("colorbox")?.querySelector(".advanced-order:not([data-ch])")) upravOkno();
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("ShoptetDOMContentLoaded", upravOkno); // pojistka
+  const jq = window.jQuery;
+  jq?.(document).on("cbox_closed", () => delete document.querySelector("#colorbox")?.dataset.chVyjelo); // příště zase vyjet
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (document.querySelector("#colorbox[data-ch-vyjelo]")) hornHrana();
+    },
+    { passive: true },
+  );
 }

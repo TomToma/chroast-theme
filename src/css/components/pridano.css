@@ -250,15 +250,14 @@
   @media (min-width: 768px) {
     body.blank-mode-css:has(#colorbox .advanced-order) #cboxOverlay { z-index: calc(var(--z-header) - 2) !important; }
     body.blank-mode-css #colorbox:has(.advanced-order) {
-      top: var(--hl-vyska) !important;
+      top: var(--ch-pridano-top, var(--hl-vyska)) !important; /* spodek hlavičky (pridano.js) */
       right: 0 !important;
       left: auto !important;
       z-index: calc(var(--z-header) - 1);
       width: min(39.0625rem, 100%) !important;    /* 625 */
-      max-height: calc(100dvh - var(--hl-vyska));
+      max-height: calc(100dvh - var(--ch-pridano-top, var(--hl-vyska)));
       border-radius: 0 0 0 var(--radius-m);
-      /* vyjede zprava (uživatel 13. 12.); translate, ne transform – ten je výš přebitý !important */
-      animation: ch-pridano-vyjet 300ms var(--ease) both;
+      /* vyjetí zprava spouští pridano.js (až je okno opravdu vidět – Colorbox ho nejdřív měří skryté) */
     }
     body.blank-mode-css .ch-pridano {
       align-items: center;
@@ -277,11 +276,5 @@
       padding: 0 var(--space-xl) var(--space-xl);
     }
     body.blank-mode-css #colorbox .advanced-order .related-sm-screen-hide { display: block; }
-  }
-  @keyframes ch-pridano-vyjet {
-    from { translate: 100% 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    body.blank-mode-css #colorbox:has(.advanced-order) { animation: none; }
   }
 }
