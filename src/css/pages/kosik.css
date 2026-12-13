@@ -1,0 +1,476 @@
+/*
+ * Košík a pokladna podle Figmy „Košík, doprava a platba“ (desktop 1440, export 12. 12. 2026).
+ * Mobil v návrhu není → PROZATÍMNÍ – BEZ NÁVRHU: položky ve dvou řádcích, souhrn pod sebou (rozhodnutí 13. 12.).
+ * body.ordering-process = košík i kroky pokladny; body.in-kosik = košík.
+ * Desktop: obsah 1062 px na středu; kroky 1–2–3 (kolečka 40, čára Bluegray); řádky 128 (fotka 80, oddělovače Bluegray);
+ *   množství 112 × 44 s okrajem Bluegray, koš 16; gramáž a Kč/kg Inter 16; cena Dosis 17 bold;
+ *   pod položkami vlevo „Mám slevový kód“ + doprava zdarma (ukazatel 490 × 8), vpravo souhrn 335 px a tlačítka.
+ * Zjednodušená hlavička (logo + účet) a patička („Potřebujete pomoc?“) – poznámka agentury ve Figmě.
+ */
+@layer pages {
+  /* ── zjednodušená hlavička: bez menu, hledání a košíku; účet vpravo ── */
+  body.blank-mode-css.ordering-process :is(#navigation, .top-navigation-bar .responsive-tools > a:not([data-target="login"]), #header .navigation-buttons) {
+    display: none !important;
+  }
+  body.blank-mode-css.ordering-process .top-navigation-bar .responsive-tools > a[data-target="login"] {
+    visibility: visible;
+    right: calc(var(--hl-okraj) + 0.5rem);
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css.ordering-process .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 4.625rem); }
+  }
+
+  /* ── zjednodušená patička (kosik.js z kontaktů Shoptetu) ── */
+  body.blank-mode-css :is(.checkout-box-wrapper, #checkoutSidebar .checkout-box) { display: none; }
+  body.blank-mode-css .ch-pokladna-paticka {
+    margin-top: 5rem;
+    padding: 3rem var(--space-m) 2rem;
+    background: var(--c-black);
+    color: var(--c-white);
+    text-align: center;
+  }
+  body.blank-mode-css .ch-pokladna-paticka__nadpis {
+    margin: 0 0 var(--space-l);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-pokladna-paticka__kontakty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-m) 3.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css .ch-pokladna-paticka__kontakty a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-min);
+    color: inherit;
+    font: var(--fw-medium) var(--fs-ui-m) / 1 var(--font-ui);
+    text-decoration: none;
+  }
+  body.blank-mode-css .ch-pokladna-paticka__kontakty a::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-pokladna-paticka__mail { --ikona: var(--ikona-mail); }
+  body.blank-mode-css .ch-pokladna-paticka__telefon { --ikona: var(--ikona-telefon); }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-pokladna-paticka__kontakty a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-pokladna-paticka__copy {
+    margin: 2.5rem 0 0;
+    font: var(--fw-medium) var(--fs-xs) / 1.4 var(--font-ui);
+  }
+
+  /* ── stránka: okraje a šířka obsahu ── */
+  body.blank-mode-css.ordering-process #content-wrapper { padding-inline: var(--space-m); }
+  body.blank-mode-css.ordering-process .cart-inner,
+  body.blank-mode-css.ordering-process .ch-kos-doporuceni {
+    max-width: 66.375rem;                        /* 1062 */
+    margin-inline: auto;
+  }
+
+  /* ── rozvržení košíku: kroky, položky, pod nimi vlevo kupón + doprava, vpravo souhrn ── */
+  body.blank-mode-css.in-kosik .cart-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "kroky" "tabulka" "extra" "souhrn";
+    column-gap: 4rem;
+  }
+  body.blank-mode-css.in-kosik .cart-row > :is(.col-md-8, .col-md-4),
+  body.blank-mode-css.in-kosik .cart-row > .col-md-8 > .cart-content { display: contents; }
+  body.blank-mode-css.in-kosik .cart-header { grid-area: kroky; }
+  body.blank-mode-css.in-kosik .cart-table { grid-area: tabulka; }
+  body.blank-mode-css.in-kosik .cart-summary { grid-area: extra; }
+  body.blank-mode-css.in-kosik .summary-wrapper { grid-area: souhrn; }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-kosik .cart-row {
+      grid-template-columns: minmax(0, 1fr) 20.9375rem; /* 335 */
+      grid-template-areas: "kroky kroky" "tabulka tabulka" "extra souhrn";
+    }
+  }
+
+  /* ── kroky 1–2–3 (košík i pokladna) ── */
+  body.blank-mode-css.ordering-process .cart-header {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: krok;
+  }
+  body.blank-mode-css.ordering-process .cart-header .step {
+    position: relative;
+    display: flex;
+    flex: 0 1 15rem;                             /* středy koleček po 240 */
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    min-width: 0;
+    counter-increment: krok;
+    text-align: center;
+  }
+  body.blank-mode-css.ordering-process .cart-header .step > :is(a, strong) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    color: var(--c-black);
+    font: var(--fw-medium) var(--fs-ui-s) / 1.25 var(--font-ui);
+    text-decoration: none;
+  }
+  body.blank-mode-css.ordering-process .cart-header .step > :is(a, strong)::before {
+    content: counter(krok);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--c-bluegray);
+    border-radius: 50%;
+    background: var(--c-bluegray);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+  }
+  body.blank-mode-css.ordering-process .cart-header .step.active > :is(a, strong)::before { border-color: var(--c-black); background: var(--c-black); color: var(--c-white); }
+  body.blank-mode-css.ordering-process .cart-header .step.completed > :is(a, strong)::before { border-color: var(--c-black); background: var(--c-white); }
+  body.blank-mode-css.ordering-process .cart-header .step > a:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+  /* spojnice mezi kolečky (8 px od nich) */
+  body.blank-mode-css.ordering-process .cart-header .step + .step::before {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    right: calc(50% + 1.75rem);
+    left: calc(-50% + 1.75rem);
+    height: 1px;
+    background: var(--c-bluegray);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.ordering-process .cart-header { margin-top: 2.5rem; }
+    body.blank-mode-css.ordering-process .cart-header .step > :is(a, strong) { font-size: var(--fs-ui-m); }
+  }
+
+  /* ── položky ── */
+  body.blank-mode-css.in-kosik .cart-table {
+    width: 100%;
+    margin-top: 2.5rem;
+    border-collapse: collapse;
+    border-top: 1px solid var(--c-bluegray);
+  }
+  body.blank-mode-css.in-kosik .cart-table tbody { display: block; }
+  body.blank-mode-css.in-kosik .cart-table tr.related { display: none; } /* → blok karet pod košíkem (kosik.js) */
+  body.blank-mode-css.in-kosik .cart-table tr.removeable {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas:
+      "foto nazev nazev smazat"
+      "foto pocet cena  cena"
+      "foto gramaz kg   kg";
+    grid-template-rows: auto auto minmax(1.25rem, auto);
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--c-bluegray);
+  }
+  body.blank-mode-css.in-kosik .cart-table td { display: block; padding: 0; border: 0; }
+  body.blank-mode-css.in-kosik .cart-table :is(.p-availability, .p-price, .p-label, .show-related) { display: none; }
+  body.blank-mode-css.in-kosik .cart-p-image { grid-area: foto; align-self: start; }
+  body.blank-mode-css.in-kosik .cart-p-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-s);
+    object-fit: cover;
+  }
+  body.blank-mode-css.in-kosik .cart-table .p-name { grid-area: nazev; align-self: start; }
+  body.blank-mode-css.in-kosik .cart-table .p-name .main-link {
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css.in-kosik .cart-table .p-name .main-link:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+  /* bez posunu obsahu: káva (podle kategorie v adrese) dostane řádek chuti → místo vyhradit předem */
+  body.blank-mode-css.in-kosik .cart-table tr.removeable:not([data-ch]):has(.main-link:is([href^="/filtr/"], [href^="/espresso/"], [href^="/do-automatu/"])) .p-name {
+    padding-bottom: calc(var(--space-2xs) + var(--fs-ui-s) * 1.4 * var(--chut-radky, 2));
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-kosik .cart-table tr.removeable { --chut-radky: 1; }
+  }
+  body.blank-mode-css.in-kosik .cart-table tr[data-ch] .main-link-variant { display: none; } /* gramáž má vlastní sloupec */
+  body.blank-mode-css.in-kosik .ch-kos-chut {
+    margin: var(--space-2xs) 0 0;
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
+  }
+  body.blank-mode-css.in-kosik .cart-table .p-quantity { grid-area: pocet; }
+  body.blank-mode-css.in-kosik .ch-kos-gramaz { grid-area: gramaz; }
+  body.blank-mode-css.in-kosik .ch-kos-kg { grid-area: kg; }
+  body.blank-mode-css.in-kosik :is(.ch-kos-gramaz, .ch-kos-kg) { font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-kosik .cart-table .p-total { display: contents; }
+  body.blank-mode-css.in-kosik .cart-table .p-total > .price-final {
+    grid-area: cena;
+    justify-self: end;
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.in-kosik .cart-table .p-total > form { grid-area: smazat; justify-self: end; align-self: start; }
+
+  /* množství: [− počet +] v rámečku 112 × 44 */
+  body.blank-mode-css.in-kosik .cart-table .quantity {
+    display: inline-flex;
+    align-items: center;
+    width: 7rem;
+    height: 2.75rem;
+    border: 1px solid var(--c-bluegray);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+  }
+  body.blank-mode-css.in-kosik .cart-table .quantity :is(.increase-tooltip, .decrease-tooltip) { display: none; }
+  body.blank-mode-css.in-kosik .cart-table .quantity .decrease { order: 1; }
+  body.blank-mode-css.in-kosik .cart-table .quantity label { order: 2; flex: 1; min-width: 0; }
+  body.blank-mode-css.in-kosik .cart-table .quantity .increase { order: 3; }
+  body.blank-mode-css.in-kosik .cart-table .quantity input {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  body.blank-mode-css.in-kosik .cart-table .quantity input::-webkit-inner-spin-button,
+  body.blank-mode-css.in-kosik .cart-table .quantity input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+  body.blank-mode-css.in-kosik .cart-table .quantity :is(.increase, .decrease) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--c-black);
+    font-size: 0;
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-kosik .cart-table .quantity :is(.increase, .decrease)::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css.in-kosik .cart-table .quantity .increase { --ikona: var(--ikona-plus); }
+  body.blank-mode-css.in-kosik .cart-table .quantity .decrease { --ikona: var(--ikona-minus); }
+  body.blank-mode-css.in-kosik .cart-table .quantity :is(.increase, .decrease):hover { background: var(--c-bluegray); }
+  body.blank-mode-css.in-kosik .cart-table .quantity :is(.increase, .decrease, input):focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+  /* koš */
+  body.blank-mode-css.in-kosik .cart-table .remove-item {
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--c-black);
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-kosik .cart-table .remove-item::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-kos) center / contain no-repeat;
+  }
+  body.blank-mode-css.in-kosik .cart-table .remove-item:hover { background: var(--c-bluegray); }
+  body.blank-mode-css.in-kosik .cart-table .remove-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+  /* desktop: jeden řádek [fotka 80 | název | množství | koš | gramáž | Kč/kg | cena] */
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-kosik .cart-table tr.removeable {
+      grid-template-columns: 5rem minmax(0, 1fr) 7rem 2.75rem 4.5rem 7rem 6rem;
+      grid-template-areas: "foto nazev pocet smazat gramaz kg cena";
+      grid-template-rows: auto;
+      column-gap: var(--space-m);
+      min-height: 8rem;                          /* 128 */
+      padding-block: var(--space-l);
+    }
+    body.blank-mode-css.in-kosik .cart-p-image { align-self: center; }
+    body.blank-mode-css.in-kosik .cart-p-image img { width: 5rem; border-radius: 2px; }
+    body.blank-mode-css.in-kosik .cart-table .p-name { align-self: center; }
+    body.blank-mode-css.in-kosik .cart-table .p-total > form { align-self: center; justify-self: start; margin-left: -0.75rem; }
+    body.blank-mode-css.in-kosik :is(.ch-kos-gramaz, .ch-kos-kg) { font-size: var(--fs-ui-m); text-align: center; }
+  }
+
+  /* ── pod položkami: kupón + doprava zdarma ── */
+  body.blank-mode-css.in-kosik .cart-summary { margin-top: var(--space-l); }
+  body.blank-mode-css.in-kosik .cart-summary > h2 { display: none; }        /* „Dárky a slevy“ */
+  body.blank-mode-css.in-kosik .cart-summary .extras-wrapper { display: flex; flex-direction: column; gap: 2.5rem; }
+  body.blank-mode-css.in-kosik .ch-kupon-odkaz {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    font: var(--fw-medium) var(--fs-ui-m) / 1.4 var(--font-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-kosik .ch-kupon-odkaz:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  /* bez posunu obsahu: formulář skrytý, než ho JS otevře; místo odkazu drží zástupný text */
+  body.blank-mode-css.in-kosik .discount-coupon:not(.ch-otevreno) form { display: none; }
+  body.blank-mode-css.in-kosik .discount-coupon:not([data-ch])::before {
+    content: "Mám slevový kód";
+    font: var(--fw-medium) var(--fs-ui-m) / 1.4 var(--font-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  body.blank-mode-css.in-kosik .discount-coupon.ch-otevreno form {
+    display: flex;
+    gap: var(--space-xs);
+    max-width: 30.625rem;
+    margin-top: var(--space-s);
+  }
+  body.blank-mode-css.in-kosik .discount-coupon input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    padding: 0 var(--space-m);
+    border: 1px solid var(--c-bluegray);
+    border-radius: var(--radius-m);
+    font: var(--fw-regular) var(--fs-ui-m) / 1 var(--font-ui);
+  }
+  body.blank-mode-css.in-kosik .discount-coupon input[type="text"]:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+  body.blank-mode-css.in-kosik .discount-coupon button[type="submit"] {
+    height: 3rem;
+    padding: 0 var(--space-l);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-kosik .cart-summary .extras-wrap .extra.delivery { max-width: 30.625rem; }   /* 490 */
+  body.blank-mode-css.in-kosik .cart-summary .extra.delivery > span {
+    position: relative;
+    display: block;
+    padding-left: 2rem;
+    font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui);
+  }
+  body.blank-mode-css.in-kosik .cart-summary .extra.delivery > span strong { font-weight: inherit; }
+  body.blank-mode-css.in-kosik .cart-summary .extra.delivery > span::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-doprava) center / contain no-repeat;
+    transform: translateY(-50%);
+  }
+  body.blank-mode-css.in-kosik .cart-summary .extra.delivery .price-range { display: none; }
+  body.blank-mode-css.in-kosik .cart-summary .extra.delivery:not(:has(.ch-doprava-ukazatel))::after { content: ""; display: block; height: 0.5rem; margin-top: var(--space-s); }
+  body.blank-mode-css.in-kosik .cart-summary .ch-doprava-ukazatel {
+    height: 0.5rem;
+    margin-top: var(--space-s);
+    border-radius: var(--radius-pill);
+    background: var(--c-bluegray);
+    overflow: hidden;
+  }
+  body.blank-mode-css.in-kosik .cart-summary .ch-doprava-ukazatel > span {
+    display: block;
+    width: calc(var(--podil, 0) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-black);
+  }
+
+  /* ── souhrn a tlačítka ── */
+  body.blank-mode-css.in-kosik .summary-wrapper { margin-top: 2.5rem; }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-kosik .summary-wrapper { margin-top: var(--space-l); }
+  }
+  body.blank-mode-css.in-kosik .summary-wrapper .price-wrapper {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-m);
+  }
+  body.blank-mode-css.in-kosik .summary-wrapper .price-label,
+  body.blank-mode-css.in-kosik .summary-wrapper .price-secondary { font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-kosik .summary-wrapper strong.price-primary {
+    justify-self: end;
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.in-kosik .summary-wrapper strong.price-secondary { justify-self: end; }
+
+  body.blank-mode-css.ordering-process .next-step {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+  body.blank-mode-css.ordering-process .next-step .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    padding: 0 var(--space-l);
+    border: 0;
+    border-radius: var(--radius-m);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  body.blank-mode-css.ordering-process .next-step .next-step-back { min-height: var(--tap-min); padding-inline: 0; background: none; color: var(--c-black); }
+  body.blank-mode-css.ordering-process .next-step .next-step-back::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;
+    transform: rotate(180deg);
+  }
+  body.blank-mode-css.ordering-process .next-step .btn-conversion { background: var(--c-black); color: var(--c-white); }
+  @media (hover: hover) {
+    body.blank-mode-css.ordering-process .next-step .next-step-back:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    body.blank-mode-css.ordering-process .next-step .btn-conversion:hover { background: #222; }
+  }
+  body.blank-mode-css.ordering-process .next-step .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  @media (min-width: 768px) {
+    body.blank-mode-css.ordering-process .next-step { flex-direction: row; justify-content: flex-end; align-items: center; gap: var(--space-l); }
+  }
+
+  /* ── Ostatní zákazníci také nakoupili (karty z kosik.js) ── */
+  body.blank-mode-css .ch-kos-doporuceni { margin-top: 4rem; }
+  body.blank-mode-css .ch-kos-doporuceni__nadpis {
+    margin: 0 0 var(--space-l);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-kos-doporuceni { margin-top: 5rem; }
+    body.blank-mode-css .ch-kos-doporuceni .products.products-page { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+  }
+}

@@ -8,6 +8,7 @@ import { initPaticka } from "./paticka.js";
 import { initOkna } from "./okna.js";
 import { initVypis } from "./vypis.js";
 import { initPridano } from "./pridano.js";
+import { initKosik } from "./kosik.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -19,6 +20,7 @@ function start() {
   initOkna();
   initVypis();
   initPridano();
+  initKosik();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

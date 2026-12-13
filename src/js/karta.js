@@ -31,8 +31,18 @@ function priceListId() {
   }
 }
 
+/** „Sladká chuť – švestky, melasa“ (karta, košík) */
+export function popisChuti(produkt) {
+  const chut = produkt.chut?.map((c) => CHUT[c] ?? c).join(", ") ?? "";
+  const tony = (produkt.tony ?? []).join(", ");
+  return chut && tony ? `${chut} – ${tony}` : chut || tony.charAt(0).toLocaleUpperCase("cs") + tony.slice(1);
+}
+
 let dataPromise = null;
-function nactiData(url) {
+let dataAdresa = null;
+/** Data produktů (variants.json) – stejný slib pro všechny moduly; bez adresy použije tu z initKarty. */
+export function nactiData(url = dataAdresa) {
+  if (!url) return Promise.resolve(null);
   dataPromise ??= fetch(url, { credentials: "omit" })
     .then((r) => (r.ok ? r.json() : null))
     .then((json) => {
@@ -172,9 +182,7 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   // příprava + chuť s tóny (místo rezervuje CSS: .p-in-in má min-height)
   const meta = el("div", "ch-meta");
   if (PRIPRAVA[produkt.priprava]) meta.append(el("span", "ch-priprava", PRIPRAVA[produkt.priprava]));
-  const chut = produkt.chut?.map((c) => CHUT[c] ?? c).join(", ") ?? "";
-  const tony = (produkt.tony ?? []).join(", ");
-  const textChuti = chut && tony ? `${chut} – ${tony}` : chut || tony.charAt(0).toLocaleUpperCase("cs") + tony.slice(1);
+  const textChuti = popisChuti(produkt);
   if (textChuti) meta.append(el("p", "ch-chut", textChuti));
   karta.querySelector(".p-in-in")?.append(meta);
 
@@ -432,7 +440,11 @@ async function vylepsiVypis(dataUrl) {
   }
 }
 
+/** Vylepšit karty přidané do stránky později (např. doporučení v košíku). */
+export const vylepsiNoveKarty = () => (dataAdresa ? vylepsiVypis(dataAdresa) : Promise.resolve());
+
 export function initKarty(dataUrl) {
+  dataAdresa = dataUrl;
   const spust = () => vylepsiVypis(dataUrl);
   spust();
   // Shoptet po AJAX změně obsahu (filtrování, stránkování, „načíst další“) vyvolá tuto událost
