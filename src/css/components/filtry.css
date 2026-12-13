@@ -116,4 +116,49 @@
     margin: var(--space-m) 0 var(--space-xs);
     font-size: var(--fs-s);
   }
+
+  /* ── bez posunu při načtení (CLS): štítky vypadají stejně už před spuštěním filtry.js ──
+     Název země: Shoptet ho má v hodnotě zaškrtávátka (value="Etiopie") → CSS ho vypíše hned; JS ho pak nahradí stejným textem.
+     Země mimo seznam doplní jen JS (s malým posunem) – seznam stačí rozšířit. */
+  body.blank-mode-css input[value="Etiopie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Etiopie"; }
+  body.blank-mode-css input[value="Brazílie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Brazílie"; }
+  body.blank-mode-css input[value="Nikaragua"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Nikaragua"; }
+  body.blank-mode-css input[value="Kostarika"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Kostarika"; }
+  body.blank-mode-css input[value="Kolumbie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Kolumbie"; }
+  body.blank-mode-css input[value="Peru"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Peru"; }
+  body.blank-mode-css input[value="Keňa"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Keňa"; }
+  body.blank-mode-css input[value="Indonésie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Indonésie"; }
+  body.blank-mode-css input[value="Honduras"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Honduras"; }
+  body.blank-mode-css input[value="Salvador"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Salvador"; }
+  body.blank-mode-css input[value="Guatemala"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Guatemala"; }
+  body.blank-mode-css input[value="Mexiko"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Mexiko"; }
+  body.blank-mode-css input[value="Panama"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Panama"; }
+  body.blank-mode-css input[value="Ekvádor"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Ekvádor"; }
+  body.blank-mode-css input[value="Bolívie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Bolívie"; }
+  body.blank-mode-css input[value="Tanzanie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Tanzanie"; }
+  body.blank-mode-css input[value="Rwanda"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Rwanda"; }
+  body.blank-mode-css input[value="Burundi"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Burundi"; }
+  body.blank-mode-css input[value="Uganda"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Uganda"; }
+  body.blank-mode-css input[value="Kongo"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Kongo"; }
+  body.blank-mode-css input[value="Jemen"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Jemen"; }
+  body.blank-mode-css input[value="Indie"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Indie"; }
+  body.blank-mode-css input[value="Vietnam"] + label.advanced-parameter:not(:has(.ch-filtr-nazev))::after { content: "Vietnam"; }
+  /* „Vše“ / „Celý svět“: dokud JS nevloží odkaz, drží místo stejně velký štítek (aktivní, když není nic zaškrtnuté) */
+  body.blank-mode-css :is(.filter-section-parametric-id-53, .filter-section-parametric-id-64) fieldset:not(:has(.ch-filtr-vse))::before {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+    font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .filter-section-parametric-id-53 fieldset:not(:has(.ch-filtr-vse))::before { content: "Vše"; }
+  body.blank-mode-css .filter-section-parametric-id-64 fieldset:not(:has(.ch-filtr-vse))::before { content: "Celý svět"; }
+  body.blank-mode-css :is(.filter-section-parametric-id-53, .filter-section-parametric-id-64) fieldset:not(:has(.ch-filtr-vse, input:checked))::before {
+    background: var(--c-black);
+    color: var(--c-white);
+  }
 }
