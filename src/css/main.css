@@ -17,8 +17,10 @@
 @import "./components/okna.css";
 @import "./components/hlasky.css";
 @import "./components/pridano.css";
+@import "./components/formulare.css";
 @import "./components/cookies.css";
 @import "./components/filtry.css";
 @import "./components/paticka.css";
 @import "./pages/vypis.css";
 @import "./pages/kosik.css";
+@import "./pages/pokladna.css";

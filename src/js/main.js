@@ -9,6 +9,7 @@ import { initOkna } from "./okna.js";
 import { initVypis } from "./vypis.js";
 import { initPridano } from "./pridano.js";
 import { initKosik } from "./kosik.js";
+import { initPokladna } from "./pokladna.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -21,6 +22,7 @@ function start() {
   initVypis();
   initPridano();
   initKosik();
+  initPokladna();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
