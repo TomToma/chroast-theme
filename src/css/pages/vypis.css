@@ -1,0 +1,195 @@
+/*
+ * Výpis kategorie podle Figmy (Výpis desktop 1440 a Mobil / Výpis 390, export 12. 12.) – část 3b-1:
+ * okraje stránky, drobečková navigace, nadpis, rozcestník (podkategorie), nadpis filtrů, počet položek; řazení skryté.
+ * Okraje obsahu jako hlavička: mobil 16, od 1200 px 80, nad 1440 na středu. Zatím jen stránky kategorií (body.type-category),
+ * ostatní typy stránek dostanou okraje ve svých krocích.
+ * Rozměry desktop: drobečky Inter 14 (25 px pod hlavičkou), H1 Dosis 56, rozcestník 3 položky 80 px vysoké
+ *   (ikona + Dosis 24 bold, prostrkání 2 %, mezera 56), „Filtrovat“ Dosis 24 bold, popisky filtrů Dosis 17, „17 položek“ Dosis 17.
+ * Mobil: drobečky jen „‹ nadřazená“, H1 34, rozcestník 3 sloupce (ikona nad textem, Dosis 17 bold), „Filtrovat“ Dosis 22.
+ */
+@layer pages {
+  /* ── okraje stránky ── */
+  body.blank-mode-css.type-category {
+    --obsah-okraj: var(--space-m);
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css.type-category { --obsah-okraj: 5rem; }
+  }
+  body.blank-mode-css.type-category :is(.breadcrumbs-wrapper, #content-wrapper) {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--obsah-okraj);
+  }
+  body.blank-mode-css.type-category #content-wrapper { padding-bottom: var(--space-2xl); }
+
+  /* ── drobečková navigace ── */
+  body.blank-mode-css.type-category .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+    padding-top: var(--space-l);
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);   /* Inter 14 */
+  }
+  body.blank-mode-css.type-category .breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  body.blank-mode-css.type-category .breadcrumbs a { color: inherit; text-decoration: none; }
+  body.blank-mode-css.type-category .breadcrumbs a:hover { text-decoration: underline; }
+  /* oddělovač „/“ Shoptetu → malá šipka */
+  body.blank-mode-css.type-category .breadcrumbs .navigation-bullet {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    font-size: 0;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;   /* míří doprava */
+  }
+  body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-domu) center / contain no-repeat;
+  }
+  body.blank-mode-css.type-category .breadcrumbs > span:last-child .navigation-bullet { display: none; }
+
+  /* mobil: jen odkaz o úroveň výš „‹ Chroast“ (Figma Mobile Breadcrumb Navigation) */
+  @media (max-width: 1199px) {
+    body.blank-mode-css.type-category .breadcrumbs > span:not(:nth-last-child(2)) { display: none; }
+    body.blank-mode-css.type-category .breadcrumbs > span:nth-last-child(2) { flex-direction: row-reverse; }
+    body.blank-mode-css.type-category .breadcrumbs > span:nth-last-child(2) .navigation-bullet { rotate: 180deg; }
+    body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon {
+      width: auto;
+      height: auto;
+      background: none;
+      mask: none;
+    }
+    body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon::after { content: "Chroast"; }
+  }
+
+  /* ── nadpis ── */
+  body.blank-mode-css.type-category .category-title {
+    margin: var(--space-l) 0 0;
+    font: var(--fw-bold) var(--fs-h1) / 1.1 var(--font-heading);
+    text-transform: uppercase;
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css.type-category .category-title { margin-top: 2.5rem; }
+  }
+
+  /* ── rozcestník (podkategorie s obrázkem) ── */
+  body.blank-mode-css.type-category .subcategories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css.type-category .subcategories > li { min-width: 0; }
+  body.blank-mode-css.type-category .subcategories a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1.15 var(--font-heading);       /* mobil Dosis 17 */
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css.type-category .subcategories .image { display: block; }
+  body.blank-mode-css.type-category .subcategories img {
+    display: block;
+    width: auto;
+    height: 6rem;                                                       /* mobil ~95 */
+    object-fit: contain;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.type-category .subcategories a:hover .text { text-decoration: underline; text-underline-offset: 0.15em; }
+  }
+  /* štítek „Ideální do kanceláře“ (Figma) – text pevně v CSS, vázaný na URL podkategorie */
+  body.blank-mode-css.type-category .subcategories a[href$="/do-automatu/"]::before {
+    content: "Ideální do kanceláře";
+    position: absolute;
+    top: 0;
+    right: 0;
+    max-width: 4.5rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: 2px;
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-medium) var(--fs-xs) / 1.2 var(--font-ui);
+    text-align: left;
+    text-transform: none;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.type-category .subcategories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-m) 3.5rem;                                       /* mezera 56 */
+    }
+    body.blank-mode-css.type-category .subcategories a {
+      flex-direction: row;
+      gap: var(--space-m);
+      min-height: 5rem;                                                 /* 80 */
+      font-size: 1.5rem;                                                /* Dosis 24 */
+      letter-spacing: 0.02em;
+      text-align: left;
+    }
+    body.blank-mode-css.type-category .subcategories img { height: 4rem; }
+    body.blank-mode-css.type-category .subcategories a[href$="/do-automatu/"]::before {
+      top: 0;
+      right: 0;
+      max-width: none;
+      font-size: var(--fs-ui-s);                                        /* Inter 14 */
+      white-space: nowrap;
+    }
+  }
+
+  /* ── pořadí: filtry → počet položek → karty (Shoptet má počet nad filtry, u řazení) ── */
+  body.blank-mode-css.type-category .category-content-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+  body.blank-mode-css.type-category #filters-wrapper { order: 1; margin-top: 2rem; }
+  body.blank-mode-css.type-category #category-header { order: 2; margin-top: 2.5rem; }
+  body.blank-mode-css.type-category :is(#productsListHeading, #products, .listingControls, .ch-pod-vypisem) { order: 3; }
+
+  /* řazení: zatím skryté (rozhodnutí 12. 12., dotaz na agenturu) */
+  body.blank-mode-css.type-category .listSorting { display: none; }
+  body.blank-mode-css.type-category .listItemsTotal {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font: var(--fw-regular) var(--fs-m) / 1.3 var(--font-heading);       /* Dosis 17 */
+  }
+  body.blank-mode-css.type-category .listItemsTotal strong { font-weight: inherit; }
+
+  /* ── nadpis „Filtrovat“ + popisky sekcí ── */
+  body.blank-mode-css.type-category #filters::before {
+    content: "Filtrovat";
+    display: block;
+    margin-bottom: var(--space-s);
+    font: var(--fw-bold) 1.375rem / 1.2 var(--font-heading);            /* mobil 22 */
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.type-category #filters::before { font-size: 1.5rem; }  /* 24 */
+  }
+  body.blank-mode-css.type-category .filter-section-parametric h4 {
+    margin: var(--space-m) 0 var(--space-s);
+    font: var(--fw-regular) var(--fs-m) / 1.3 var(--font-heading);      /* „Podle chuti“ Dosis 17 */
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  /* „Položek k zobrazení: 14“ ve filtrech – v návrhu není (počet je nad kartami) */
+  body.blank-mode-css.type-category .filter-section-count { display: none; }
+
+  /* ── spodek výpisu: „Zobrazeno X z Y položek“ ── */
+  body.blank-mode-css.type-category .listingControls { margin-top: 3rem; text-align: center; }
+  body.blank-mode-css.type-category .listingControls .itemsTotal {
+    font: var(--fw-regular) var(--fs-m) / 1.3 var(--font-heading);
+  }
+  body.blank-mode-css.type-category .listingControls .itemsTotal strong { font-weight: inherit; }
+}

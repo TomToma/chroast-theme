@@ -31,9 +31,9 @@
     --karta-cena-kg: var(--fs-xxs);
     --karta-tlacitko: var(--fs-s);
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    display: flex;                              /* sloupec: gramáž + tlačítko dole (margin-top: auto) → v řádku zarovnané */
+    flex-direction: column;
+    min-width: 0;
     height: 100%;
   }
   body.blank-mode-css .products .p :is(.p-in, .p-bottom, .p-bottom > div) { display: contents; }
@@ -150,8 +150,9 @@
   /* ── gramáž: segmenty na Bluegray, zvolený bílý s černým okrajem ── */
   body.blank-mode-css .products .p .widget-parameter-wrapper {
     order: 4;
-    margin-top: var(--space-s);
-    min-height: calc(2.75rem + var(--space-xs) + 1.4em); /* segmenty + cena/kg */
+    margin-top: auto;                           /* tlačí gramáž a tlačítko ke spodku karty (název na 3 řádky ve vedlejší kartě) */
+    padding-top: var(--space-s);
+    min-height: calc(var(--space-s) + 2.75rem + var(--space-xs) + 1.4em); /* odstup + segmenty + cena/kg (border-box) */
   }
   body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
   body.blank-mode-css .p-tools.ch-enhanced > a.btn { display: none; }
@@ -223,7 +224,6 @@
   /* ── nákup: „cena | Do košíku“ nebo „cena | − 1 +“ ── */
   body.blank-mode-css .products .p .p-tools {
     order: 5;
-    align-self: end;
     margin-top: var(--space-xs);
     min-height: 2.75rem;
   }
@@ -454,5 +454,5 @@
   body.blank-mode-css.in-obleceni .products .p .p-in-in,
   body.blank-mode-css .products .p:has(.ch-volba-barvy) .p-in-in { min-height: calc(var(--karta-nazev) * 2.4); }
   body.blank-mode-css.in-obleceni .products .p .widget-parameter-wrapper,
-  body.blank-mode-css .products .p .widget-parameter-wrapper:has(.ch-volba-barvy) { min-height: 2.75rem; }
+  body.blank-mode-css .products .p .widget-parameter-wrapper:has(.ch-volba-barvy) { min-height: calc(var(--space-s) + 2.75rem); }
 }
