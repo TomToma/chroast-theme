@@ -362,3 +362,97 @@
     body.blank-mode-css :is(.products-block[class*="homepage-products-"], .products-additional) .ch-do-kosiku__ikona { display: none; }
   }
 }
+
+/*
+ * Šipky mezi fotkami – PROZATÍMNÍ – BEZ NÁVRHU (v návrhu karty nejsou; požadavek klienta 13. 12.).
+ * Kulaté bílé tlačítko 32 px na plochu 44 px (dotyk), na desktopu vidět jen při najetí / fokusu, na dotyku stále.
+ */
+@layer components {
+  body.blank-mode-css .ch-foto {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;                       /* klik mimo šipky jde na odkaz fotky */
+    z-index: 1;
+  }
+  body.blank-mode-css .ch-foto__sipka {
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  body.blank-mode-css .ch-foto__sipka::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--c-white);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  }
+  body.blank-mode-css .ch-foto__sipka::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-sipka-vpravo) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-foto__sipka--predchozi::after { mask-image: var(--ikona-sipka-vlevo); }
+  body.blank-mode-css .ch-foto__sipka:focus-visible { outline: none; }
+  body.blank-mode-css .ch-foto__sipka:focus-visible::before { outline: var(--focus-ring); outline-offset: 2px; }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-foto__sipka { opacity: 0; transition: opacity var(--dur) var(--ease); }
+    body.blank-mode-css .products .p:hover .ch-foto__sipka,
+    body.blank-mode-css .ch-foto__sipka:focus-visible { opacity: 1; }
+  }
+  /* štítky na fotce (země, Novinka) nad šipkami nepřekážejí – šipky jsou svisle uprostřed */
+
+  /* ── merch: výběr barvy (Figma Card – merch: bílý, okraj 1,5 px černý, zaoblení 7, Dosis 15 semibold) ── */
+  body.blank-mode-css .ch-volba-barvy { min-width: 0; margin: 0; padding: 0; border: 0; }
+  body.blank-mode-css .ch-barva { position: relative; display: block; }
+  body.blank-mode-css .ch-barva select {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 2.5rem 0 var(--space-s);
+    border: 1.5px solid var(--c-black);
+    border-radius: 7px;
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    appearance: none;
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-barva::after {
+    content: "";
+    position: absolute;
+    right: var(--space-s);
+    top: calc(50% - 0.5rem);
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-sipka-dolu) center / contain no-repeat;
+    pointer-events: none;
+  }
+  body.blank-mode-css .ch-barva select:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  /* merch nemá přípravu, chuť ani cenu/kg → méně rezervovaného místa.
+     Ve výpisu Oblečení podle třídy stránky (platí už před JS = bez posunu), jinde (HP, Ostatní) až po vylepšení karty. */
+  body.blank-mode-css.in-obleceni .products .p .p-in-in,
+  body.blank-mode-css .products .p:has(.ch-volba-barvy) .p-in-in { min-height: calc(var(--karta-nazev) * 2.4); }
+  body.blank-mode-css.in-obleceni .products .p .widget-parameter-wrapper,
+  body.blank-mode-css .products .p .widget-parameter-wrapper:has(.ch-volba-barvy) { min-height: 2.75rem; }
+}

@@ -10,6 +10,9 @@
  *   Obsah košíku = dataLayer[0].shoptet.cart (priceId, quantity, itemId), změny ohlásí událost ShoptetCartUpdated.
  *   Změna počtu: updateQuantityInCart({ itemId, priceId, amount }), odebrání: removeFromCart({ itemId, priceId }).
  * - Text karty: štítek země, příprava, „Ovocná chuť – švestky, melasa, sušenky“ (tóny z variants.json).
+ * - Merch (typ „merch“): místo gramáže výběr barvy (select, Figma Card – merch), změna barvy ukáže fotku varianty.
+ * - Fotky: má-li produkt víc fotek, karta dostane šipky (+ posun prstem). PROZATÍMNÍ – BEZ NÁVRHU (šipky v návrhu nejsou).
+ *   Nahrazuje Shoptet „swap-images“ (druhá fotka při najetí), které by se s šipkami a přiblížením z návrhu pralo.
  */
 
 const HLAVNI_CENIK = 1;
@@ -90,15 +93,71 @@ function vychoziVarianta(varianty) {
   );
 }
 
+/** Šipky mezi fotkami produktu. Vrací funkci ukaz(index), nebo null (jedna fotka). */
+function galerie(karta, produkt) {
+  const fotky = produkt.fotky ?? [];
+  const odkaz = karta.querySelector("a.image");
+  const img = odkaz?.querySelector("img");
+  const src = img?.getAttribute("src") ?? "";
+  if (!img || fotky.length < 2 || !/\/detail\//.test(src)) return null;
+  const zaklad = src.replace(/[^/]*$/, ""); // …/user/shop/detail/
+  // vypnout Shoptet swap-images (druhá fotka při najetí myší)
+  karta.classList.remove("swap-images");
+  img.classList.remove("swap-image");
+  img.removeAttribute("data-next");
+
+  let aktualni = 0;
+  const nacteno = new Set([0]);
+  const prednacti = (i) => {
+    if (nacteno.has(i)) return;
+    nacteno.add(i);
+    new Image().src = zaklad + fotky[i];
+  };
+  const ukaz = (n) => {
+    if (n == null || n < 0) return;
+    aktualni = (n + fotky.length) % fotky.length;
+    img.removeAttribute("srcset");
+    img.src = zaklad + fotky[aktualni];
+    prednacti((aktualni + 1) % fotky.length);
+  };
+
+  const sipky = el("div", "ch-foto");
+  const tlacitko = (smer, popis) => {
+    const b = el("button", `ch-foto__sipka ch-foto__sipka--${smer}`);
+    b.type = "button";
+    b.setAttribute("aria-label", `${popis} fotka – ${produkt.nazev}`);
+    b.addEventListener("click", () => ukaz(aktualni + (smer === "dalsi" ? 1 : -1)));
+    return b;
+  };
+  sipky.append(tlacitko("predchozi", "Předchozí"), tlacitko("dalsi", "Další"));
+  odkaz.after(sipky);
+  // první najetí / dotyk → přednačíst další fotku, ať je přepnutí okamžité
+  karta.addEventListener("pointerenter", () => prednacti(1), { once: true });
+
+  // posun prstem po fotce
+  let start = null;
+  odkaz.addEventListener("touchstart", (e) => (start = e.touches[0].clientX), { passive: true });
+  odkaz.addEventListener("touchend", (e) => {
+    if (start == null) return;
+    const dx = e.changedTouches[0].clientX - start;
+    start = null;
+    if (Math.abs(dx) > 40) ukaz(aktualni + (dx < 0 ? 1 : -1));
+  });
+  return ukaz;
+}
+
 function vylepsiKartu(karta, produkt, rezimShoptet) {
   if (karta.dataset.chKarta) return;
   karta.dataset.chKarta = "1";
+  const ukazFotku = galerie(karta, produkt);
   const varianty = produkt.varianty;
   if (!varianty.length) return;
+  const merch = produkt.typ === "merch";
 
   const guid = produkt.guid;
   const cisloKarty = ++pocitadloKaret;
-  const vychozi = vychoziVarianta(varianty);
+  // merch: předvolit barvu, jejíž fotka je hlavní fotkou karty (ať výběr sedí s obrázkem)
+  const vychozi = (merch && varianty.find((v) => v.skladem && v.fotka === 0)) || vychoziVarianta(varianty);
   const wrapper = karta.querySelector(".widget-parameter-wrapper") ?? karta.querySelector(".p-in");
   const tools = karta.querySelector(".p-tools");
   if (!wrapper || !tools) return;
@@ -119,7 +178,7 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   if (textChuti) meta.append(el("p", "ch-chut", textChuti));
   karta.querySelector(".p-in-in")?.append(meta);
 
-  // přepínač gramáže
+  // přepínač gramáže (káva) / výběr barvy (merch)
   const fs = el("fieldset", "ch-gramaz");
   fs.append(el("legend", "sr-only", `Velikost balení – ${produkt.nazev}`));
   for (const v of varianty) {
@@ -134,6 +193,21 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
     fs.append(label);
   }
   const cenaKg = el("p", "ch-cena-kg");
+  let barva = null;
+  if (merch) {
+    const obal = el("label", "ch-barva");
+    obal.append(el("span", "sr-only", `Barva – ${produkt.nazev}`));
+    barva = el("select", "");
+    for (const v of varianty) {
+      const o = el("option", "", v.skladem ? v.label : `${v.label} – ${v.dostupnost || "nedostupné"}`);
+      o.value = String(v.priceId);
+      o.selected = v === vychozi;
+      barva.append(o);
+    }
+    obal.append(barva);
+    fs.replaceChildren(obal); // fieldset zůstává jen jako obal (stejné místo v kartě)
+    fs.className = "ch-volba-barvy";
+  }
 
   // nákup: [cena | Do košíku] nebo [cena | − počet +]
   const nakup = el("div", "ch-nakup");
@@ -157,12 +231,13 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   nakup.append(cena, btn, pocet);
 
   wrapper.classList.add("ch-enhanced");
-  wrapper.append(fs, cenaKg);
+  wrapper.append(...(merch ? [fs] : [fs, cenaKg]));
   tools.classList.add("ch-enhanced");
   tools.append(nakup);
 
   let cenyShoptet = null; // Map priceId → text (režim Shoptet)
-  const zvolena = () => varianty.find((v) => String(v.priceId) === fs.querySelector("input:checked")?.value);
+  const zvolena = () =>
+    varianty.find((v) => String(v.priceId) === (merch ? barva.value : fs.querySelector("input:checked")?.value));
 
   function nastavCenu(v) {
     cena.replaceChildren();
@@ -218,7 +293,10 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
     setTimeout(() => nakup.removeAttribute("aria-busy"), 6000); // pojistka, kdyby Shoptet událost neposlal
   }
 
-  fs.addEventListener("change", prekresli);
+  fs.addEventListener("change", () => {
+    prekresli();
+    if (merch) ukazFotku?.(zvolena()?.fotka);
+  });
   btn.addEventListener("click", () => {
     const v = zvolena();
     if (!v || !shoptet()?.addToCart) {
@@ -265,6 +343,10 @@ async function vylepsiVypis(dataUrl) {
     if (!produkt) continue;
     // pojistka: cena „od“ vyrenderovaná Shoptetem pro tohoto zákazníka musí sedět s nejnižší cenou v JSON
     const odShoptet = Number(karta.querySelector("[data-micro-price]")?.dataset.microPrice);
+    if (!produkt.varianty.length) {
+      vylepsiKartu(karta, produkt, false); // jen fotky
+      continue;
+    }
     const odJson = Math.min(...produkt.varianty.map((v) => v.cena));
     const rezimShoptet = cenik !== HLAVNI_CENIK || (odShoptet > 0 && Math.abs(odShoptet - odJson) > 0.5);
     vylepsiKartu(karta, produkt, rezimShoptet);

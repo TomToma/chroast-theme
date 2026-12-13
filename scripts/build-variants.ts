@@ -1,5 +1,8 @@
 /**
- * Stáhne kávy z testovacího shopu 823520 přes API a vytvoří dist/variants.json pro přepínač gramáže na kartě produktu.
+ * Stáhne produkty z testovacího shopu 823520 přes API a vytvoří dist/variants.json pro kartu produktu ve výpisu:
+ *   - káva (kategorie VÝBĚROVÁ KÁVA): gramáže, ceny, chuť, země, fotky,
+ *   - merch (varianty s parametrem Barva): barvy s cenou a fotkou varianty, fotky,
+ *   - ostatní viditelné produkty s víc fotkami: jen fotky (šipky na kartě).
  * Soubor je veřejný (jsDelivr) → obsahuje jen data, která jsou vidět i na webu (žádné nákupní ceny ani počty skladem).
  *
  * Klíč = cesta URL produktu (např. "/filtr/lucky-seven-costa-rica-filter-2/"), tu má karta ve výpisu v odkazu.
@@ -23,6 +26,11 @@ const PRIPRAVA: Record<string, string> = {
 };
 // Země původu = filtrovací parametr „Země původu“ (kód zeme-puvodu, založen 1. 12. 2026). Může mít víc hodnot (blendy).
 const PARAM_ZEME = "zeme-puvodu";
+// Barva merche = parametr variant „Barva“ (index barva-2, hodnoty BLACK, SAGE GREEN…)
+const PARAM_BARVA = "barva-2";
+// Fotky na kartě: velikost „detail“ (423 × 423, stejná jako hlavní fotka karty). Do JSON jde jen podepsaný název souboru,
+// cestu (cdn.myshoptet.com/…/detail/) si karta vezme ze své hlavní fotky.
+const FOTKA_VELIKOST = "detail";
 
 type Cena = {
   cena: number;
@@ -37,12 +45,15 @@ type Varianta = Cena & {
   gramy: number | null;
   dostupnost: string;
   skladem: boolean;
+  /** merch: index fotky varianty v poli fotky */
+  fotka?: number | null;
 };
 // Do veřejného JSON jde VÝHRADNĚ hlavní ceník (= ceny, které vidí každý návštěvník).
 // Ostatní ceníky (velkoobchod, firmy) jsou důvěrné – karta je pro přihlášené zákazníky
 // s jiným ceníkem (dataLayer customer.priceListId ≠ 1) bere ze Shoptetu (HTML), ne odsud.
 const HLAVNI_CENIK = 1;
 type Kava = {
+  typ: "kava" | "merch" | "jine";
   guid: string;
   nazev: string;
   url: string;
@@ -54,6 +65,8 @@ type Kava = {
   zeme: { kod: string; nazev: string }[];
   priznaky: string[];
   varianty: Varianta[];
+  /** podepsané názvy souborů fotek v pořadí z administrace (1. = hlavní) */
+  fotky: string[];
 };
 
 const nesrovnalosti: string[] = [];
@@ -67,10 +80,11 @@ function gramy(text: string): number | null {
   return Math.round(kusy * +m[2] * (m[3].toLowerCase() === "kg" ? 1000 : 1));
 }
 
-async function vsechnyProdukty(): Promise<any[]> {
+async function vsechnyProdukty(kategorie?: string): Promise<any[]> {
   const out: any[] = [];
+  const filtr = kategorie ? `categoryGuid=${kategorie}&` : "";
   for (let strana = 1; ; strana++) {
-    const r = await api("GET", `/api/products?categoryGuid=${KATEGORIE_KAVA}&visibility=visible&itemsPerPage=100&page=${strana}`);
+    const r = await api("GET", `/api/products?${filtr}visibility=visible&itemsPerPage=100&page=${strana}`);
     out.push(...r.data.products);
     if (strana >= (r.data.paginator?.pageCount ?? 1)) return out;
   }
@@ -99,7 +113,7 @@ function cenaZCeniku(p: any, gramy: number | null): Cena {
   };
 }
 
-function prevedVariantu(v: any, nazev: string): Varianta | null {
+function prevedVariantu(v: any, nazev: string, merch: boolean, fotky: any[]): Varianta | null {
   if (!v.visible) return null;
   const priceId = Number(v.url?.match(/variantId=(\d+)/)?.[1]);
   if (!priceId) {
@@ -107,9 +121,9 @@ function prevedVariantu(v: any, nazev: string): Varianta | null {
     return null;
   }
   const label = (v.parameters ?? []).map((p: any) => p.paramValue).join(" / ") || v.name || "";
-  const g = gramy(label);
-  if (g === null) nesrovnalosti.push(`${nazev}: nelze přečíst gramáž z „${label}“`);
-  if (/\d(g|kg)\b/i.test(label)) nesrovnalosti.push(`${nazev}: hodnota „${label}“ bez mezery (sjednotit na „250 g“)`);
+  const g = merch ? null : gramy(label);
+  if (!merch && g === null) nesrovnalosti.push(`${nazev}: nelze přečíst gramáž z „${label}“`);
+  if (!merch && /\d(g|kg)\b/i.test(label)) nesrovnalosti.push(`${nazev}: hodnota „${label}“ bez mezery (sjednotit na „250 g“)`);
   // hlavní ceník; když varianta v ceníku chybí, vezme se cena z produktu
   const hlavni = hlavniCenik.get(v.code);
   const zaklad = hlavni
@@ -132,21 +146,49 @@ function prevedVariantu(v: any, nazev: string): Varianta | null {
     ...zaklad,
     dostupnost: v.availability?.name ?? "",
     skladem: v.availability?.id === -1 || /skladem/i.test(v.availability?.name ?? ""),
+    ...(merch ? { fotka: v.image ? (i => (i < 0 ? null : i))(fotky.findIndex((f: any) => f.name === v.image)) : null } : {}),
   };
 }
 
 const hlavniCenik = await nactiHlavniCenik();
 
+const kavy = new Set((await vsechnyProdukty(KATEGORIE_KAVA)).map((p) => p.guid));
 const vysledek: Record<string, Kava> = {};
 for (const p of await vsechnyProdukty()) {
-  const d = (await api("GET", `/api/products/${p.guid}?include=variantParameters,flags,filteringParameters`)).data;
+  const d = (await api("GET", `/api/products/${p.guid}?include=variantParameters,flags,filteringParameters,images`)).data;
   await sleep(150);
+  if (!d.url) continue;
   const url = new URL(d.url).pathname;
+  const obrazky = [...(d.images ?? [])].sort((a: any, b: any) => (a.priority ?? 0) - (b.priority ?? 0));
+  const fotky = obrazky
+    .map((i: any) => i.signedCdnNames?.find((c: any) => c.type === FOTKA_VELIKOST)?.name)
+    .filter(Boolean) as string[];
+  const priznaky = (d.flags ?? []).map((f: any) => f.title);
+  const zaklad = { guid: d.guid, nazev: d.name, url, priznaky, fotky };
+  const prazdne = { priprava: null, chut: [], tony: [], zeme: [] };
+
+  if (!kavy.has(d.guid)) {
+    const merch = (d.variants ?? []).some((v: any) => (v.parameters ?? []).some((x: any) => x.paramIndex === PARAM_BARVA));
+    if (merch) {
+      const poradi = (v: any) => v.parameters?.find((x: any) => x.paramIndex === PARAM_BARVA)?.valuePriority ?? 0;
+      const varianty = [...d.variants]
+        .sort((a: any, b: any) => poradi(a) - poradi(b))
+        .map((v: any) => prevedVariantu(v, d.name, true, obrazky))
+        .filter(Boolean) as Varianta[];
+      for (const v of varianty) if (v.fotka == null) nesrovnalosti.push(`${d.name}: varianta ${v.kod} (${v.label}) nemá fotku`);
+      const barvy = varianty.map((v) => v.label);
+      if (new Set(barvy).size < barvy.length) nesrovnalosti.push(`${d.name}: barva je u víc variant („${barvy.join(", ")}“)`);
+      vysledek[url] = { typ: "merch", ...zaklad, ...prazdne, varianty };
+    } else if (fotky.length > 1) {
+      vysledek[url] = { typ: "jine", ...zaklad, ...prazdne, varianty: [] };
+    }
+    continue;
+  }
+
   const kategorie = new URL(d.defaultCategory?.url ?? d.url).pathname.replace(/^(\/[^/]+\/).*$/, "$1");
   const chut = (d.filteringParameters ?? [])
     .filter((f: any) => /chu[tť]/i.test(f.displayName ?? f.name ?? ""))
     .flatMap((f: any) => (f.values ?? []).map((v: any) => v.name ?? v.value));
-  const priznaky = (d.flags ?? []).map((f: any) => f.title);
   // Chuťové tóny nejsou samostatný údaj – Chroast je píše jako 1. řádek krátkého popisu, oddělené „|“.
   // Křehké (závisí na psaní textu) → doporučit klientovi parametr „Chuťové tóny“.
   const prvniRadek =
@@ -173,19 +215,17 @@ for (const p of await vsechnyProdukty()) {
   if (!zeme.length) nesrovnalosti.push(`${d.name}: chybí parametr Země původu`);
 
   const varianty = (d.variants ?? [])
-    .map((v: any) => prevedVariantu(v, d.name))
+    .map((v: any) => prevedVariantu(v, d.name, false, obrazky))
     .filter(Boolean)
     .sort((a: Varianta, b: Varianta) => (a.gramy ?? 0) - (b.gramy ?? 0)) as Varianta[];
 
   vysledek[url] = {
-    guid: d.guid,
-    nazev: d.name,
-    url,
+    typ: "kava",
+    ...zaklad,
     priprava: PRIPRAVA[kategorie] ?? null,
     chut,
     tony,
     zeme,
-    priznaky,
     varianty,
   };
 }
@@ -195,7 +235,8 @@ mkdirSync(join(ROOT, "dist"), { recursive: true });
 writeFileSync(join(ROOT, "dist", "variants.json"), JSON.stringify(json));
 
 const pocetVariant = Object.values(vysledek).reduce((s, k) => s + k.varianty.length, 0);
-console.log(`dist/variants.json: ${Object.keys(vysledek).length} káv, ${pocetVariant} variant, ${(JSON.stringify(json).length / 1024).toFixed(1)} kB`);
+const pocet = (t: string) => Object.values(vysledek).filter((k) => k.typ === t).length;
+console.log(`dist/variants.json: ${pocet("kava")} káv, ${pocet("merch")} merch, ${pocet("jine")} jen fotky, ${pocetVariant} variant, ${(JSON.stringify(json).length / 1024).toFixed(1)} kB`);
 if (nesrovnalosti.length) {
   console.log(`\nNesrovnalosti v datech (${nesrovnalosti.length}):`);
   for (const n of nesrovnalosti) console.log(`  - ${n}`);
