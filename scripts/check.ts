@@ -140,7 +140,8 @@ try {
       console.log(
         `  ${kde.padEnd(16)} CLS ${m.cls.toFixed(3)}  LCP ${m.lcp} ms  H1 ${m.h1}` +
           (s.nazev === "výpis" ? `  karty ${m.vylepsene}/${m.karty}` : "") +
-          (s.nazev === "detail" ? `  Offer ${m.offers.length}` : ""),
+          (s.nazev === "detail" ? `  Offer ${m.offers.length}` : "") +
+          (m.cls >= 0.01 ? `\n      posuny: ${m.zdroje.join(" | ")}` : ""),
       );
     }
     await ctx.close();
