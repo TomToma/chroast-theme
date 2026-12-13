@@ -53,8 +53,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    scale: 1.015;                               /* fotky z administrace mají v sobě černý okraj ~0,3 % (originály 13. 12.) → ořezat;
-                                                   po opravě fotek lze smazat */
     transition: scale var(--dur) var(--ease);
   }
 

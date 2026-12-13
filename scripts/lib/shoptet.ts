@@ -6,7 +6,7 @@ import { vyzaduj } from "./env.ts";
 
 const BASE = "https://api.myshoptet.com";
 
-export async function api<T = any>(metoda: "GET" | "POST" | "DELETE", cesta: string, telo?: unknown): Promise<T> {
+export async function api<T = any>(metoda: "GET" | "POST" | "PATCH" | "DELETE", cesta: string, telo?: unknown): Promise<T> {
   for (let pokus = 1; ; pokus++) {
     const res = await fetch(BASE + cesta, {
       method: metoda,
