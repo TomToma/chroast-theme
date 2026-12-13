@@ -7,7 +7,8 @@
 @layer components {
   body.blank-mode-css .messages {
     position: fixed;
-    top: var(--space-m);
+    /* pod ukotvenou černou hlavičkou – na ní by černá hláška splynula a vypadala jako její překrytí (uživatel 13. 12.) */
+    top: calc(var(--hl-vyska, 3.75rem) + var(--space-s));
     left: 50%;
     z-index: var(--z-toast);
     width: min(36rem, 100% - 2rem);
