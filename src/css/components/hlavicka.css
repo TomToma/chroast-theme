@@ -229,4 +229,20 @@
     body.blank-mode-css:has(#header .cart-count.full) .top-navigation-bar .responsive-tools > a[data-target="search"] { right: calc(var(--hl-okraj) + 10.625rem); }
     body.blank-mode-css:has(#header .cart-count.full) .top-navigation-bar .responsive-tools > a[data-target="login"] { right: calc(var(--hl-okraj) + 13.625rem); }
   }
+
+  /* ── 1200–1439 px (menší notebooky, okno není přes celou obrazovku): menu na středu obrazovky se nevešlo mezi logo
+        a ikony („BLOG“ přes ikonu účtu do ~1 380 px). PROZATÍMNÍ – Figma má jen 1440: menu na středu volného místa
+        mezi logem (80 + 145 px) a ikonami (prázdný košík 13,375 rem, plný 16,375 rem od kraje), písmo 15→17
+        a mezery 14→24 rostou plynule se šířkou, na 1440 navazuje na návrh. ── */
+  @media (min-width: 1200px) and (max-width: 1439.98px) {
+    body.blank-mode-css #navigation {
+      left: calc(var(--hl-okraj) + 5rem + 9.0625rem + 1rem);
+      right: calc(var(--hl-okraj) + 14.375rem);
+      justify-content: center;
+      transform: none;
+    }
+    body.blank-mode-css:has(#header .cart-count.full) #navigation { right: calc(var(--hl-okraj) + 17.375rem); }
+    body.blank-mode-css #navigation .menu-level-1 { gap: clamp(0.875rem, 0.875rem + (100vw - 1200px) * 0.0417, 1.5rem); }
+    body.blank-mode-css #navigation .menu-level-1 > li > a { font-size: clamp(0.9375rem, 0.9375rem + (100vw - 1200px) * 0.0083, 1.0625rem); }
+  }
 }
