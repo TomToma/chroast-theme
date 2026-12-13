@@ -56,7 +56,7 @@ function vyjed(colorbox) {
       colorbox.style.translate = "";
       if (videt) {
         // rovnoměrnější dojezd než výrazné „ease“ (to urazilo půl cesty za 50 ms a vypadalo jako pouhé zobrazení)
-        colorbox.animate([{ translate: "100% 0" }, { translate: "0 0" }], { duration: 450, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+        colorbox.animate([{ translate: "100% 0" }, { translate: "0 0" }], { duration: 700, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
       }
     } else requestAnimationFrame(zkus);
   };
