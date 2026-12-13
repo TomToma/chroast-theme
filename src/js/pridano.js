@@ -54,7 +54,11 @@ function vyjed(colorbox) {
     const videt = s.display !== "none" && s.visibility === "visible" && Number(s.opacity) > 0.5;
     if (videt || performance.now() > konec) {
       colorbox.style.translate = "";
-      if (videt) colorbox.animate([{ translate: "100% 0" }, { translate: "0 0" }], { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+      if (videt) {
+        // rovnoměrnější dojezd než výrazné „ease“ (to urazilo půl cesty za 50 ms a vypadalo jako pouhé zobrazení)
+        colorbox.animate([{ translate: "100% 0" }, { translate: "0 0" }], { duration: 450, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+        document.getElementById("cboxOverlay")?.animate([{ backgroundColor: "rgb(0 0 0 / 0)" }, { backgroundColor: "rgb(0 0 0 / 0.4)" }], { duration: 300, easing: "ease-out" }); // opacity je v CSS !important
+      }
     } else requestAnimationFrame(zkus);
   };
   requestAnimationFrame(zkus);
