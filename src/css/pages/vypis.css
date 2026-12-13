@@ -153,6 +153,8 @@
     flex-direction: column;
   }
   body.blank-mode-css.type-category #filters-wrapper { order: 1; margin-top: 2rem; }
+  /* kategorie bez filtrů podle parametrů (zbyde jen skrytá cena/sklad) – „Filtrovat“ by visel nad ničím (např. Ostatní) */
+  body.blank-mode-css.type-category #filters-wrapper:not(:has(.filter-section-parametric)) { display: none; }
   body.blank-mode-css.type-category #category-header { order: 2; margin-top: 2.5rem; }
   body.blank-mode-css.type-category :is(#productsListHeading, #products, .listingControls) { order: 3; }
   body.blank-mode-css.type-category .category__secondDescription { order: 4; }

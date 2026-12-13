@@ -7,6 +7,7 @@ import { initFiltry } from "./filtry.js";
 import { initPaticka } from "./paticka.js";
 import { initOkna } from "./okna.js";
 import { initVypis } from "./vypis.js";
+import { initPridano } from "./pridano.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -17,6 +18,7 @@ function start() {
   initPaticka();
   initOkna();
   initVypis();
+  initPridano();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

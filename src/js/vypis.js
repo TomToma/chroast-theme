@@ -27,7 +27,8 @@ function upravPocty() {
     if (dole.textContent !== text) dole.textContent = text;
   }
 }
-const pocetKaret = () => document.querySelectorAll("#products > .product").length;
+// okno „Přidáno do košíku“ má vlastní #products (doporučení) → počítat jen výpis
+const pocetKaret = () => [...document.querySelectorAll("#products > .product")].filter((p) => !p.closest("#colorbox")).length;
 const celkemPolozek = () =>
   Number(document.querySelector(".listItemsTotal")?.textContent.match(/\d[\d\s]*/)?.[0].replace(/\s/g, "")) || 0;
 

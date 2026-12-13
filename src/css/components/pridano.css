@@ -1,0 +1,279 @@
+/*
+ * Okno „Přidáno do košíku“ podle Figmy (Košík, doprava a platba → Mobil / Přidat do košíku, Přidat do košíku), export 12. 12. 2026.
+ * Shoptet: colorbox (#colorbox > … > #cboxLoadedContent > .advanced-order); pozici a rozměry mu jQuery Colorbox
+ * píše do inline stylů → přebíjíme !important. Jen okna s .advanced-order, ostatní colorboxy (galerie…) beze změny.
+ * Mobil: karta 8 px od okrajů nahoře přes hlavičku, mátová horní část, pod ní bílá s doporučením (2 karty).
+ * Od 768 px: panel vpravo pod hlavičkou, šířka 625, hlavička nezatmavená, doporučení 3 karty.
+ * Horní část skládá pridano.js (.ch-pridano, fotka s fajfkou, nadpis „K tomu si přikup“).
+ */
+@layer components {
+  body.blank-mode-css:has(#colorbox .advanced-order) #cboxOverlay {
+    z-index: var(--z-overlay) !important;
+    background: rgb(0 0 0 / 0.4);
+    opacity: 1 !important;
+  }
+
+  body.blank-mode-css #colorbox:has(.advanced-order) {
+    position: fixed !important;
+    top: var(--space-xs) !important;
+    left: var(--space-xs) !important;
+    z-index: calc(var(--z-overlay) + 1);
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--space-xs)) !important;
+    margin: 0 !important;
+    transform: none !important;                  /* Shoptet .shoptet-modal-lg centruje posunem */
+    height: auto !important;
+    max-height: calc(100dvh - 2 * var(--space-xs));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.2);
+  }
+  body.blank-mode-css #colorbox:has(.advanced-order) :is(#cboxWrapper, #cboxContent, #cboxLoadedContent) {
+    position: static;
+    float: none !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0;
+    overflow: visible !important;
+    background: none;
+  }
+  body.blank-mode-css #colorbox:has(.advanced-order) :is(#cboxTopLeft, #cboxTopCenter, #cboxTopRight, #cboxMiddleLeft, #cboxMiddleRight, #cboxBottomLeft, #cboxBottomCenter, #cboxBottomRight, #cboxTitle, #cboxCurrent) {
+    display: none !important;
+  }
+
+  /* křížek: 18 px čáry, střed 24 px od rohu */
+  body.blank-mode-css #colorbox:has(.advanced-order) #cboxClose {
+    top: 2px;
+    right: 2px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border-radius: var(--radius-pill);
+    background: none !important;
+    color: var(--c-black);
+    font-size: 0;
+    text-indent: 0;
+  }
+  body.blank-mode-css #colorbox:has(.advanced-order) #cboxClose::before {
+    content: "";
+    position: static;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-zavrit) center / contain no-repeat;
+  }
+  body.blank-mode-css #colorbox:has(.advanced-order) #cboxClose:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+  /* ── horní (mátová) část ── */
+  body.blank-mode-css .advanced-order { text-align: left; }
+  body.blank-mode-css .ch-pridano {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2.5rem var(--space-l) var(--space-l);
+    background: var(--c-mint);
+  }
+  body.blank-mode-css .ch-pridano__produkt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding-right: 2rem;                          /* místo pro křížek */
+  }
+  body.blank-mode-css .ch-pridano__foto {
+    position: relative;
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  body.blank-mode-css .ch-pridano__foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-s);
+    background: var(--c-bluegray);
+    object-fit: cover;
+  }
+  body.blank-mode-css .ch-pridano__foto::before {
+    content: "";
+    position: absolute;
+    top: -0.75rem;
+    left: -0.75rem;
+    z-index: 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--obr-pridano-fajfka) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-pridano__foto--bez { width: 1.5rem; height: 1.5rem; }
+  body.blank-mode-css .ch-pridano__foto--bez::before { top: 0; left: 0; }
+
+  body.blank-mode-css .ch-pridano .h1 {
+    margin: 0;
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-pridano .h2 {
+    margin: 0.25rem 0 0;
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  body.blank-mode-css .ch-pridano .h2 span { margin-left: 0.25em; color: var(--c-grey); }
+
+  /* doprava zdarma: auto + text, pod tím ukazatel (podíl počítá Shoptet do inline width) */
+  body.blank-mode-css .ch-pridano .extras-wrap { display: block; }
+  body.blank-mode-css .ch-pridano .extras-wrap .extra {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: auto;
+    margin: 0;
+    text-align: left;
+  }
+  body.blank-mode-css .ch-pridano .extra::before { content: none; }
+  body.blank-mode-css .ch-pridano .extra > span {
+    position: relative;
+    padding-left: 2rem;
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
+  }
+  body.blank-mode-css .ch-pridano .extra > span strong { font-weight: inherit; }
+  body.blank-mode-css .ch-pridano .extra.delivery > span::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    mask: var(--ikona-doprava) center / contain no-repeat;
+    transform: translateY(-50%);
+  }
+  body.blank-mode-css .ch-pridano .price-range {
+    height: 0.5rem;
+    margin: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-white);
+    overflow: hidden;
+  }
+  body.blank-mode-css .ch-pridano .price-range > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-black);
+  }
+
+  /* tlačítka: mobil pod sebou (Zpět do obchodu, Nákupní košík přes celou šířku), desktop vedle sebe na středu */
+  body.blank-mode-css .ch-pridano .advancedOrder__buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-m);
+    margin-top: 0.25rem;
+  }
+  body.blank-mode-css .ch-pridano .advancedOrder__buttons .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    margin: 0;
+    padding: 0 var(--space-l);
+    border: 0;
+    border-radius: var(--radius-m);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-pridano .advancedOrder__buttons .btn::before,
+  body.blank-mode-css .ch-pridano .advancedOrder__buttons .btn::after { content: none; }
+  body.blank-mode-css .ch-pridano .next-step-back {
+    min-height: var(--tap-min);
+    background: none;
+    color: var(--c-black);
+  }
+  body.blank-mode-css .ch-pridano .btn-conversion {
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css .ch-pridano .next-step-back::before,
+  body.blank-mode-css .ch-pridano .btn-conversion::after {
+    content: "" !important;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-pridano .next-step-back::before { transform: rotate(180deg); }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-pridano .next-step-back:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    body.blank-mode-css .ch-pridano .btn-conversion:hover { background: #222; }
+  }
+  body.blank-mode-css .ch-pridano .advancedOrder__buttons .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── doporučení ── */
+  body.blank-mode-css .advanced-order .advanced-order-suggestion {
+    margin: 0;
+    padding: 1.75rem var(--space-l) var(--space-m);
+    border: 0;
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-align: left;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css #colorbox .advanced-order .products-additional {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin: 0;
+    padding: 0 var(--space-xs) var(--space-l);
+  }
+  body.blank-mode-css #colorbox .advanced-order .products-additional > .product { width: auto; margin: 0; padding: 0; }
+  body.blank-mode-css #colorbox .advanced-order .related-sm-screen-hide { display: none; }
+  body.blank-mode-css #colorbox .advanced-order .browse-p { display: none; }
+  /* produkt bez souvisejících → bez nadpisu doporučení */
+  body.blank-mode-css .advanced-order:not(:has(.products-additional .product)) .advanced-order-suggestion { display: none; }
+  /* karty v okně jsou úzké i na desktopu → písmo jako mobilní karta (Figma: název Dosis 17, texty 12) */
+  body.blank-mode-css #colorbox .advanced-order .products .p {
+    --karta-nazev: var(--fs-m);
+    --karta-nazev-ls: 0;
+    --karta-text: var(--fs-xs);
+    --karta-cena-kg: var(--fs-xxs);
+    --karta-tlacitko: var(--fs-s);
+  }
+
+  /* ── od 768 px: panel vpravo pod hlavičkou ── */
+  @media (min-width: 768px) {
+    body.blank-mode-css:has(#colorbox .advanced-order) #cboxOverlay { z-index: calc(var(--z-header) - 2) !important; }
+    body.blank-mode-css #colorbox:has(.advanced-order) {
+      top: var(--hl-vyska) !important;
+      right: 0 !important;
+      left: auto !important;
+      z-index: calc(var(--z-header) - 1);
+      width: min(39.0625rem, 100%) !important;    /* 625 */
+      max-height: calc(100dvh - var(--hl-vyska));
+      border-radius: 0 0 0 var(--radius-m);
+    }
+    body.blank-mode-css .ch-pridano {
+      align-items: center;
+      padding: 2.5rem 3.5rem;
+    }
+    body.blank-mode-css .ch-pridano__produkt { padding-right: 0; }
+    body.blank-mode-css .ch-pridano .extras-wrap { align-self: stretch; }
+    body.blank-mode-css .ch-pridano .advancedOrder__buttons {
+      flex-direction: row;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+    body.blank-mode-css .advanced-order .advanced-order-suggestion { padding: 2.75rem var(--space-xl) var(--space-m); }
+    body.blank-mode-css #colorbox .advanced-order .products-additional {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 0 var(--space-xl) var(--space-xl);
+    }
+    body.blank-mode-css #colorbox .advanced-order .related-sm-screen-hide { display: block; }
+  }
+}
