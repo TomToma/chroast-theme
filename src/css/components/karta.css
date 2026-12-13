@@ -156,9 +156,15 @@
   }
   body.blank-mode-css .widget-parameter-wrapper.ch-enhanced > :is(.widget-parameter-list, .widget-parameter-more),
   body.blank-mode-css .p-tools.ch-enhanced > :is(a.btn, form.pr-action) { display: none; }
-  /* karta bez variant (příslušenství): bez gramáže → tlačítko ke spodku karty sám */
-  body.blank-mode-css .ch-karta--jednoducha .p-tools { margin-top: auto; padding-top: var(--space-s); }
-  body.blank-mode-css .ch-karta--jednoducha .p-in-in { min-height: 0; }       /* nemá přípravu ani chuť */
+  /* ── karta bez variant (příslušenství): pozná se už bez JS – nemá blok gramáže (.widget-parameter-wrapper)
+        a má formulář Shoptetu. Nemá přípravu ani chuť → místo jen na 2 řádky názvu; tlačítko ke spodku karty.
+        Cenu i tlačítko Shoptetu skrýt hned a držet místo pro naše [cena | Do košíku] (JS) → bez posunu. ── */
+  body.blank-mode-css .products .p:not(:has(.widget-parameter-wrapper)):has(form.pr-action) {
+    & .p-in-in { min-height: calc(var(--karta-nazev) * 1.2 * 2) !important; }
+    & .prices { display: none; }
+    & .p-tools { order: 5; margin-top: auto; padding-top: var(--space-s); min-height: calc(var(--space-s) + 2.75rem); }
+    & .p-tools > form.pr-action { display: none; }
+  }
 
   body.blank-mode-css .ch-gramaz {
     display: grid;
