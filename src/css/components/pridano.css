@@ -257,6 +257,8 @@
       width: min(39.0625rem, 100%) !important;    /* 625 */
       max-height: calc(100dvh - var(--hl-vyska));
       border-radius: 0 0 0 var(--radius-m);
+      /* vyjede zprava (uživatel 13. 12.); translate, ne transform – ten je výš přebitý !important */
+      animation: ch-pridano-vyjet 300ms var(--ease) both;
     }
     body.blank-mode-css .ch-pridano {
       align-items: center;
@@ -275,5 +277,11 @@
       padding: 0 var(--space-xl) var(--space-xl);
     }
     body.blank-mode-css #colorbox .advanced-order .related-sm-screen-hide { display: block; }
+  }
+  @keyframes ch-pridano-vyjet {
+    from { translate: 100% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css #colorbox:has(.advanced-order) { animation: none; }
   }
 }
