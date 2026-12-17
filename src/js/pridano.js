@@ -111,6 +111,19 @@ function upravOkno() {
     doprava.append(rozsah);
   }
 
+  // mobil (Figma 17. 12.): „Zpět“ vedle Nákupního košíku – „ do obchodu“ schová CSS pod 768 px
+  const zpet = tlacitka?.querySelector(".next-step-back");
+  const textZpet = zpet && [...zpet.childNodes].find((n) => n.nodeType === 3 && /Zpět do obchodu/i.test(n.textContent));
+  if (textZpet) {
+    // jeden prvek (tlačítko je flex s mezerou – samostatný <span> by dal dvojitou mezeru)
+    const text = document.createElement("span");
+    const konec = document.createElement("span");
+    konec.className = "ch-pridano__dlouhe";
+    konec.textContent = " do obchodu";
+    text.append(textZpet.textContent.trim().replace(/\s*do obchodu$/i, ""), konec);
+    textZpet.replaceWith(text);
+  }
+
   const doporuceni = okno.querySelector(".advanced-order-suggestion");
   if (doporuceni) doporuceni.textContent = "K tomu si přikup";
 }
