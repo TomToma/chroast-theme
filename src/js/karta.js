@@ -11,8 +11,9 @@
  *   Změna počtu: updateQuantityInCart({ itemId, priceId, amount }), odebrání: removeFromCart({ itemId, priceId }).
  * - Text karty: štítek země, příprava, „Ovocná chuť – švestky, melasa, sušenky“ (tóny z variants.json).
  * - Merch (typ „merch“): místo gramáže výběr barvy (select, Figma Card – merch), změna barvy ukáže fotku varianty.
- * - Fotky: má-li produkt víc fotek, karta dostane šipky (+ posun prstem). PROZATÍMNÍ – BEZ NÁVRHU (šipky v návrhu nejsou).
- *   Nahrazuje Shoptet „swap-images“ (druhá fotka při najetí), které by se s šipkami a přiblížením z návrhu pralo.
+ * - Fotky: ve výpisu jen hlavní fotka (agentura 14. 12.: další fotky se ve výpisu nezobrazují, při najetí jen podtržení
+ *   názvu a přiblížení fotky) → Shoptet „swap-images“ (druhá fotka při najetí) vypnutý u všech karet. Merch: změna barvy
+ *   ukáže fotku varianty. Šipky mezi fotkami (prozatímní od 13. 12.) zrušené 17. 12.
  */
 
 const HLAVNI_CENIK = 1;
@@ -103,63 +104,33 @@ function vychoziVarianta(varianty) {
   );
 }
 
-/** Šipky mezi fotkami produktu. Vrací funkci ukaz(index), nebo null (jedna fotka). */
-function galerie(karta, produkt) {
+/** Shoptet „swap-images“ (druhá fotka při najetí myší) – v návrhu není. */
+function vypniDruhouFotku(karta) {
+  karta.classList.remove("swap-images");
+  const img = karta.querySelector("a.image img");
+  img?.classList.remove("swap-image");
+  img?.removeAttribute("data-next");
+}
+
+/** Merch: přepnutí fotky karty na fotku zvolené barvy. Vrací funkci ukaz(index), nebo null (jedna fotka). */
+function fotkaVarianty(karta, produkt) {
   const fotky = produkt.fotky ?? [];
-  const odkaz = karta.querySelector("a.image");
-  const img = odkaz?.querySelector("img");
+  const img = karta.querySelector("a.image img");
   const src = img?.getAttribute("src") ?? "";
   if (!img || fotky.length < 2 || !/\/detail\//.test(src)) return null;
   const zaklad = src.replace(/[^/]*$/, ""); // …/user/shop/detail/
-  // vypnout Shoptet swap-images (druhá fotka při najetí myší)
-  karta.classList.remove("swap-images");
-  img.classList.remove("swap-image");
-  img.removeAttribute("data-next");
-
-  let aktualni = 0;
-  const nacteno = new Set([0]);
-  const prednacti = (i) => {
-    if (nacteno.has(i)) return;
-    nacteno.add(i);
-    new Image().src = zaklad + fotky[i];
-  };
-  const ukaz = (n) => {
-    if (n == null || n < 0) return;
-    aktualni = (n + fotky.length) % fotky.length;
+  return (n) => {
+    if (n == null || n < 0 || n >= fotky.length) return;
     img.removeAttribute("srcset");
-    img.src = zaklad + fotky[aktualni];
-    prednacti((aktualni + 1) % fotky.length);
+    img.src = zaklad + fotky[n];
   };
-
-  const sipky = el("div", "ch-foto");
-  const tlacitko = (smer, popis) => {
-    const b = el("button", `ch-foto__sipka ch-foto__sipka--${smer}`);
-    b.type = "button";
-    b.setAttribute("aria-label", `${popis} fotka – ${produkt.nazev}`);
-    b.addEventListener("click", () => ukaz(aktualni + (smer === "dalsi" ? 1 : -1)));
-    return b;
-  };
-  sipky.append(tlacitko("predchozi", "Předchozí"), tlacitko("dalsi", "Další"));
-  odkaz.after(sipky);
-  // první najetí / dotyk → přednačíst další fotku, ať je přepnutí okamžité
-  karta.addEventListener("pointerenter", () => prednacti(1), { once: true });
-
-  // posun prstem po fotce
-  let start = null;
-  odkaz.addEventListener("touchstart", (e) => (start = e.touches[0].clientX), { passive: true });
-  odkaz.addEventListener("touchend", (e) => {
-    if (start == null) return;
-    const dx = e.changedTouches[0].clientX - start;
-    start = null;
-    if (Math.abs(dx) > 40) ukaz(aktualni + (dx < 0 ? 1 : -1));
-  });
-  return ukaz;
 }
 
 function vylepsiKartu(karta, produkt, rezimShoptet) {
   if (karta.dataset.chKarta) return;
   karta.dataset.chKarta = "1";
-  const ukazFotku = galerie(karta, produkt);
+  vypniDruhouFotku(karta);
+  const ukazFotku = produkt.typ === "merch" ? fotkaVarianty(karta, produkt) : null;
   const varianty = produkt.varianty;
   if (!varianty.length) return;
   const merch = produkt.typ === "merch";
@@ -424,13 +395,14 @@ async function vylepsiVypis(dataUrl) {
   for (const karta of karty) {
     const produkt = data.get(karta.dataset.microIdentifier);
     if (!produkt) {
+      vypniDruhouFotku(karta);
       jednoduchaKarta(karta);
       continue;
     }
     // pojistka: cena „od“ vyrenderovaná Shoptetem pro tohoto zákazníka musí sedět s nejnižší cenou v JSON
     const odShoptet = Number(karta.querySelector("[data-micro-price]")?.dataset.microPrice);
     if (!produkt.varianty.length) {
-      vylepsiKartu(karta, produkt, false); // jen fotky
+      vylepsiKartu(karta, produkt, false); // jen vypnutí druhé fotky
       jednoduchaKarta(karta);
       continue;
     }

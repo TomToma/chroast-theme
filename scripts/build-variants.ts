@@ -2,7 +2,7 @@
  * Stáhne produkty z testovacího shopu 823520 přes API a vytvoří dist/variants.json pro kartu produktu ve výpisu:
  *   - káva (kategorie VÝBĚROVÁ KÁVA): gramáže, ceny, chuť, země, fotky,
  *   - merch (varianty s parametrem Barva): barvy s cenou a fotkou varianty, fotky,
- *   - ostatní viditelné produkty s víc fotkami: jen fotky (šipky na kartě).
+ *   - ostatní viditelné produkty s víc fotkami: jen fotky (dnes nepotřebné – šipky na kartě zrušené 17. 12.; karta jen vypne druhou fotku).
  * Soubor je veřejný (jsDelivr) → obsahuje jen data, která jsou vidět i na webu (žádné nákupní ceny ani počty skladem).
  *
  * Klíč = cesta URL produktu (např. "/filtr/lucky-seven-costa-rica-filter-2/"), tu má karta ve výpisu v odkazu.
