@@ -95,6 +95,10 @@
 
     /* ── ovládání ── */
     --tap-min: 44px;
+
+    /* Ilustrace nahrané v Shoptetu (Soubory). Celá adresa – CSS se načítá z jsDelivr, relativní cesta by mířila tam.
+       Zatím testovací shop 823520 → před spuštěním nahrát na ostrý e-shop a adresu změnit. */
+    --ch-ilu-rozlity-hrnek: url("https://823520.myshoptet.com/user/documents/upload/ilu-rozlity-hrnek.svg");
     --focus-ring: 3px solid var(--c-focus);
 
     /* ── pohyb ── */

@@ -11,7 +11,7 @@
  * Odchylka: v návrhu je na stránce výsledků otevřené pole hledání v hlavičce. Hlavička zůstává běžná (s menu),
  *   pole se otevře lupou – otevřený stav by zakryl menu a ztmavil stránku (jako u našeptávače).
  * PROZATÍMNÍ – BEZ NÁVRHU: mobil (< 768) – stejné prvky menší (nadpis 28, kategorie pod sebou, Dosis 17 s obrázkem 48),
- *   ilustrace u „nic nenalezeno“ čeká na nahrání obrázku do Shoptetu (--ch-ilu-rozlity-hrnek, viz níže).
+ * Ilustrace u „nic nenalezeno“ = obrázek nahraný v Shoptetu (--ch-ilu-rozlity-hrnek v base/tokens.css).
  */
 @layer pages {
   body.blank-mode-css.type-search #content-wrapper { padding-bottom: var(--space-2xl); }
@@ -144,7 +144,7 @@
   body.blank-mode-css.type-search #products-found:not(:has(.product)) .search-products-heading {
     margin-bottom: var(--space-m);
   }
-  /* ilustrace rozlitého hrnku – obrázek nahraný v Shoptetu; dokud --ch-ilu-rozlity-hrnek není nastavená, nic se nezobrazí */
+  /* ilustrace rozlitého hrnku – obrázek nahraný v Shoptetu (--ch-ilu-rozlity-hrnek, base/tokens.css) */
   body.blank-mode-css.type-search #products-found:not(:has(.product))::after {
     content: "";
     display: block;
