@@ -1,0 +1,156 @@
+/*
+ * Výsledky vyhledávání (/vyhledavani/?string=…, body.type-search) podle Figmy (Utility Pages, export 17. 12. 2026):
+ *   „Výpis vyhledávání“ a „Výpis vyhledávání – nic“ (jen desktop 1440).
+ * Okraje stránky a drobečky sdílí s výpisem kategorie (pages/vypis.css), karty a mřížka jako výpis (components/karta.css).
+ * Pořadí od Shoptetu sedí s návrhem: kategorie → články → produkty. Nadpisy sekcí přepisuje js/vyhledavani.js
+ *   („Nalezeno v kategoriích“, „Nalezeno v článcích (10)“, „Nalezeno v produktech“, „Nic nenalezeno“), obrázky kategorií
+ *   doplní tentýž skript z menu v hlavičce (Shoptet je ve výsledcích nevypisuje).
+ * Rozměry desktop: nadpis Dosis 44 bold verzálkami; nadpisy sekcí Dosis 17 bold verzálkami; kategorie jako rozcestník
+ *   výpisu (80 vysoké, obrázek + Dosis 24 bold, prostrkání 2 %, mezera 56); články Dosis 17 po 31 px;
+ *   „ZOBRAZIT VŠE“ = Button tercial (Dosis 17 bold, šipka dolů); mezi sekcemi 40, nadpis sekce → obsah 16, → karty 24.
+ * Odchylka: v návrhu je na stránce výsledků otevřené pole hledání v hlavičce. Hlavička zůstává běžná (s menu),
+ *   pole se otevře lupou – otevřený stav by zakryl menu a ztmavil stránku (jako u našeptávače).
+ * PROZATÍMNÍ – BEZ NÁVRHU: mobil (< 768) – stejné prvky menší (nadpis 28, kategorie pod sebou, Dosis 17 s obrázkem 48),
+ *   ilustrace u „nic nenalezeno“ čeká na nahrání obrázku do Shoptetu (--ch-ilu-rozlity-hrnek, viz níže).
+ */
+@layer pages {
+  body.blank-mode-css.type-search #content-wrapper { padding-bottom: var(--space-2xl); }
+
+  /* ── nadpis „Výsledky vyhledávání "filtr"“ (Shoptet h2) ── */
+  body.blank-mode-css.type-search #content > h2 {
+    margin: var(--space-l) 0 0;
+    font: var(--fw-bold) var(--fs-h2) / 1.1 var(--font-heading);        /* 28 mobil → 44 desktop */
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 1200px) {
+    body.blank-mode-css.type-search #content > h2 { margin-top: var(--space-xl); }
+  }
+  body.blank-mode-css.type-search #content > h2 .highlight { font-weight: inherit; }
+
+  /* ── nadpisy sekcí ── */
+  body.blank-mode-css.type-search :is(.search-results-group > h4, .search-products-heading) {
+    margin: 0 0 var(--space-m);
+    font: var(--fw-bold) var(--fs-m) / 1.3 var(--font-heading);         /* Dosis 17 */
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.type-search .search-results-group,
+  body.blank-mode-css.type-search #products-found { margin-top: var(--space-xl); }
+  body.blank-mode-css.type-search .search-results-group-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ── kategorie: obrázek (z menu, JS) + název; desktop jako rozcestník výpisu ──
+     Místo pro obrázek je vyhrazené už před JS (padding vlevo, obrázek absolutně v něm) → doplnění obrázku nic neposune
+     (CLS). Kategorie bez obrázku v menu má vlevo prázdné místo. */
+  body.blank-mode-css.type-search #search-group-categories ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  body.blank-mode-css.type-search #search-group-categories a {
+    --kat-obr: 3rem;                                                    /* mobil 48 – prozatímní */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--kat-obr);
+    padding-left: calc(var(--kat-obr) + var(--space-s));
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1.15 var(--font-heading);       /* mobil Dosis 17 – prozatímní */
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css.type-search #search-group-categories img {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--kat-obr);
+    height: var(--kat-obr);
+    object-fit: contain;
+    translate: 0 -50%;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.type-search #search-group-categories a:hover .ch-hledani-kat__text { text-decoration: underline; text-underline-offset: 0.15em; }
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.type-search #search-group-categories ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-m) 3.5rem;                                       /* mezera 56 */
+    }
+    body.blank-mode-css.type-search #search-group-categories a {
+      --kat-obr: 4rem;
+      min-height: 5rem;                                                 /* 80 */
+      padding-left: calc(var(--kat-obr) + var(--space-m));
+      font-size: 1.5rem;                                                /* Dosis 24 */
+      letter-spacing: 0.02em;
+    }
+  }
+
+  /* ── články ── */
+  body.blank-mode-css.type-search #search-group-articles > h4 { margin-bottom: var(--space-2xs); }
+  body.blank-mode-css.type-search #search-group-articles a:not(.display-results-group) {
+    color: var(--c-black);
+    font: var(--fw-regular) var(--fs-m) / 1.8 var(--font-heading);     /* Dosis 17, řádky po 31 */
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.type-search #search-group-articles a:not(.display-results-group):hover { text-decoration: underline; text-underline-offset: 0.15em; }
+  }
+  /* „Zobrazit vše (10)“ → Button tercial: verzálky, šipka dolů, při najetí podtržení */
+  body.blank-mode-css.type-search .display-results-group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-min);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css.type-search .display-results-group::after {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;         /* míří doprava → dolů */
+    rotate: 90deg;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.type-search .display-results-group:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css.type-search .display-results-group:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── produkty: mřížka jako výpis kategorie (Shoptet tu má .products-block místo .products-page) ── */
+  body.blank-mode-css.type-search #products-found .search-products-heading { margin-bottom: var(--space-l); }
+  body.blank-mode-css.type-search #products-found .products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem var(--space-m);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.type-search #products-found .products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem var(--space-l); }
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-search #products-found .products { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.5rem 2rem; }
+  }
+  body.blank-mode-css.type-search #products-found .listingControls { margin-top: 3rem; text-align: center; }
+
+  /* ── nic nenalezeno: Shoptet nechá prázdné .search-results-groups a v #products-found jen nadpis ── */
+  body.blank-mode-css.type-search .search-results-groups:not(:has(.search-results-group)) { display: none; }
+  body.blank-mode-css.type-search #products-found:not(:has(.product)) .search-products-heading {
+    margin-bottom: var(--space-m);
+  }
+  /* ilustrace rozlitého hrnku – obrázek nahraný v Shoptetu; dokud --ch-ilu-rozlity-hrnek není nastavená, nic se nezobrazí */
+  body.blank-mode-css.type-search #products-found:not(:has(.product))::after {
+    content: "";
+    display: block;
+    width: 10.3125rem;                                                  /* 165 × 97 */
+    aspect-ratio: 165 / 97;
+    margin-left: -0.25rem;
+    background: var(--ch-ilu-rozlity-hrnek, none) left center / contain no-repeat;
+  }
+}

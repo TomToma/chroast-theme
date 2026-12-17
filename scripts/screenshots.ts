@@ -2,10 +2,11 @@
  * Screenshoty klíčových stránek testovacího shopu 823520 (HP, /kava/, detail, košík) na 390 a 1440 px.
  * Přihlásí se přes ochranu přístupu (SHOPTET_TEST_USER, SHOPTET_TEST_PASSWORD), do košíku vloží 1. kávu z výpisu.
  *
- * Spuštění: npx tsx scripts/screenshots.ts [nazev-sady] [--css=live|none|local]
+ * Spuštění: npx tsx scripts/screenshots.ts [nazev-sady] [--css=live|none|local] [--jen=hledani]
+ *   --jen=hledani – jen výsledky vyhledávání („filtr“) a nic nenalezeno („krtecek“), bez košíku
  *   live  (výchozí) – stránka tak, jak ji shop servíruje
  *   none  – zablokuje Chroast-v1.6.css z HTML kódů → čistý Blank mód bez stylů
- *   local – místo Chroast-v1.6.css podstrčí lokální dist/chroast.css (náhled bez zápisu do Shoptetu)
+ *   local – podstrčí lokální dist/ (CSS, JS, variants.json, písma) místo nasazené verze (náhled bez zápisu do Shoptetu)
  * Výstup:   docs/internal/screenshots/<nazev-sady>/
  */
 import { mkdirSync, readFileSync } from "node:fs";
@@ -17,6 +18,7 @@ const SHOP = "https://823520.myshoptet.com";
 const SIRKY = [390, 1440];
 const argumenty = process.argv.slice(2);
 const rezimCss = (argumenty.find((a) => a.startsWith("--css="))?.slice(6) ?? "live") as "live" | "none" | "local";
+const jen = argumenty.find((a) => a.startsWith("--jen="))?.slice(6);
 const sada = argumenty.find((a) => !a.startsWith("--")) ?? `baseline-${new Date().toISOString().slice(0, 10)}`;
 const STARE_CSS = "**/Chroast-v1.6.css*";
 const VYSTUP = join(ROOT, "docs", "internal", "screenshots", sada);
@@ -52,9 +54,24 @@ try {
     if (rezimCss === "local") {
       const css = readFileSync(join(ROOT, "dist", "chroast.css"), "utf8");
       await ctx.route(STARE_CSS, (r) => r.fulfill({ status: 200, contentType: "text/css", body: css }));
+      // nasazená šablona z jsDelivr (libovolný commit) → lokální dist/ (CSS, JS, data, písma)
+      const dist = (f: string) => readFileSync(join(ROOT, "dist", f));
+      await ctx.route("**/chroast-theme@*/dist/chroast.css", (r) => r.fulfill({ contentType: "text/css", body: dist("chroast.css") }));
+      await ctx.route("**/chroast-theme@*/dist/chroast.js", (r) => r.fulfill({ contentType: "text/javascript", body: dist("chroast.js") }));
+      await ctx.route("**/chroast-theme@*/dist/variants.json", (r) => r.fulfill({ contentType: "application/json", body: dist("variants.json") }));
+      await ctx.route("**/chroast-theme@*/dist/fonts/*", (r) =>
+        r.fulfill({ contentType: "font/woff2", body: dist(join("fonts", new URL(r.request().url()).pathname.split("/").pop()!)) }),
+      );
     }
     const page = await ctx.newPage();
     await prihlas(page);
+
+    if (jen === "hledani") {
+      await fotka(page, `${SHOP}/vyhledavani/?string=filtr`, "hledani", sirka);
+      await fotka(page, `${SHOP}/vyhledavani/?string=krtecek`, "hledani-nic", sirka);
+      await ctx.close();
+      continue;
+    }
 
     await fotka(page, `${SHOP}/`, "hp", sirka);
     await fotka(page, `${SHOP}/kava/`, "kava", sirka);

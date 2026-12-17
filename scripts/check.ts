@@ -4,7 +4,7 @@
  *   npx tsx scripts/check.ts            – kontroluje nasazenou verzi
  *   npx tsx scripts/check.ts --local    – kontroluje lokální dist/ (CSS, JS i variants.json podstrčí prohlížeči) – před deployem
  *
- * Kontroly (390 a 1440 px; HP, výpis, detail, košík):
+ * Kontroly (390 a 1440 px; HP, výpis, detail, košík, vyhledávání s výsledky i bez):
  *   - žádné JS chyby, CLS < 0,1, stránka neroluje do strany
  *   - právě 1× H1, popupy Shoptetu zavřené
  *   - microdata beze změny: detail 1× Product, ≥1× Offer; výpis BreadcrumbList
@@ -25,6 +25,8 @@ const STRANKY = [
   { nazev: "výpis", url: "/kava/" },
   { nazev: "detail", url: "/filtr/lucky-seven-costa-rica-filter-2/" },
   { nazev: "košík", url: "/kosik/" },
+  { nazev: "vyhledávání", url: "/vyhledavani/?string=filtr" },
+  { nazev: "vyhledávání nic", url: "/vyhledavani/?string=krtecek" },
 ];
 
 const chyby: string[] = [];
@@ -121,7 +123,9 @@ try {
       if (m.rolujeDoStrany) fail(kde, "stránka roluje do strany");
       // známá výjimka: prázdný košík má od Shoptetu h1.sr-only + h1 „košík je prázdný“ (HTML nelze měnit, /kosik/ je v robots.txt zakázaný)
       const maxH1 = s.nazev === "košík" ? 2 : 1;
-      if (m.h1 < 1 || m.h1 > maxH1) fail(kde, `počet H1 = ${m.h1}`);
+      // známá výjimka: výsledky vyhledávání mají od Shoptetu nadpis jako h2, žádné H1 (stránka je noindex)
+      const minH1 = s.nazev.startsWith("vyhledávání") ? 0 : 1;
+      if (m.h1 < minH1 || m.h1 > maxH1) fail(kde, `počet H1 = ${m.h1}`);
       if (m.popupy) fail(kde, `otevřené popupy Shoptetu: ${m.popupy}`);
       if (!m.jsNacten) fail(kde, "chroast.js není na stránce");
       if (s.nazev === "výpis") {

@@ -1,29 +1,29 @@
 /*
  * Výpis kategorie podle Figmy (Výpis desktop 1440 a Mobil / Výpis 390, export 12. 12.) – část 3b-1:
  * okraje stránky, drobečková navigace, nadpis, rozcestník (podkategorie), nadpis filtrů, počet položek; řazení skryté.
- * Okraje obsahu jako hlavička: mobil 16, od 1200 px 80, nad 1440 na středu. Zatím jen stránky kategorií (body.type-category),
- * ostatní typy stránek dostanou okraje ve svých krocích.
+ * Okraje obsahu jako hlavička: mobil 16, od 1200 px 80, nad 1440 na středu. Okraje a drobečky: kategorie (body.type-category)
+ * a výsledky vyhledávání (body.type-search, pages/vyhledavani.css); ostatní typy stránek dostanou okraje ve svých krocích.
  * Rozměry desktop: drobečky Inter 14 (25 px pod hlavičkou), H1 Dosis 56, rozcestník 3 položky 80 px vysoké
  *   (ikona + Dosis 24 bold, prostrkání 2 %, mezera 56), „Filtrovat“ Dosis 24 bold, popisky filtrů Dosis 17, „17 položek“ Dosis 17.
  * Mobil: drobečky jen „‹ nadřazená“, H1 34, rozcestník 3 sloupce (ikona nad textem, Dosis 17 bold), „Filtrovat“ Dosis 22.
  */
 @layer pages {
   /* ── okraje stránky ── */
-  body.blank-mode-css.type-category {
+  body.blank-mode-css:is(.type-category, .type-search) {
     --obsah-okraj: var(--space-m);
   }
   @media (min-width: 1200px) {
-    body.blank-mode-css.type-category { --obsah-okraj: 5rem; }
+    body.blank-mode-css:is(.type-category, .type-search) { --obsah-okraj: 5rem; }
   }
-  body.blank-mode-css.type-category :is(.breadcrumbs-wrapper, #content-wrapper) {
+  body.blank-mode-css:is(.type-category, .type-search) :is(.breadcrumbs-wrapper, #content-wrapper) {
     max-width: var(--container-max);
     margin-inline: auto;
     padding-inline: var(--obsah-okraj);
   }
-  body.blank-mode-css.type-category #content-wrapper { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css:is(.type-category, .type-search) #content-wrapper { padding-bottom: var(--space-2xl); }
 
   /* ── drobečková navigace ── */
-  body.blank-mode-css.type-category .breadcrumbs {
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -31,11 +31,11 @@
     padding-top: var(--space-l);
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);   /* Inter 14 */
   }
-  body.blank-mode-css.type-category .breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
-  body.blank-mode-css.type-category .breadcrumbs a { color: inherit; text-decoration: none; }
-  body.blank-mode-css.type-category .breadcrumbs a:hover { text-decoration: underline; }
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs a { color: inherit; text-decoration: none; }
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs a:hover { text-decoration: underline; }
   /* oddělovač „/“ Shoptetu → malá šipka */
-  body.blank-mode-css.type-category .breadcrumbs .navigation-bullet {
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs .navigation-bullet {
     display: inline-block;
     width: 0.75rem;
     height: 0.75rem;
@@ -43,27 +43,27 @@
     background-color: currentColor;
     mask: var(--ikona-chevron-mala) center / contain no-repeat;   /* míří doprava */
   }
-  body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon {
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs .navigation-home-icon {
     display: inline-block;
     width: 1rem;
     height: 1rem;
     background-color: currentColor;
     mask: var(--ikona-domu) center / contain no-repeat;
   }
-  body.blank-mode-css.type-category .breadcrumbs > span:last-child .navigation-bullet { display: none; }
+  body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs > span:last-child .navigation-bullet { display: none; }
 
   /* mobil: jen odkaz o úroveň výš „‹ Chroast“ (Figma Mobile Breadcrumb Navigation) */
   @media (max-width: 1199px) {
-    body.blank-mode-css.type-category .breadcrumbs > span:not(:nth-last-child(2)) { display: none; }
-    body.blank-mode-css.type-category .breadcrumbs > span:nth-last-child(2) { flex-direction: row-reverse; }
-    body.blank-mode-css.type-category .breadcrumbs > span:nth-last-child(2) .navigation-bullet { rotate: 180deg; }
-    body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon {
+    body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs > span:not(:nth-last-child(2)) { display: none; }
+    body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs > span:nth-last-child(2) { flex-direction: row-reverse; }
+    body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs > span:nth-last-child(2) .navigation-bullet { rotate: 180deg; }
+    body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs .navigation-home-icon {
       width: auto;
       height: auto;
       background: none;
       mask: none;
     }
-    body.blank-mode-css.type-category .breadcrumbs .navigation-home-icon::after { content: "Chroast"; }
+    body.blank-mode-css:is(.type-category, .type-search) .breadcrumbs .navigation-home-icon::after { content: "Chroast"; }
   }
 
   /* ── nadpis ── */
