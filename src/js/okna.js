@@ -1,9 +1,11 @@
 /**
- * Okna z hlavičky (PROZATÍMNÍ – BEZ NÁVRHU, viz okna.css).
+ * Okna z hlavičky (viz okna.css).
  *  - Přihlášení: křížek; přihlášení i náhled košíku se zavřou klikem na ztmavení (Esc umí Shoptet sám, klik mimo okno jen na desktopu).
  *  - Náhled košíku: ukazatel dopravy zdarma. Shoptet vypíše jen „Objednejte ještě za X Kč…“;
  *    podíl = cena košíku / (cena košíku + X), takže hranice není v kódu natvrdo.
  *    Shoptet obsah náhledu po každé změně košíku překreslí (AJAX) → hlídáme MutationObserverem.
+ *  - Prázdný košík: Shoptet při najetí na prázdný košík nic neotevře, Figma (Košík - hover - prázdný) ale panel má
+ *    → vlastní panel .ch-kosik-prazdny (jen počítač s myší; na dotyku ťuknutí vede rovnou do košíku). Jen česky.
  */
 
 const cislo = (text) => {
@@ -48,8 +50,42 @@ function ukazatelDopravy() {
   ukazatel.firstElementChild.style.setProperty("--podil", podil.toFixed(3));
 }
 
+function prazdnyKosik() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (!(document.documentElement.lang || "cs").startsWith("cs")) return;
+  const odkaz = document.querySelector("#header .navigation-buttons > a.cart-count");
+  const kam = document.querySelector(".user-action .user-action-in");
+  if (!odkaz || !kam) return;
+
+  const panel = document.createElement("aside");
+  panel.className = "ch-kosik-prazdny";
+  panel.setAttribute("aria-hidden", "true"); // informaci nese odkaz košíku („Prázdný košík“)
+  panel.innerHTML =
+    '<div><p class="ch-kosik-prazdny__nadpis">Váš košík je prázdný</p>' +
+    '<p class="ch-kosik-prazdny__text">Pokud si nevíte rady s výběrem, neváhejte nás kontaktovat. Naši specialisté vám poradí.</p></div>';
+  kam.append(panel);
+
+  const trida = "ch-kosik-prazdny-visible";
+  let casovac;
+  const ukaz = () => {
+    clearTimeout(casovac);
+    if (odkaz.classList.contains("full")) return; // plný košík otevírá Shoptet
+    document.body.classList.add(trida);
+  };
+  const skryj = () => {
+    clearTimeout(casovac);
+    casovac = setTimeout(() => document.body.classList.remove(trida), 150);
+  };
+  odkaz.addEventListener("mouseenter", ukaz);
+  odkaz.addEventListener("mouseleave", skryj);
+  panel.addEventListener("mouseenter", () => clearTimeout(casovac));
+  panel.addEventListener("mouseleave", skryj);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove(trida); });
+}
+
 export function initOkna() {
   krizekPrihlaseni();
+  prazdnyKosik();
 
   // Klik na ztmavení (body::after → cíl je body) zavře přihlášení, náhled košíku i hledání. Na desktopu to Shoptet umí sám,
   // na mobilu ne (ťuknutí mimo okno nic nedělalo / proklikl se banner pod ztmavením).
