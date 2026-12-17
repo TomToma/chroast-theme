@@ -1,19 +1,22 @@
 /*
- * Stránka 404 (body.in-404) podle Figmy (Utility Pages → „404“, export 17. 12. 2026, jen desktop 1440).
- * Obsah = HTML z administrace (Vzhled a obsah → Stránka 404, editor) s třídami .ch-404…, viz docs/internal/stranka-404.html:
- *   ilustrace rozlitého hrnku (157 × 89 + obrys), nadpis H1, text, černé tlačítko „MRKNOUT NA NABÍDKU“.
+ * Stránka 404 podle Figmy (Utility Pages → „404“, export 17. 12. 2026, jen desktop 1440).
+ * Obsah z administrace (Stránka 404): titulek = H1 „Ups, tady nic nenajdeš“, editor = HTML s třídami .ch-404…
+ *   (docs/internal/stranka-404.html): ilustrace rozlitého hrnku (157 × 89 + obrys), text, černé tlačítko „MRKNOUT NA NABÍDKU“.
+ *   Shoptet z toho udělá article.pageArticleDetail > header > h1 (titulek) + div[itemprop=about] > .ch-404 → obaly
+ *   display: contents a ilustrace order −1, aby byla nad nadpisem (H1 z editoru by byl druhý H1 na stránce).
  * Když je editor prázdný, Shoptet vypíše svůj obsah (.empty-content-404: h1, h2, p, tlačítko) → stejné rozložení.
  * Rozměry desktop: vše na středu; ilustrace 75 pod hlavičkou; H1 Dosis 56 bold verzálkami; text Dosis 19;
  *   tlačítko 209 × 48, zaoblení 8, Dosis 17 bold verzálkami; mezery ilustrace → nadpis 32, nadpis → text 16, text → tlačítko 32.
+ * Třída body: výchozí obsah Shoptetu = .in-404, s obsahem z editoru = .id-404 (+ .in-<titulek>).
  * Drobečková navigace v návrhu není → skrytá.
  * PROZATÍMNÍ – BEZ NÁVRHU: mobil – stejné prvky, nadpis 34 (--fs-h1), okraje 16.
  */
 @layer pages {
-  body.blank-mode-css.in-404 .breadcrumbs-wrapper { display: none; }
-  body.blank-mode-css.in-404 #content-wrapper {
+  body.blank-mode-css:is(.in-404, .id-404) .breadcrumbs-wrapper { display: none; }
+  body.blank-mode-css:is(.in-404, .id-404) #content-wrapper {
     padding: 4.5rem var(--space-m) var(--space-2xl);                    /* 75 pod hlavičkou (obrázek má 4 px obrys navíc) */
   }
-  body.blank-mode-css.in-404 :is(.ch-404, .empty-content-404) {
+  body.blank-mode-css:is(.in-404, .id-404) :is(.pageArticleDetail:has(.ch-404), .ch-404, .empty-content-404) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -21,31 +24,34 @@
     margin-inline: auto;
     text-align: center;
   }
-  body.blank-mode-css.in-404 .ch-404__ilustrace {
+  body.blank-mode-css:is(.in-404, .id-404) .pageArticleDetail :is([itemprop="about"], .ch-404) { display: contents; }
+  body.blank-mode-css:is(.in-404, .id-404) .ch-404__ilustrace {
+    order: -1;
     display: block;
     width: 10.3125rem;                                                  /* 165 × 97 (157 × 89 + obrys) */
     height: auto;
     aspect-ratio: 165 / 97;
   }
-  body.blank-mode-css.in-404 :is(.ch-404, .empty-content-404) h1 {
+  body.blank-mode-css:is(.in-404, .id-404) .pageArticleDetail > header { display: block; }
+  body.blank-mode-css:is(.in-404, .id-404) :is(.pageArticleDetail:has(.ch-404), .ch-404, .empty-content-404) h1 {
     margin: 1.75rem 0 0;
     font: var(--fw-bold) var(--fs-h1) / 1.1 var(--font-heading);        /* 34 mobil → 56 desktop */
     text-transform: uppercase;
   }
-  body.blank-mode-css.in-404 .ch-404 > h1:first-child,
-  body.blank-mode-css.in-404 .empty-content-404 > h1:first-child { margin-top: 0; }
+  body.blank-mode-css:is(.in-404, .id-404) .ch-404 > h1:first-child,
+  body.blank-mode-css:is(.in-404, .id-404) .empty-content-404 > h1:first-child { margin-top: 0; }
   /* výchozí obsah Shoptetu má pod H1 ještě h2 „Stránka nebyla nalezena.“ → jako text */
-  body.blank-mode-css.in-404 .empty-content-404 h2 {
+  body.blank-mode-css:is(.in-404, .id-404) .empty-content-404 h2 {
     margin: var(--space-m) 0 0;
     font: var(--fw-regular) var(--fs-l) / 1.45 var(--font-heading);
     text-transform: none;
   }
-  body.blank-mode-css.in-404 :is(.ch-404, .empty-content-404) p {
+  body.blank-mode-css:is(.in-404, .id-404) :is(.ch-404, .empty-content-404) p {
     margin: var(--space-m) 0 0;
     font: var(--fw-regular) var(--fs-l) / 1.45 var(--font-heading);     /* Dosis 19 */
   }
-  body.blank-mode-css.in-404 :is(.ch-404, .empty-content-404) p:has(> a:only-child) { margin-top: 2rem; }
-  body.blank-mode-css.in-404 :is(.ch-404__tlacitko, .empty-content-404 .btn) {
+  body.blank-mode-css:is(.in-404, .id-404) :is(.ch-404, .empty-content-404) p:has(> a:only-child) { margin-top: 2rem; }
+  body.blank-mode-css:is(.in-404, .id-404) :is(.ch-404__tlacitko, .empty-content-404 .btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -61,7 +67,7 @@
     white-space: nowrap;
   }
   @media (hover: hover) {
-    body.blank-mode-css.in-404 :is(.ch-404__tlacitko, .empty-content-404 .btn):hover { background: #222; }
+    body.blank-mode-css:is(.in-404, .id-404) :is(.ch-404__tlacitko, .empty-content-404 .btn):hover { background: #222; }
   }
-  body.blank-mode-css.in-404 :is(.ch-404__tlacitko, .empty-content-404 .btn):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css:is(.in-404, .id-404) :is(.ch-404__tlacitko, .empty-content-404 .btn):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 }
