@@ -1,39 +1,77 @@
 /*
- * Hlášky Shoptetu (div.messages > .msg-wrapper > .msg.msg-error|msg-success|msg-info…) – např. „Neplatné přihlášení“.
- * PROZATÍMNÍ – BEZ NÁVRHU (8. 12. 2026).
- * Shoptet je vypisuje na konec <body> a po pár sekundách je sám odstraní → stačí je ukázat jako plovoucí oznámení nahoře.
- * position: fixed = žádný posun obsahu (CLS).
+ * Hlášky Shoptetu (div.messages > .msg-wrapper > .msg.msg-error|msg-warning|msg-success|msg-info) podle Figmy
+ * (Komponenty → Toast, export 17. 12. 2026): pruh přes šířku obsahu, zaoblení 8, odsazení 24, text Dosis 19, křížek 18 vpravo.
+ * Barvy: chyba Purple (bílý text, medium), varování Orange, úspěch zelená, informace Bluegray.
+ * Návrh má i titulek („Titulek upozornění“) – Shoptet posílá jen jednu větu → zobrazujeme ji bez titulku.
+ * Shoptet hlášky vypisuje na konec <body> a po pár sekundách je sám odstraní; křížek (hlasky.js) ji zavře hned.
+ * position: fixed pod ukotvenou hlavičkou = žádný posun obsahu (CLS).
  */
 @layer components {
   body.blank-mode-css .messages {
     position: fixed;
-    /* pod ukotvenou černou hlavičkou – na ní by černá hláška splynula a vypadala jako její překrytí (uživatel 13. 12.) */
-    top: calc(var(--hl-vyska, 3.75rem) + var(--space-s));
+    /* pod ukotvenou černou hlavičkou – na ní by hláška splynula a vypadala jako její překrytí (uživatel 13. 12.) */
+    /* --ch-hlaska-top = spodek hlavičky v okně (hlasky.js) – s informační lištou nahoře je hlavička níž */
+    top: calc(var(--ch-hlaska-top, var(--hl-vyska, 3.75rem)) + var(--space-s));
     left: 50%;
     z-index: var(--z-toast);
-    width: min(36rem, 100% - 2rem);
+    width: min(80rem, 100% - 2rem);
     transform: translateX(-50%);
     pointer-events: none;                        /* mimo samotné hlášky neblokovat stránku */
   }
   body.blank-mode-css .messages .msg-wrapper {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--space-m);
   }
   body.blank-mode-css .messages .msg {
-    padding: var(--space-s) var(--space-m);
+    position: relative;
+    padding: var(--space-m) 3.5rem var(--space-m) var(--space-m);
     border-radius: var(--radius-m);
-    background: var(--c-black);
-    color: var(--c-white);
-    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25);
-    font: var(--fw-medium) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
+    background: var(--c-bluegray);
+    color: var(--c-black);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.15);
+    font: var(--fw-regular) var(--fs-l) / var(--lh-body) var(--font-heading);
     pointer-events: auto;
     animation: ch-hlaska 250ms var(--ease) both;
   }
+  @media (min-width: 768px) {
+    body.blank-mode-css .messages .msg { padding: var(--space-l) 5rem var(--space-l) var(--space-l); }
+  }
+  body.blank-mode-css .messages .msg-error { background: var(--c-purple); color: var(--c-white); font-weight: var(--fw-medium); }
+  body.blank-mode-css .messages .msg-warning { background: var(--c-orange); }
+  body.blank-mode-css .messages .msg-success { background: var(--c-green); }
   body.blank-mode-css .messages .msg .container { max-width: none; margin: 0; padding: 0; }
   body.blank-mode-css .messages .msg br:last-child { display: none; }
   body.blank-mode-css .messages .msg a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
-  body.blank-mode-css .messages .msg-error { background: var(--c-error); }
+
+  /* křížek (hlasky.js) */
+  body.blank-mode-css .ch-hlaska-zavrit {
+    position: absolute;
+    top: 50%;
+    right: var(--space-xs);
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-hlaska-zavrit { right: var(--space-m); }
+  }
+  body.blank-mode-css .ch-hlaska-zavrit::before {
+    content: "";
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: currentColor;
+    mask: var(--ikona-zavrit) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-hlaska-zavrit:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 
   @keyframes ch-hlaska {
     from { opacity: 0; transform: translateY(-0.5rem); }
@@ -41,6 +79,53 @@
   @media (prefers-reduced-motion: reduce) {
     body.blank-mode-css .messages .msg { animation: none; }
   }
+}
+
+/*
+ * Informační lišta Shoptetu (div.site-msg.information nahoře nad hlavičkou; text z administrace, křížek .close ji zavře
+ * a Shoptet si to zapamatuje) podle Figmy (Komponenty → Infolišta, 17. 12. 2026): Salmon, text Dosis 17 na středu,
+ * křížek 14 hned za textem; mobil: text vlevo, křížek vpravo nahoře. Je v HTML od serveru → bez posunu obsahu.
+ * Při posunu stránky odjede, hlavička zůstane ukotvená (hlavicka.css).
+ */
+@layer components {
+  body.blank-mode-css .site-msg.information {
+    position: relative;
+    background: var(--c-salmon);
+    color: var(--c-black);
+  }
+  body.blank-mode-css .site-msg.information > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l);
+  }
+  body.blank-mode-css .site-msg.information .text { font: var(--fw-regular) var(--fs-m) / 1.35 var(--font-heading); }
+  body.blank-mode-css .site-msg.information .text a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .site-msg.information > .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 3.5rem;                        /* 56 */
+      padding: var(--space-s) var(--gutter, 1.5rem);
+    }
+    body.blank-mode-css .site-msg.information .text { text-align: center; }
+  }
+  body.blank-mode-css .site-msg.information .close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.25rem -0.375rem 0 0;
+    border-radius: var(--radius-pill);
+    --ikona-velikost: 0.875rem;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css .site-msg.information .close { margin: 0; }
+  }
+  body.blank-mode-css .site-msg.information .close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
 }
 
 /*

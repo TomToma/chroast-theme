@@ -21,6 +21,7 @@
     --c-blue: #22c9ef;            /* Blue */
     --c-salmon: #ff9f8b;          /* Salmon */
     --c-orange: #fda138;          /* Orange (Colors 8. 12.) */
+    --c-green: #9ed782;           /* Komponenty → Toast úspěch (17. 12.) – v paletě Colors není */
     --c-purple: #af3630;          /* Purple – ve Figmě chybová barva (Input – Error), viz --c-error; bílý text 6,9 : 1 ✓ */
     /* Pastelové plochy nesou černý text (kontrast černá na všech ≥ 10 : 1). Bílý text na nich NEPOUŽÍVAT (< 3 : 1). */
 
