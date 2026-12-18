@@ -4,7 +4,8 @@
  *   Desktop (≥ 1024): vlevo fotka (483 z 1280), vpravo název, štítek země, údaje, perex, gramáž, cena + Do košíku,
  *     USP; pod tím kotvy a kapitoly (část 3). Mezera sloupců 64.
  *   Mobil: fotka přes celou šířku, pod ní vše pod sebou; cena na středu, tlačítko přes šířku, USP ve třech sloupcích.
- * Prozatímní (část 2): galerie zatím jen s náhledy pod fotkou (tečky a šipky přijdou s lištou Do košíku).
+ * Část 2: galerie s tečkami a šipkami (náhledy Shoptetu skryté, JS na ně kliká), lišta s nákupem po odscrollování
+ *   pod hlavní tlačítko (body.ch-lista-videt): desktop bílý panel 483 v levém sloupci (sticky), mobil přichycený dole.
  */
 @layer pages {
   /* ── rozvržení: .p-detail je mřížka, vnořené obaly Shoptetu se „rozpustí“ (display: contents) ── */
@@ -184,5 +185,154 @@
     }
     body.blank-mode-css .ch-detail-usp li { display: flex; align-items: center; gap: var(--space-s); }
     body.blank-mode-css .ch-detail-usp li::before { width: 2rem; height: 2rem; margin: 0; flex: none; }
+  }
+
+  /* ── galerie: [‹ tečky ›] pod fotkou; mobil šipky přes fotku ── */
+  body.blank-mode-css.type-detail .ch-galerie-on .p-thumbnails-wrapper { display: none; }
+  body.blank-mode-css.type-detail .p-image-wrapper { position: relative; }
+  body.blank-mode-css .ch-galerie {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+  body.blank-mode-css .ch-galerie button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-galerie__tecky { display: flex; align-items: center; }
+  body.blank-mode-css .ch-galerie__tecka { display: grid; place-items: center; width: 1.25rem; height: 1.5rem; }
+  body.blank-mode-css .ch-galerie__tecka::before {
+    content: "";
+    width: 0.375rem;                            /* 6 */
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-grey-light);
+    transition: width 0.2s;
+  }
+  body.blank-mode-css .ch-galerie__tecka[aria-current] { width: 3rem; }
+  body.blank-mode-css .ch-galerie__tecka[aria-current]::before { width: 2.5rem; background: var(--c-black); } /* 40 × 6 */
+  body.blank-mode-css :is(.ch-galerie__zpet, .ch-galerie__dal) { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  body.blank-mode-css :is(.ch-galerie__zpet, .ch-galerie__dal)::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-galerie__zpet::before { rotate: 180deg; }
+  body.blank-mode-css .ch-galerie button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-s); }
+  @media (max-width: 1023px) {
+    body.blank-mode-css :is(.ch-galerie__zpet, .ch-galerie__dal) {
+      position: absolute;
+      top: calc((100vw * 240 / 390 - 2.75rem) / 2);   /* střed fotky (mobil přes celou šířku, 390 × 240) */
+    }
+    body.blank-mode-css .ch-galerie__zpet { left: calc(-1 * var(--obsah-okraj)); }
+    body.blank-mode-css .ch-galerie__dal { right: calc(-1 * var(--obsah-okraj)); }
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-galerie { margin-top: var(--space-s); }
+  }
+
+  /* ── lišta s nákupem ── */
+  body.blank-mode-css .ch-detail-lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nazev cena" "gramaz tlacitko";
+    align-items: center;
+    gap: var(--space-s) var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s, translate 0.2s;
+  }
+  body.blank-mode-css.ch-lista-videt .ch-detail-lista { opacity: 1; visibility: visible; translate: 0 0; }
+  body.blank-mode-css .ch-detail-lista :is(.p-in, .p-tools, .ch-nakup) { display: contents; }
+  body.blank-mode-css .ch-detail-lista :is(.p-in-in, .ch-cena-kg, .ch-nakup__sleva, .ch-gramaz__kg) { display: none; }
+  body.blank-mode-css .ch-detail-lista .ch-nakup::after { display: none; } /* dělicí čára tlačítka karty */
+  body.blank-mode-css .ch-detail-lista__foto { display: none; }
+  body.blank-mode-css .ch-detail-lista__nazev {
+    grid-area: nazev;
+    margin: 0;
+    overflow: hidden;
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.blank-mode-css .ch-detail-lista .ch-gramaz { grid-area: gramaz; }
+  body.blank-mode-css .ch-detail-lista .ch-nakup__cena {
+    grid-area: cena;
+    flex-direction: row;
+    gap: var(--space-xs);
+    justify-self: end;
+    color: var(--c-black);
+    font-size: var(--fs-m);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-detail-lista .ch-nakup__cena > span:last-child { order: -1; }
+  body.blank-mode-css .ch-detail-lista .ch-nakup__puvodni { font-weight: var(--fw-regular); }
+  body.blank-mode-css .ch-detail-lista :is(.ch-do-kosiku, .ch-pocet) {
+    grid-area: tlacitko;
+    width: 6.25rem;
+    height: 2.75rem;
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font-size: var(--fs-s);
+  }
+  body.blank-mode-css .ch-detail-lista .ch-do-kosiku__ikona { display: none !important; }
+  body.blank-mode-css .ch-detail-lista .ch-do-kosiku:disabled { background: var(--c-bluegray); color: var(--c-grey); }
+  body.blank-mode-css .ch-detail-lista .ch-pocet[hidden],
+  body.blank-mode-css .ch-detail-lista .ch-do-kosiku[hidden] { display: none; }
+  body.blank-mode-css .ch-detail-lista :is(button):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  @media (max-width: 1023px) {
+    body.blank-mode-css .ch-detail-lista {
+      position: fixed;
+      z-index: var(--z-header);
+      left: var(--space-m);
+      right: var(--space-m);
+      bottom: var(--space-xs);
+      translate: 0 1rem;
+    }
+    body.blank-mode-css.ch-lista-videt #footer { padding-bottom: 8rem; } /* konec stránky nezakryje */
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-detail-lista {
+      grid-area: lista;
+      position: sticky;
+      top: calc(var(--hl-vyska) + var(--space-l));
+      grid-template-columns: 4.5rem minmax(0, 1fr) 10rem;    /* foto 72 | … | tlačítko 160 */
+      grid-template-areas: "foto nazev nazev" "foto gramaz gramaz" "foto cena tlacitko";
+      align-items: start;
+      gap: var(--space-s) var(--space-l);
+      margin-top: var(--space-xl);
+      padding: var(--space-xl) 2rem;
+      translate: 0 -0.5rem;
+      transition: opacity 0.2s, visibility 0.2s, translate 0.2s, top 0.25s ease;
+    }
+    body.blank-mode-css.ch-hl-schovana .ch-detail-lista { top: var(--space-l); } /* hlavička odjela → lišta výš */
+    body.blank-mode-css .ch-detail-lista__foto {
+      display: block;
+      grid-area: foto;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: var(--radius-s);
+      object-fit: cover;
+    }
+    body.blank-mode-css .ch-detail-lista__nazev { font-size: var(--fs-h3); white-space: normal; }
+    body.blank-mode-css .ch-detail-lista .ch-nakup__cena { align-self: center; justify-self: start; font-size: var(--fs-h3); }
+    body.blank-mode-css .ch-detail-lista :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; height: 3rem; font-size: var(--fs-m); margin-top: var(--space-xs); }
+    body.blank-mode-css .ch-detail-lista .ch-nakup__cena { margin-top: var(--space-xs); }
   }
 }

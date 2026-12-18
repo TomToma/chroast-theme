@@ -5,6 +5,8 @@
  * Nákup používá stejný kód jako karta (karta.js → nakupDetailu): ceny z variants.json, v jiné měně nebo ceníku
  * od Shoptetu, po přidání „− počet +“. Nativní formulář Shoptetu (výběr varianty, množství, tlačítko) jen skryjeme.
  * Jen u káv z variants.json; ostatní produkty zůstávají s nativním formulářem.
+ * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
+ *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
 import { nactiData, nakupDetailu, popisChuti } from "./karta.js";
 
@@ -63,6 +65,111 @@ function usp() {
   return ul;
 }
 
+/** Pseudo-karta pro nakupDetailu: kód karty očekává .p-in > .p-in-in, .p-tools a a.name. */
+function pseudoKarta(trida) {
+  const koren = el("div", trida);
+  const pIn = el("div", "p-in");
+  pIn.append(el("div", "p-in-in"));
+  const odkaz = el("a", "name");
+  odkaz.href = location.href;
+  odkaz.hidden = true;
+  koren.append(pIn, el("div", "p-tools"), odkaz);
+  return koren;
+}
+
+/** Galerie: tečky + šipky + přejetí prstem. Fotku mění Shoptet (klik na jeho skrytý náhled) → zvětšení i výměna zůstávají jeho. */
+function galerie() {
+  const obal = document.querySelector(".p-detail .p-image-wrapper");
+  const nahledy = [...(obal?.querySelectorAll(".p-thumbnails a.p-thumbnail") ?? [])];
+  if (!obal || nahledy.length < 2 || obal.querySelector(".ch-galerie")) return;
+  let aktivni = Math.max(0, nahledy.findIndex((a) => a.classList.contains("highlighted")));
+  const ovladani = el("div", "ch-galerie");
+  const tlacitko = (trida, popis) => {
+    const b = el("button", trida);
+    b.type = "button";
+    b.setAttribute("aria-label", popis);
+    return b;
+  };
+  const zpet = tlacitko("ch-galerie__zpet", "Předchozí fotka");
+  const dal = tlacitko("ch-galerie__dal", "Další fotka");
+  const tecky = el("div", "ch-galerie__tecky");
+  const body = nahledy.map((_, i) => {
+    const b = tlacitko("ch-galerie__tecka", `Fotka ${i + 1} z ${nahledy.length}`);
+    b.addEventListener("click", () => ukaz(i));
+    tecky.append(b);
+    return b;
+  });
+  function ukaz(i, kliknout = true) {
+    const novy = (i + nahledy.length) % nahledy.length;
+    // klik na náhled = výměna fotky Shoptetem; na už zvolený náhled Shoptet otevře zvětšení → neklikat
+    if (kliknout && novy !== aktivni) nahledy[novy].click();
+    aktivni = novy;
+    body.forEach((b, j) => (j === aktivni ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  }
+  zpet.addEventListener("click", () => ukaz(aktivni - 1));
+  dal.addEventListener("click", () => ukaz(aktivni + 1));
+  ovladani.append(zpet, tecky, dal);
+  obal.append(ovladani);
+  obal.classList.add("ch-galerie-on");
+  ukaz(aktivni, false);
+  // přejetí prstem po fotce
+  const foto = obal.querySelector(".p-image");
+  let x0 = null;
+  foto?.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  foto?.addEventListener("touchend", (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) ukaz(aktivni + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+}
+
+/** Lišta s nákupem: stejný nákup jako hlavní (vlastní pseudo-karta), gramáž se s hlavní synchronizuje. */
+function lista(produkt, hlavni, cenyNesedi) {
+  const p = document.querySelector(".p-detail");
+  if (!p || p.querySelector(".ch-detail-lista")) return;
+  const koren = pseudoKarta("ch-detail-lista");
+  koren.setAttribute("aria-label", "Rychlý nákup");
+  koren.setAttribute("role", "region");
+  const nahled = document.querySelector(".p-thumbnails a.p-thumbnail img, .p-image img");
+  if (nahled) {
+    const img = el("img", "ch-detail-lista__foto");
+    img.src = nahled.getAttribute("data-src") || nahled.src;
+    img.alt = "";
+    img.width = img.height = 72;
+    img.loading = "lazy";
+    koren.prepend(img);
+  }
+  const nazev = (document.querySelector(".p-detail-inner-header h1")?.textContent ?? produkt.nazev).split(" - ")[0].trim();
+  koren.prepend(el("p", "ch-detail-lista__nazev", nazev));
+  p.append(koren);
+  nakupDetailu(koren, produkt, cenyNesedi);
+
+  // synchronizace gramáže oběma směry
+  const prenes = (z, na) => z.addEventListener("change", (e) => {
+    const cil = na.querySelector(`.ch-gramaz input[value="${e.target.value}"]`);
+    if (cil && !cil.checked) {
+      cil.checked = true;
+      cil.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  prenes(hlavni, koren);
+  prenes(koren, hlavni);
+  const zvolena = hlavni.querySelector(".ch-gramaz input:checked");
+  const cil = zvolena && koren.querySelector(`.ch-gramaz input[value="${zvolena.value}"]`);
+  if (cil && !cil.checked) {
+    cil.checked = true;
+    cil.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  // zobrazit, až hlavní tlačítko odjede nahoru z okna
+  const tools = hlavni.querySelector(".p-tools");
+  if (!tools || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([z]) => {
+    document.body.classList.toggle("ch-lista-videt", !z.isIntersecting && z.boundingClientRect.top < 0);
+  }).observe(tools);
+}
+
 /** Ceny variant, jak je Shoptet vypsal do stránky (pro tohoto zákazníka, v jeho měně): priceId → { cislo, text }. */
 function cenyZeStranky() {
   const out = new Map();
@@ -98,14 +205,7 @@ async function vylepsiDetail() {
   if (text) hlava.append(el("p", "ch-detail-perex", text));
 
   // nákup: pseudo-karta pro nakupDetailu (struktura, kterou kód karty očekává)
-  const koren = el("div", "ch-detail-nakup");
-  const pIn = el("div", "p-in");
-  pIn.append(el("div", "p-in-in"));
-  const tools = el("div", "p-tools");
-  const odkaz = el("a", "name");
-  odkaz.href = location.href;
-  odkaz.hidden = true;
-  koren.append(pIn, tools, odkaz);
+  const koren = pseudoKarta("ch-detail-nakup");
 
   info.prepend(hlava, koren, usp());
   // pojistka jako u karet: ceny z mikrodat stránky (vypsal Shoptet teď) musí sedět s variants.json
@@ -134,9 +234,11 @@ async function vylepsiDetail() {
     }
     if (text) input.parentElement.append(el("small", "ch-gramaz__kg", text));
   }
+  lista(produkt, koren, cenyNesedi);
 }
 
 export function initDetail() {
   if (!document.body.classList.contains("type-detail")) return;
+  galerie();
   vylepsiDetail();
 }
