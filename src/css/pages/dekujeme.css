@@ -1,0 +1,161 @@
+/*
+ * Děkovací stránka po objednávce (/objednavka/dekujeme/, body.in-dekujeme) podle Figmy „Košík, doprava a platba“ →
+ * rámec Potvrzení objednávky (export 17. 12. 2026). Desktop: obsah 842 na středu; mátové kolečko 48 s fajfkou | nadpis
+ * Dosis 44 (H2), pod ním číslo objednávky a „Rekapitulaci Vám zašleme i e-mailem“ (Inter 16); boxy Bluegray (zaoblení 8,
+ * odsazení 32): Platba a doručení, Obsah objednávky (fotka 56); tlačítko na středu. Mobil v návrhu není → PROZATÍMNÍ.
+ * HTML Shoptetu se nemění: obaly mají display: contents, pořadí určuje grid (věta o e-mailu je v HTML až dole).
+ * Text nadpisu je Shoptetu („Objednávka odeslána“); v návrhu „Děkujeme, vaše objednávka je zaplacena!“ – jen příklad
+ * pro platbu kartou. „Děkujeme!“ pod obsahem v návrhu není → skrytý.
+ */
+@layer pages {
+  body.blank-mode-css.in-dekujeme .content-inner {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "ikona  nadpis"
+      ".      cislo"
+      ".      email"
+      "platba platba"
+      "obsah  obsah"
+      "odkazy odkazy";
+    column-gap: var(--space-m);
+    max-width: 52.625rem;              /* 842 */
+    margin: 0 auto;
+    padding-block: 2.5rem 3.5rem;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-dekujeme .content-inner { grid-template-columns: 3rem minmax(0, 1fr); column-gap: var(--space-l); padding-top: 3rem; }
+  }
+  body.blank-mode-css.in-dekujeme .content-inner > .recapitulation-wrapper { display: contents; }
+
+  /* záhlaví: fajfka v mátovém kolečku + nadpis */
+  body.blank-mode-css.in-dekujeme .content-inner::before {
+    content: "";
+    grid-area: ikona;
+    align-self: start;
+    aspect-ratio: 1;
+    margin-top: 0.125rem;
+    border-radius: 50%;
+    background: var(--c-mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19.5 7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center / 50% no-repeat;
+  }
+  body.blank-mode-css.in-dekujeme .order-summary-heading {
+    grid-area: nadpis;
+    margin: 0;
+    font: var(--fw-bold) var(--fs-h2) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-h2);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.in-dekujeme .reca-number { grid-area: cislo; margin: var(--space-m) 0 0; }
+  body.blank-mode-css.in-dekujeme .order-summary-item.total { grid-area: email; margin-top: 0.125rem; }
+  body.blank-mode-css.in-dekujeme :is(.reca-number, .order-summary-item.total) { font: var(--fw-regular) var(--fs-ui-m) / 1.6 var(--font-ui); }
+  body.blank-mode-css.in-dekujeme .reca-number strong { font-weight: var(--fw-medium); }
+  body.blank-mode-css.in-dekujeme .summary-thx { display: none; }
+
+  /* boxy */
+  body.blank-mode-css.in-dekujeme :is(.co-payment-method, .co-order) {
+    padding: var(--space-l);
+    border-radius: var(--radius-m);
+    background: var(--c-bluegray);
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-dekujeme :is(.co-payment-method, .co-order) { padding: 2rem; }
+  }
+  body.blank-mode-css.in-dekujeme .co-payment-method { grid-area: platba; margin-top: 2.5rem; }
+  body.blank-mode-css.in-dekujeme .co-order { grid-area: obsah; margin-top: 0.5rem; }
+  body.blank-mode-css.in-dekujeme :is(.co-payment-method, .co-order) > h4 {
+    margin: 0;
+    padding-bottom: var(--space-m);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+
+  /* platba a doručení: řádky [popisek … HODNOTA] oddělené bílou linkou (obě tabulky Shoptetu pod sebou) */
+  body.blank-mode-css.in-dekujeme .co-payment-method :is(.row, .row > div, table, tbody) { display: block; margin: 0; padding: 0; }
+  body.blank-mode-css.in-dekujeme .recapitulation-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--c-white);
+  }
+  body.blank-mode-css.in-dekujeme .recapitulation-table :is(th, td) { padding: 0; text-align: left; }
+  body.blank-mode-css.in-dekujeme .recapitulation-table th { font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-dekujeme .recapitulation-table td { margin-left: auto; text-align: right; }
+  body.blank-mode-css.in-dekujeme .recapitulation-table td strong {
+    font: var(--fw-semibold) var(--fs-s) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  /* QR kód platby: řádek bez popisku → kód vlevo na bílém podkladu */
+  body.blank-mode-css.in-dekujeme .recapitulation-table tr:has(img) th { display: none; }
+  body.blank-mode-css.in-dekujeme .recapitulation-table tr:has(img) td { margin-left: 0; }
+  body.blank-mode-css.in-dekujeme .recapitulation-table img { display: block; width: 9rem; height: auto; padding: var(--space-xs); border-radius: var(--radius-s); background: var(--c-white); }
+
+  /* obsah objednávky: [fotka 56 | název / počet + gramáž | cena] */
+  body.blank-mode-css.in-dekujeme .co-order :is(table, tbody) { display: block; width: 100%; }
+  body.blank-mode-css.in-dekujeme .co-order tr {
+    display: grid;
+    grid-template-columns: 3.5rem auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "foto nazev nazev cena"
+      "foto pocet .     cena";
+    align-items: center;
+    column-gap: var(--space-m);
+    row-gap: 0.25rem;
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--c-white);
+  }
+  body.blank-mode-css.in-dekujeme .co-order tr:last-child { padding-bottom: 0; }
+  body.blank-mode-css.in-dekujeme .co-order td { padding: 0; }
+  body.blank-mode-css.in-dekujeme .co-order .cart-p-image { grid-area: foto; }
+  body.blank-mode-css.in-dekujeme .co-order .cart-p-image img { display: block; width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 2px; }
+  /* název td: <span>název</span><br>gramáž (holý text) → obal display: contents, gramáž = anonymní položka v prázdné buňce za počtem */
+  body.blank-mode-css.in-dekujeme .co-order .p-name { display: contents; font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-dekujeme .co-order .p-name br { display: none; }
+  body.blank-mode-css.in-dekujeme .co-order .p-name > span { grid-area: nazev; align-self: end; font-size: var(--fs-ui-m); }
+  body.blank-mode-css.in-dekujeme .co-order .p-quantity { grid-area: pocet; margin-right: calc(var(--space-xs) - var(--space-m)); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); white-space: nowrap; }
+  body.blank-mode-css.in-dekujeme .co-order .p-quantity > :is(span, strong) { display: none; } /* „/ cena za kus“ – v návrhu není */
+  body.blank-mode-css.in-dekujeme .co-order .p-price {
+    grid-area: cena;
+    align-self: start;
+    font: var(--fw-semibold) var(--fs-s) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* tlačítka: hlavní černé na středu, další (u přihlášeného) jako textová pod ním */
+  body.blank-mode-css.in-dekujeme .order-complete-links {
+    grid-area: odkazy;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-m) var(--space-l);
+    margin-top: 2.5rem;
+  }
+  body.blank-mode-css.in-dekujeme .order-complete-links p { margin: 0; }
+  body.blank-mode-css.in-dekujeme .order-complete-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  body.blank-mode-css.in-dekujeme .order-complete-links a.btn-primary {
+    min-height: 3rem;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.in-dekujeme .order-complete-links a:not(.btn-primary):hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    body.blank-mode-css.in-dekujeme .order-complete-links a.btn-primary:hover { background: #222; }
+  }
+  body.blank-mode-css.in-dekujeme .order-complete-links a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+}
