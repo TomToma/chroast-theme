@@ -42,7 +42,9 @@ function prepinace() {
     .map((a) => ({ text: a.textContent.trim(), url: a.getAttribute("href") }))
     .filter((m, i, vse) => m.text && vse.findIndex((x) => x.text === m.text) === i);
   if (meny.length > 1) {
-    const ted = document.querySelector('[data-testid="topnavCurrencyDropdown"] button')?.textContent.trim();
+    // aktuální měna z dataLayer (tlačítko v horní liště Shoptetu nemusí odpovídat) → vybrat odkaz s jejím kódem
+    const kod = window.dataLayer?.[0]?.shoptet?.currency ?? "CZK";
+    const ted = meny.find((m) => m.url.includes(`currencyCode=${kod}`))?.url;
     box.append(vyber("Měna", meny, ted));
   }
   if (box.childElementCount) nav.append(box);
