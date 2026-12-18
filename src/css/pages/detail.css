@@ -188,7 +188,16 @@
   }
 
   /* ── galerie: [‹ tečky ›] pod fotkou; mobil šipky přes fotku ── */
-  body.blank-mode-css.type-detail .ch-galerie-on .p-thumbnails-wrapper { display: none; }
+  /* víc fotek → náhledy skrýt hned a držet místo pro [‹ tečky ›] (JS je doplní) – bez posunu obsahu */
+  body.blank-mode-css.type-detail .p-image-wrapper:has(.p-thumbnail ~ .p-thumbnail) .p-thumbnails-wrapper { display: none; }
+  body.blank-mode-css.type-detail .p-image-wrapper:has(.p-thumbnail ~ .p-thumbnail):not(.ch-galerie-on) {
+    padding-bottom: calc(2.75rem + var(--space-xs));
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-detail .p-image-wrapper:has(.p-thumbnail ~ .p-thumbnail):not(.ch-galerie-on) {
+      padding-bottom: calc(2.75rem + var(--space-s));
+    }
+  }
   body.blank-mode-css.type-detail .p-image-wrapper { position: relative; }
   body.blank-mode-css .ch-galerie {
     display: flex;
