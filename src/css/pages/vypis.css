@@ -233,7 +233,8 @@
   }
 
   /* ── Časté dotazy (spodní popis kategorie → JS: details/summary). Figma mobil: nadpis Dosis 28 bold, prostrkání 2 %;
-        otázka Dosis 17 bold verzálkami se šipkou vpravo; odpověď Dosis 19 Grey. Desktop v návrhu není → PROZATÍMNÍ stejné, max. šířka 50 rem. ── */
+        otázka Dosis 17 bold verzálkami se šipkou vpravo; odpověď Dosis 19 Grey.
+        Desktop (Figma Výpis, export 17. 12.): sloupec 842 na středu, nadpis H2 44, mezi otázkami ~57 px. ── */
   body.blank-mode-css .category__secondDescription { margin-top: 4rem; }
   body.blank-mode-css .ch-faq { max-width: 50rem; }
   body.blank-mode-css .ch-faq > h2 {
@@ -272,4 +273,10 @@
   }
   body.blank-mode-css .ch-faq__odpoved > :first-child { margin-top: 0; }
   body.blank-mode-css .ch-faq__odpoved > :last-child { margin-bottom: 0; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-faq { max-width: 52.625rem; margin-inline: auto; }   /* 842 */
+    body.blank-mode-css .ch-faq > h2 { margin-bottom: 2rem; font-size: var(--fs-h2); letter-spacing: var(--ls-h2); }
+    body.blank-mode-css .ch-faq__polozka + .ch-faq__polozka { margin-top: 0.75rem; }
+    body.blank-mode-css .ch-faq__odpoved { padding-bottom: var(--space-xs); }
+  }
 }
