@@ -200,8 +200,7 @@
     align-items: center;
     gap: var(--space-xs);                       /* ikona 24 + 8 → text na 32 */
   }
-  body.blank-mode-css #footer :is(.ch-kontakt-mail, .ch-kontakt-tel, .ch-site a)::before,
-  body.blank-mode-css #footer .ch-kontakt-bary::after {
+  body.blank-mode-css #footer :is(.ch-kontakt-mail, .ch-kontakt-tel, .ch-site a)::before {
     content: "";
     flex: none;
     width: var(--ikona-velikost, 1.5rem);
@@ -211,9 +210,7 @@
   }
   body.blank-mode-css #footer .ch-kontakt-mail::before { --ikona: var(--ikona-mail); }
   body.blank-mode-css #footer .ch-kontakt-tel::before { --ikona: var(--ikona-telefon); }
-  /* „Naše espresso bary“ bez ikony vlevo, chevron vpravo (zarovnaný na šířku sloupce kontaktů) */
-  body.blank-mode-css #footer .ch-kontakt-bary { justify-content: space-between; min-width: 10.5rem; }
-  body.blank-mode-css #footer .ch-kontakt-bary::after { --ikona: var(--ikona-chevron-mala); --ikona-velikost: 0.75rem; }
+  /* „Napište nám“ a „Naše espresso bary“ bez ikony (Figma 17. 12. – chevron u barů zrušen) */
 
   /* sociální sítě (volitelné ul.ch-site v banneru Kontakty): mobil vpravo od kontaktů 40 px, desktop pod nimi 32 px */
   body.blank-mode-css #footer .ch-site {
@@ -247,6 +244,57 @@
   }
   @media (min-width: 1200px) {
     body.blank-mode-css #footer .ch-paticka-odkazy ul { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0.25rem; }
+  }
+
+  /* ── Odkazy ve dvou seznamech (banner od 17. 12.): [O nás … Možnosti doručení] | [obchodní podmínky, ochrana údajů,
+        pod nimi přepínače jazyka a měny (paticka.js)] – Figma Footer 17. 12. (Iveta: „legal položky a přepínače“) ── */
+  body.blank-mode-css #footer .ch-paticka-odkazy:has(> ul + ul) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+  }
+  body.blank-mode-css #footer .ch-paticka-odkazy:has(> ul + ul) ul {
+    grid-template-columns: none;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+  @media (min-width: 768px) {
+    body.blank-mode-css #footer .ch-paticka-odkazy:has(> ul + ul) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "odkazy pravni" "odkazy prepinace";
+      column-gap: 5rem;                         /* jako dosavadní 2 sloupce odkazů → poslední sloupec na x 1147 */
+    }
+    body.blank-mode-css #footer .ch-paticka-odkazy:has(> ul + ul) > ul:first-child { grid-area: odkazy; }
+    body.blank-mode-css #footer .ch-paticka-odkazy > .ch-paticka-pravni { grid-area: pravni; }
+    body.blank-mode-css #footer .ch-paticka-odkazy > .ch-paticka-prepinace { grid-area: prepinace; }
+  }
+
+  /* přepínače: „Česky ⌄“, „CZK ⌄“ – nativní select bez rámečku, Inter 14, malý chevron */
+  body.blank-mode-css #footer .ch-paticka-prepinace { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); }
+  body.blank-mode-css #footer .ch-paticka-prepinace select {
+    min-height: 2rem;
+    padding: 0 1.5rem 0 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--c-white);
+    font: var(--fw-medium) var(--fs-ui-s) / 1 var(--font-ui);
+    appearance: none;
+    cursor: pointer;
+  }
+  body.blank-mode-css #footer .ch-paticka-prepinace select option { color: var(--c-black); }
+  body.blank-mode-css #footer .ch-paticka-prepinace select:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css #footer .ch-paticka-prepinace label { position: relative; display: inline-flex; align-items: center; }
+  body.blank-mode-css #footer .ch-paticka-prepinace label::after {
+    content: "";
+    position: absolute;
+    right: 0.25rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: currentColor;
+    mask: var(--ikona-sipka-dolu) center / contain no-repeat;
+    pointer-events: none;
   }
 
   /* ── spodní řádek: copyright + „Vytvořil Shoptet Premium“ (povinné) ── */
