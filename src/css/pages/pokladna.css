@@ -15,7 +15,7 @@
   body.blank-mode-css.in-krok-1 .cart-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "kroky" "zaklad" "doprava" "rekap" "tlacitka";
+    grid-template-areas: "hlaska" "kroky" "zaklad" "doprava" "rekap" "tlacitka";
     counter-reset: sekce;
   }
   body.blank-mode-css.in-krok-1 :is(#checkoutContent, #checkoutSidebar, #checkoutContent > .cart-content, #checkoutSidebar > .cart-content) { display: contents; }
@@ -27,8 +27,8 @@
   @media (min-width: 1024px) {
     body.blank-mode-css.in-krok-1 .cart-row {
       grid-template-columns: minmax(0, 1fr) 25.3125rem;   /* 405 */
-      grid-template-rows: auto auto auto auto 1fr;
-      grid-template-areas: "kroky kroky" "zaklad rekap" "doprava rekap" "tlacitka rekap" ". rekap";
+      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-areas: "hlaska hlaska" "kroky kroky" "zaklad rekap" "doprava rekap" "tlacitka rekap" ". rekap";
       column-gap: 3.5rem;
     }
     body.blank-mode-css.in-krok-1 #select-country-payment { margin-top: 3.5rem; }
@@ -222,11 +222,12 @@
   @media (min-width: 1024px) {
     body.blank-mode-css.in-krok-2 .cart-row { grid-template-columns: minmax(0, 1fr) 25.3125rem; column-gap: 3.5rem; }
     body.blank-mode-css.in-krok-2 .cart-row .cart-content > * { grid-column: 1; }
-    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .cart-header { grid-column: 1 / -1; grid-row: 1; }
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .site-msg-custom { grid-column: 1 / -1; grid-row: 1; }
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .cart-header { grid-column: 1 / -1; grid-row: 2; }
     /* rekapitulace vpravo přes všechny řádky (prázdné řádky navíc mají výšku 0, mezery řeší okraje) */
     body.blank-mode-css.in-krok-2 .cart-row .cart-content > .order-summary {
       grid-column: 2;
-      grid-row: 2 / span 20;
+      grid-row: 3 / span 20;
       position: sticky;
       top: calc(var(--hl-vyska, 5.5rem) + var(--space-l));
       align-self: start;

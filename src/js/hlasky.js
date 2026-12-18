@@ -4,6 +4,7 @@
  *    Shoptet je přidává i dodatečně (AJAX) → MutationObserver.
  *  - Informační lišta: Shoptet křížek vypisuje jako <div class="close"> → doplníme roli tlačítka, popisek a ovládání
  *    klávesnicí (Enter / mezerník = klik, zavření a zapamatování dál dělá Shoptet).
+ *  - Hláška v košíku a pokladně (.site-msg-custom): Shoptet křížek nemá, návrh ano → zavře ji jen na této stránce.
  */
 
 const CS = () => (document.documentElement.lang || "cs").startsWith("cs");
@@ -43,6 +44,15 @@ function infolista() {
 
 export function initHlasky() {
   infolista();
+  const vKosiku = document.querySelector(".site-msg-custom");
+  if (vKosiku) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ch-hlaska-zavrit";
+    btn.setAttribute("aria-label", CS() ? "Zavřít oznámení" : "Close notice");
+    btn.addEventListener("click", () => vKosiku.remove());
+    vKosiku.append(btn);
+  }
   const zpravy = document.querySelector(".messages");
   if (!zpravy) return;
   krizky(zpravy);

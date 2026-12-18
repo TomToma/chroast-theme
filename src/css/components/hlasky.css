@@ -129,6 +129,32 @@
 }
 
 /*
+ * Informační hláška v košíku a pokladně (administrace → hláška pro jednotlivé kroky; Shoptet ji vypíše jako
+ * div.site-msg-custom.step-N v .cart-content za kroky) podle Figmy (Košík → Infolišta, 17. 12. 2026): pruh Salmon
+ * přes celou šířku hned pod hlavičkou, text Dosis 17 vlevo (zarovnaný s obsahem), křížek vpravo (hlasky.js – zavře
+ * jen na této stránce). Místo v rozvržení: řádek „hlaska“ v mřížce košíku a kroků (kosik.css, pokladna.css).
+ * Pruh přes celou šířku okna: stín + ořez (bez 100vw → bez vodorovného posuvníku).
+ */
+@layer components {
+  body.blank-mode-css .site-msg-custom {
+    grid-area: hlaska;
+    position: relative;
+    margin: 0;
+    padding: var(--space-m) 3rem var(--space-m) 0;
+    background: var(--c-salmon);
+    box-shadow: 0 0 0 100vmax var(--c-salmon);
+    clip-path: inset(0 -100vmax);
+    color: var(--c-black);
+    font: var(--fw-regular) var(--fs-m) / 1.35 var(--font-heading);
+  }
+  body.blank-mode-css .site-msg-custom p { margin: 0; }
+  body.blank-mode-css .site-msg-custom p + p { margin-top: var(--space-2xs); }
+  body.blank-mode-css .site-msg-custom a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  body.blank-mode-css .site-msg-custom .ch-hlaska-zavrit { right: -0.75rem; color: var(--c-black); }
+  body.blank-mode-css .site-msg-custom .ch-hlaska-zavrit::before { width: 0.875rem; height: 0.875rem; }
+}
+
+/*
  * Kontaktní box (prázdný košík, kontaktní stránky): obrázek z administrace (Kontaktní údaje) nemá rozměry
  * → při načtení odsouval obsah (CLS 0,24–0,32 na /kosik/ mobil). Pevná velikost, obrázek se do ní vejde.
  * PROZATÍMNÍ – stránka košíku zatím nemá návrh.

@@ -82,7 +82,7 @@
   body.blank-mode-css.in-kosik .cart-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "kroky" "tabulka" "extra" "souhrn";
+    grid-template-areas: "hlaska" "kroky" "tabulka" "extra" "souhrn";
     column-gap: 4rem;
   }
   body.blank-mode-css.in-kosik .cart-row > :is(.col-md-8, .col-md-4),
@@ -94,7 +94,7 @@
   @media (min-width: 768px) {
     body.blank-mode-css.in-kosik .cart-row {
       grid-template-columns: minmax(0, 1fr) 20.9375rem; /* 335 */
-      grid-template-areas: "kroky kroky" "tabulka tabulka" "extra souhrn";
+      grid-template-areas: "hlaska hlaska" "kroky kroky" "tabulka tabulka" "extra souhrn";
     }
   }
 
