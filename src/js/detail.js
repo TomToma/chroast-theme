@@ -63,6 +63,22 @@ function usp() {
   return ul;
 }
 
+/** Ceny variant, jak je Shoptet vypsal do stránky (pro tohoto zákazníka, v jeho měně): priceId → { cislo, text }. */
+function cenyZeStranky() {
+  const out = new Map();
+  const html = document.documentElement.innerHTML;
+  for (const m of html.matchAll(/"id":(\d+),"code":"(?:[^"\\]|\\.)*","price":"((?:[^"\\]|\\.)+)"[^{}]*?"priceUnformatted":([\d.]+)/g)) {
+    let text = m[2];
+    try {
+      text = JSON.parse(`"${m[2]}"`);
+    } catch {
+      /* necháme */
+    }
+    out.set(Number(m[1]), { cislo: Number(m[3]), text: text.replace(/\s+/g, " ").trim() });
+  }
+  return out;
+}
+
 async function vylepsiDetail() {
   const info = document.querySelector(".p-detail .p-info-wrapper");
   if (!info || info.dataset.chDetail) return;
@@ -102,12 +118,21 @@ async function vylepsiDetail() {
   const cenyNesedi = produkt.varianty.some((v) => cenyNaStrance.has(v.kod) && Math.abs(cenyNaStrance.get(v.kod) - v.cena) > 0.5);
   const { rezimShoptet } = nakupDetailu(koren, produkt, cenyNesedi);
 
-  // cena za kg pod každou gramáží (Figma) – jen hlavní ceník v Kč (jinak by byla ze špatných cen)
-  if (!rezimShoptet) {
-    for (const input of koren.querySelectorAll(".ch-gramaz input")) {
-      const v = produkt.varianty.find((x) => String(x.priceId) === input.value);
-      if (v?.cenaZaKg) input.parentElement.append(el("small", "ch-gramaz__kg", `${new Intl.NumberFormat("cs-CZ").format(v.cenaZaKg)} Kč/kg`));
+  // cena za kg pod každou gramáží (Figma). Gramáž je v Shoptetu (Množství v balení) → variants.json.
+  // Hlavní ceník v Kč: z variants.json; jiná měna / ceník: z ceny varianty, kterou Shoptet vypsal do stránky.
+  const ceny = rezimShoptet ? cenyZeStranky() : null;
+  const cislo = (n, des) => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des }).format(n);
+  for (const input of koren.querySelectorAll(".ch-gramaz input")) {
+    const v = produkt.varianty.find((x) => String(x.priceId) === input.value);
+    if (!v?.gramy) continue;
+    let text = "";
+    if (!rezimShoptet && v.cenaZaKg) text = `${cislo(v.cenaZaKg, 0)} Kč/kg`;
+    else if (ceny?.has(v.priceId)) {
+      const { cislo: c, text: t } = ceny.get(v.priceId);
+      const des = /,\d{2}\b/.test(t) ? 2 : 0; // „€12,70“ → 2 desetinná místa, „310 Kč“ → 0
+      text = `${t.replace(/\d[\d\s\u00a0.,]*\d|\d/, cislo((c * 1000) / v.gramy, des))}/kg`;
     }
+    if (text) input.parentElement.append(el("small", "ch-gramaz__kg", text));
   }
 }
 

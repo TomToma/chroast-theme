@@ -77,9 +77,9 @@ type Kava = {
 const nesrovnalosti: string[] = [];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** "250 g" → 250, "250g" → 250, "1 kg" → 1000, "5x1kg" → 5000 */
+/** "250 g" → 250, "250g" → 250, "1 kg" → 1000, "1 000 g" → 1000, "5x1kg" → 5000 */
 function gramy(text: string): number | null {
-  const m = text.replace(",", ".").match(/(?:(\d+)\s*x\s*)?(\d+(?:\.\d+)?)\s*(kg|g)\b/i);
+  const m = text.replace(/(\d)[\s\u00a0]+(?=\d{3}\b)/g, "$1").replace(",", ".").match(/(?:(\d+)\s*x\s*)?(\d+(?:\.\d+)?)\s*(kg|g)\b/i);
   if (!m) return null;
   const kusy = m[1] ? +m[1] : 1;
   return Math.round(kusy * +m[2] * (m[3].toLowerCase() === "kg" ? 1000 : 1));
@@ -126,8 +126,16 @@ function prevedVariantu(v: any, nazev: string, merch: boolean, fotky: any[]): Va
     return null;
   }
   const label = (v.parameters ?? []).map((p: any) => p.paramValue).join(" / ") || v.name || "";
-  const g = merch ? null : gramy(label);
+  // gramáž: z měrné jednotky Shoptetu (Množství v balení, vyplněno 18. 12. 2026), jinak z názvu varianty
+  const mu = v.measureUnit;
+  const zJednotky = mu && Number(mu.packagingAmount) > 0 && /^(g|kg)$/.test(mu.packagingUnitName ?? "")
+    ? Math.round(Number(mu.packagingAmount) * (mu.packagingUnitName === "kg" ? 1000 : 1))
+    : null;
+  const g = merch ? null : zJednotky ?? gramy(label);
   if (!merch && g === null) nesrovnalosti.push(`${nazev}: nelze přečíst gramáž z „${label}“`);
+  if (!merch && g !== null && zJednotky === null) nesrovnalosti.push(`${nazev}: ${v.code} nemá vyplněné Množství v balení (gramáž z názvu)`);
+  if (!merch && zJednotky !== null && gramy(label) !== null && gramy(label) !== zJednotky)
+    nesrovnalosti.push(`${nazev}: ${v.code} název „${label}“ ≠ Množství v balení ${mu.packagingAmount} ${mu.packagingUnitName}`);
   if (!merch && /\d(g|kg)\b/i.test(label)) nesrovnalosti.push(`${nazev}: hodnota „${label}“ bez mezery (sjednotit na „250 g“)`);
   // hlavní ceník; když varianta v ceníku chybí, vezme se cena z produktu
   const hlavni = hlavniCenik.get(v.code);
@@ -160,7 +168,7 @@ const hlavniCenik = await nactiHlavniCenik();
 const kavy = new Set((await vsechnyProdukty(KATEGORIE_KAVA)).map((p) => p.guid));
 const vysledek: Record<string, Kava> = {};
 for (const p of await vsechnyProdukty()) {
-  const d = (await api("GET", `/api/products/${p.guid}?include=variantParameters,flags,filteringParameters,images`)).data;
+  const d = (await api("GET", `/api/products/${p.guid}?include=variantParameters,flags,filteringParameters,images,measureUnit`)).data;
   await sleep(150);
   if (!d.url) continue;
   const url = new URL(d.url).pathname;
