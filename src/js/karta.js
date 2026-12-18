@@ -21,6 +21,8 @@ const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu"
 const CHUT = { "Sladké": "Sladká chuť", "Ovocné": "Ovocná chuť", "Exotické": "Exotická chuť" };
 const PREFEROVANA_GRAMAZ = 250; // předvolba; nejbližší dostupná varianta (Figma: „Nejoblíbenější“ – upřesnit)
 
+/** Měna, ve které zákazník nakupuje. Ceny ve variants.json jsou v Kč → v jiné měně ceny bere karta od Shoptetu. */
+export const jeKc = () => (window.dataLayer?.[0]?.shoptet?.currency ?? "CZK") === "CZK";
 const kc = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 0 });
 const cenaText = (n) => kc.format(n).replace(/ Kč$/, " Kč");
 
@@ -67,7 +69,16 @@ function nactiCenyZDetailu(url) {
         .then((html) => {
           const out = new Map();
           // Shoptet vypisuje varianty jako {"16-16":{"name":…,"id":2029,"code":"1018\/200","price":"390 Kč",…}}
-          for (const m of html.matchAll(/"id":(\d+),"code":"[^"]*","price":"([^"]+)"/g)) out.set(Number(m[1]), m[2]);
+          // cena je řetězec JSON – jiné měny než Kč mají znak zapsaný escape sekvencí („\u20ac15,90“) → rozkódovat
+          for (const m of html.matchAll(/"id":(\d+),"code":"(?:[^"\\]|\\.)*","price":"((?:[^"\\]|\\.)+)"/g)) {
+            let cena = m[2];
+            try {
+              cena = JSON.parse(`"${m[2]}"`);
+            } catch {
+              /* necháme, jak je */
+            }
+            out.set(Number(m[1]), cena.replace(/\s+/g, " ").trim());
+          }
           return out;
         })
         .catch(() => new Map()),
@@ -407,7 +418,7 @@ async function vylepsiVypis(dataUrl) {
       continue;
     }
     const odJson = Math.min(...produkt.varianty.map((v) => v.cena));
-    const rezimShoptet = cenik !== HLAVNI_CENIK || (odShoptet > 0 && Math.abs(odShoptet - odJson) > 0.5);
+    const rezimShoptet = cenik !== HLAVNI_CENIK || !jeKc() || (odShoptet > 0 && Math.abs(odShoptet - odJson) > 0.5);
     vylepsiKartu(karta, produkt, rezimShoptet);
   }
 }

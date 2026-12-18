@@ -7,7 +7,7 @@
  *    každou položkou) seskupíme do bloku 4 karet „Ostatní zákazníci také nakoupili“.
  * Shoptet obsah košíku po změně počtu překreslí (AJAX) → úpravy hlídá MutationObserver a jsou opakovatelné.
  */
-import { nactiData, popisChuti, vylepsiNoveKarty } from "./karta.js";
+import { jeKc, nactiData, popisChuti, vylepsiNoveKarty } from "./karta.js";
 
 const el = (tag, className, text) => {
   const e = document.createElement(tag);
@@ -65,7 +65,7 @@ async function radky() {
       if (chut) r.querySelector(".p-name")?.append(el("p", "ch-kos-chut", chut));
     }
     const gramaz = el("td", "ch-kos-gramaz", varianta?.label ?? varText);
-    const kg = el("td", "ch-kos-kg", varianta?.cenaZaKg ? `${kc.format(varianta.cenaZaKg)} Kč/kg` : "");
+    const kg = el("td", "ch-kos-kg", varianta?.cenaZaKg && jeKc() ? `${kc.format(varianta.cenaZaKg)} Kč/kg` : ""); // JSON je v Kč
     r.querySelector(".p-total")?.before(gramaz, kg);
     // tlačítka množství: Shoptet má pořadí [pole, +, −] → CSS je přeřadí na [−, pole, +]
   }
@@ -175,7 +175,7 @@ async function doporuceni() {
     if (od != null) nabidka.dataset.microPrice = String(od);
     const ceny = el("div", "prices");
     const cena = el("div", "price price-final");
-    cena.append(el("strong", "", od != null ? `od ${kc.format(od)} Kč` : ""));
+    cena.append(el("strong", "", od != null && jeKc() ? `od ${kc.format(od)} Kč` : "")); // v jiné měně cenu doplní karta od Shoptetu
     ceny.append(cena);
     const tools = el("div", "p-tools");
     const detail = el("a", "btn btn-primary", "Detail");
