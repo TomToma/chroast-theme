@@ -5,10 +5,13 @@
  *   Nadpisy „1.–3.“ Dosis 24 bold, prostrkání 2 %; řádek dopravy/platby: odsazení 24, kolečko 16, název Inter 16 bold,
  *   podtext Inter 14, logo 72 × 33, cena Dosis 17 semibold vpravo; vybraný řádek Bluegray (zaoblení 4), ostatní oddělené linkou.
  * HTML Shoptetu se nemění: obaly sloupců mají display: contents, pořadí určuje grid (rekapitulace vpravo přes všechny řádky).
+ * Krok „Informace o vás“ (/objednavka/krok-2/, body.in-krok-2) – vlastní rámec nemá, agentura (komentář 17. 12.): „Layout zůstává
+ * ve 3. kroku stejný, jen se změní položky formuláře.“ → rozložení, nadpisy a rekapitulace jako krok 1, pole a zaškrtávátka
+ * z Komponent (formulare.css). Rozložení polí do dvou sloupců a telefon s předvolbou: PROZATÍMNÍ – odvozeno, ne z návrhu.
  */
 @layer pages {
   /* ── rozvržení ── */
-  body.blank-mode-css.in-krok-1 .cart-inner { max-width: 80rem; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-inner { max-width: 80rem; }
   body.blank-mode-css.in-krok-1 .cart-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -111,7 +114,7 @@
     white-space: nowrap;
   }
   /* „?“ → ikona ⓘ (bublina = tooltip Shoptetu) */
-  body.blank-mode-css.in-krok-1 .question-tooltip {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .question-tooltip {
     display: block;
     width: 1rem;
     height: 1rem;
@@ -130,76 +133,185 @@
   }
 
   /* ── rekapitulace ── */
-  body.blank-mode-css.in-krok-1 .order-summary-inner {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner {
     padding: var(--space-l);
     border-radius: var(--radius-m);
     background: var(--c-bluegray);
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
   }
   @media (min-width: 768px) {
-    body.blank-mode-css.in-krok-1 .order-summary-inner { padding: 2rem; }
+    body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner { padding: 2rem; }
   }
-  body.blank-mode-css.in-krok-1 .order-summary-inner > h2 {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner > h2 {
     margin: 0;
     padding-bottom: var(--space-m);
     font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
     letter-spacing: var(--ls-heading);
     text-transform: uppercase;
   }
-  body.blank-mode-css.in-krok-1 .order-summary-inner > :is(.cart-items, .order-summary-item, .order-recapitulation) {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner > :is(.cart-items, .order-summary-item, .order-recapitulation) {
     padding-block: var(--space-m);
     border-top: 1px solid var(--c-white);
   }
-  body.blank-mode-css.in-krok-1 .order-summary-inner .cart-items { display: flex; flex-direction: column; gap: var(--space-m); }
-  body.blank-mode-css.in-krok-1 .order-summary-inner .cart-items > .cart-item + .cart-item { padding-top: var(--space-m); border-top: 1px solid var(--c-white); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner .cart-items { display: flex; flex-direction: column; gap: var(--space-m); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-inner .cart-items > .cart-item + .cart-item { padding-top: var(--space-m); border-top: 1px solid var(--c-white); }
   /* položka: [název] / [2 ks  200 g … 780 Kč] – gramáž je uvnitř odkazu názvu → obaly display: contents */
-  body.blank-mode-css.in-krok-1 .cart-item {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--space-xs);
     font-weight: var(--fw-medium);
   }
-  body.blank-mode-css.in-krok-1 .cart-item::after { content: ""; flex-basis: 100%; order: 1; }
-  body.blank-mode-css.in-krok-1 .cart-item :is(.cart-item-name, .main-link) { display: contents; color: var(--c-black); }
-  body.blank-mode-css.in-krok-1 .cart-item :is(.cart-item-amount, .main-link-variant, .cart-item-price) { margin-top: 0.375rem; }
-  body.blank-mode-css.in-krok-1 .cart-item .cart-item-amount { order: 2; font-weight: var(--fw-regular); }
-  body.blank-mode-css.in-krok-1 .cart-item .main-link-variant { order: 3; font-weight: var(--fw-regular); }
-  body.blank-mode-css.in-krok-1 .cart-item .cart-item-price { order: 4; margin-left: auto; }
-  body.blank-mode-css.in-krok-1 :is(.cart-item-price, .order-summary-item.helper > div + div, .recapitulation-shipping-billing-info > span) {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item::after { content: ""; flex-basis: 100%; order: 1; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item :is(.cart-item-name, .main-link) { display: contents; color: var(--c-black); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item :is(.cart-item-amount, .main-link-variant, .cart-item-price) { margin-top: 0.375rem; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item .cart-item-amount { order: 2; font-weight: var(--fw-regular); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item .main-link-variant { order: 3; font-weight: var(--fw-regular); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .cart-item .cart-item-price { order: 4; margin-left: auto; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) :is(.cart-item-price, .order-summary-item.helper > div + div, .recapitulation-shipping-billing-info > span) {
     font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
     letter-spacing: var(--ls-small);
     text-transform: uppercase;
     white-space: nowrap;
   }
-  body.blank-mode-css.in-krok-1 .order-summary-item.helper { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-m); }
-  body.blank-mode-css.in-krok-1 .order-summary-item.helper strong { font-weight: var(--fw-medium); }
-  body.blank-mode-css.in-krok-1 .order-recapitulation { display: flex; flex-direction: column; gap: var(--space-s); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-item.helper { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-m); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-item.helper strong { font-weight: var(--fw-medium); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-recapitulation { display: flex; flex-direction: column; gap: var(--space-s); }
   /* doprava / platba: [popisek] / [název (šedě) … cena]; název je holý text v <strong> → anonymní položka mřížky */
-  body.blank-mode-css.in-krok-1 .recapitulation-single {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .recapitulation-single {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     column-gap: var(--space-m);
     row-gap: 0.125rem;
   }
-  body.blank-mode-css.in-krok-1 .recapitulation-shipping-billing-label { display: block; grid-column: 1 / -1; grid-row: 1; font-weight: var(--fw-medium); }
-  body.blank-mode-css.in-krok-1 .recapitulation-shipping-billing-info { display: contents; color: var(--c-grey); font-weight: var(--fw-regular); }
-  body.blank-mode-css.in-krok-1 .recapitulation-shipping-billing-info > span { grid-column: 2; grid-row: 2; color: var(--c-black); }
-  body.blank-mode-css.in-krok-1 .order-summary-item.price { padding-bottom: 0; }
-  body.blank-mode-css.in-krok-1 .order-summary-item.price .price-wrapper {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .recapitulation-shipping-billing-label { display: block; grid-column: 1 / -1; grid-row: 1; font-weight: var(--fw-medium); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .recapitulation-shipping-billing-info { display: contents; color: var(--c-grey); font-weight: var(--fw-regular); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .recapitulation-shipping-billing-info > span { grid-column: 2; grid-row: 2; color: var(--c-black); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-item.price { padding-bottom: 0; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .order-summary-item.price .price-wrapper {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     gap: var(--space-2xs) var(--space-m);
   }
-  body.blank-mode-css.in-krok-1 .price-wrapper .price-label.price-primary { font-weight: var(--fw-medium); }
-  body.blank-mode-css.in-krok-1 .price-wrapper strong.price-primary {
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .price-wrapper .price-label.price-primary { font-weight: var(--fw-medium); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .price-wrapper strong.price-primary {
     justify-self: end;
     font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
     letter-spacing: var(--ls-heading);
     text-transform: uppercase;
   }
-  body.blank-mode-css.in-krok-1 .price-wrapper .price-secondary { justify-self: start; color: var(--c-grey); font-weight: var(--fw-regular); }
-  body.blank-mode-css.in-krok-1 .price-wrapper strong.price-secondary { justify-self: end; }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .price-wrapper .price-secondary { justify-self: start; color: var(--c-grey); font-weight: var(--fw-regular); }
+  body.blank-mode-css:is(.in-krok-1, .in-krok-2) .price-wrapper strong.price-secondary { justify-self: end; }
+
+  /* ══ krok 2 – Informace o vás ══
+     HTML: form#order-form obaluje celý .cart-row; vlevo osobní údaje, fakturační a doručovací adresa, poznámka, newsletter;
+     vpravo rekapitulace, souhlasy a tlačítka → souhlasy a tlačítka jdou mřížkou pod formulář vlevo (jako v kroku 1). */
+  body.blank-mode-css.in-krok-2 .cart-row { display: grid; grid-template-columns: minmax(0, 1fr); counter-reset: sekce; }
+  body.blank-mode-css.in-krok-2 :is(#checkoutContent, #checkoutSidebar, #checkoutContent > .cart-content, #checkoutSidebar > .cart-content) { display: contents; }
+  body.blank-mode-css.in-krok-2 #checkoutSidebar .checkout-box { display: none; } /* kontakty – v návrhu kroku 1 nejsou */
+  body.blank-mode-css.in-krok-2 .co-contact-information { margin-top: 2.5rem; }
+  body.blank-mode-css.in-krok-2 :is(.co-billing-address, #shipping-address, .co-box-additional) { margin-top: 3rem; }
+  body.blank-mode-css.in-krok-2 .co-billing-address > fieldset + .form-group { margin-top: var(--space-l); } /* Doručit na jinou adresu */
+  body.blank-mode-css.in-krok-2 .order-summary { margin-top: 3rem; }
+  body.blank-mode-css.in-krok-2 .consents-first { margin-top: 2.5rem; }
+  body.blank-mode-css.in-krok-2 .consents + .consents { margin-top: var(--space-s); }
+  body.blank-mode-css.in-krok-2 .next-step { margin-top: 2.5rem; }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.in-krok-2 .cart-row { grid-template-columns: minmax(0, 1fr) 25.3125rem; column-gap: 3.5rem; }
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > * { grid-column: 1; }
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .cart-header { grid-column: 1 / -1; grid-row: 1; }
+    /* rekapitulace vpravo přes všechny řádky (prázdné řádky navíc mají výšku 0, mezery řeší okraje) */
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .order-summary {
+      grid-column: 2;
+      grid-row: 2 / span 20;
+      position: sticky;
+      top: calc(var(--hl-vyska, 5.5rem) + var(--space-l));
+      align-self: start;
+      margin-top: 3.5rem;
+    }
+    body.blank-mode-css.in-krok-2 .co-contact-information { margin-top: 3.5rem; }
+    body.blank-mode-css.in-krok-2 .next-step { justify-content: space-between; margin-top: 3rem; }
+  }
+
+  /* sekce: fieldsety bez rámečků, nadpis jako v kroku 1 („1. Osobní údaje“, „2. Fakturační adresa“…) */
+  body.blank-mode-css.in-krok-2 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  body.blank-mode-css.in-krok-2 .cart-content :is(.co-box, #shipping-address) h2 {
+    margin: 0 0 var(--space-xs);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+    counter-increment: sekce;
+  }
+  body.blank-mode-css.in-krok-2 .cart-content :is(.co-box, #shipping-address) h2::before { content: counter(sekce) ". "; }
+
+  /* pole: 1 sloupec, od 640 px dva; nadpis, zaškrtávátka a řádek účtu přes celou šířku */
+  body.blank-mode-css.in-krok-2 :is(fieldset.co-box, .co-box > fieldset, #shipping-address > fieldset, #note > fieldset) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m) var(--space-l);
+  }
+  body.blank-mode-css.in-krok-2 :is(#company-info.visible, .form-option-block) { display: contents; }
+  @media (min-width: 640px) {
+    body.blank-mode-css.in-krok-2 :is(fieldset.co-box, .co-box > fieldset, #shipping-address > fieldset) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  body.blank-mode-css.in-krok-2 :is(fieldset.co-box, .co-box > fieldset, #shipping-address > fieldset) > :is(h2, .form-legend, .form-group:has(> input[type="checkbox"]), .form-group:has(.login-button)) { grid-column: 1 / -1; }
+  body.blank-mode-css.in-krok-2 .form-legend { margin: 0; color: var(--c-grey); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+
+  /* zákaznický účet: „Zákaznický účet  Přihlásit se do mého účtu“ v jednom řádku */
+  body.blank-mode-css.in-krok-2 .form-group:has(.login-button) { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); }
+  body.blank-mode-css.in-krok-2 .form-group:has(.login-button) .label { margin: 0; }
+  body.blank-mode-css.in-krok-2 .login-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    font: var(--fw-medium) var(--fs-ui-m) / 1.4 var(--font-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-krok-2 .login-button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* země: „Česká republika – Můžete změnit v předchozím kroku“ */
+  body.blank-mode-css.in-krok-2 .form-control-wrapper--with-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-xs); min-height: 3rem; align-content: center; font: var(--fw-medium) var(--fs-ui-m) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-krok-2 .form-control-wrapper--with-note strong { font-weight: inherit; }
+  body.blank-mode-css.in-krok-2 .helpNote { color: var(--c-grey); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); font-style: normal; }
+  body.blank-mode-css.in-krok-2 .helpNote a { color: inherit; text-decoration: underline; }
+  body.blank-mode-css.in-krok-2 .js-location--hidden { display: none; }
+
+  /* DIČ: nápověda ⓘ uvnitř pole vpravo */
+  body.blank-mode-css.in-krok-2 .form-group-hasTooltip .form-control-wrapper { position: relative; }
+  body.blank-mode-css.in-krok-2 .form-group-hasTooltip .form-control { padding-right: 2.75rem; }
+  body.blank-mode-css.in-krok-2 .form-group-tooltip { position: absolute; top: 1rem; right: var(--space-m); }
+
+  /* poznámka pro prodejce */
+  body.blank-mode-css.in-krok-2 #note.visible { margin-top: var(--space-m); }
+  body.blank-mode-css.in-krok-2 #remark { height: 7rem; padding-block: var(--space-s); line-height: 1.4; resize: vertical; }
+  body.blank-mode-css.in-krok-2 .stay-in-touch { display: flex; flex-direction: column; gap: var(--space-s); margin-top: var(--space-m); }
+  body.blank-mode-css.in-krok-2 .co-box-additional > .form-group + * { margin-top: 0; }
+  body.blank-mode-css.in-krok-2 .additional-information { color: var(--c-grey); font-size: var(--fs-ui-s); }
+
+  /* souhlasy pod formulářem */
+  body.blank-mode-css.in-krok-2 .consents label { font-size: var(--fs-ui-s); }
+  body.blank-mode-css.in-krok-2 .consents label a { color: var(--c-black); text-decoration: underline; }
+  /* „Objednat s povinností platby“ – text tlačítka vyžaduje zákon (objednávka zavazující k platbě), nezkracovat */
+  body.blank-mode-css.in-krok-2 .next-step #submit-order { gap: 0.3em; }
+
+  /* rekapitulace dopravy a platby: v kroku 2 jiné HTML než v kroku 1 – <span>popisek</span><strong><span>cena</span>název</strong> */
+  body.blank-mode-css.in-krok-2 .recapitulation-single > strong { display: contents; color: var(--c-grey); font-weight: var(--fw-regular); }
+  body.blank-mode-css.in-krok-2 .recapitulation-single > span { grid-column: 1 / -1; grid-row: 1; font-weight: var(--fw-medium); }
+  body.blank-mode-css.in-krok-2 .recapitulation-single > strong > span {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--c-black);
+    font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  body.blank-mode-css.in-krok-2 .order-summary-inner > .cart-items:has(.recapitulation-single) { gap: var(--space-s); }
+  body.blank-mode-css.in-krok-2 .order-summary-inner > .order-recapitulation:empty { display: none; }
 }
