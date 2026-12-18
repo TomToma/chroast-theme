@@ -51,7 +51,10 @@ export function nactiData(url = dataAdresa) {
     .then((json) => {
       if (!json) return null;
       const podleGuid = new Map();
-      for (const p of Object.values(json.produkty)) podleGuid.set(p.guid, p);
+      for (const [url, p] of Object.entries(json.produkty)) {
+        podleGuid.set(p.guid, p);
+        podleGuid.set(url, p); // detail hledá podle cesty URL („/espresso/apple-pie-…/“) – klíče se s GUID nepletou
+      }
       return podleGuid;
     })
     .catch(() => null);
@@ -421,6 +424,17 @@ async function vylepsiVypis(dataUrl) {
     const rezimShoptet = cenik !== HLAVNI_CENIK || !jeKc() || (odShoptet > 0 && Math.abs(odShoptet - odJson) > 0.5);
     vylepsiKartu(karta, produkt, rezimShoptet);
   }
+}
+
+/**
+ * Detail produktu: stejný nákupní blok jako na kartě (gramáž, cena, Do košíku / − počet +, EUR, jiné ceníky).
+ * koren musí obsahovat .p-in > .p-in-in (texty karty – na detailu skryté), .p-tools (nákup) a a.name (adresa detailu).
+ */
+export function nakupDetailu(koren, produkt) {
+  const rezimShoptet = priceListId() !== HLAVNI_CENIK || !jeKc();
+  vylepsiKartu(koren, produkt, rezimShoptet);
+  koren.classList.remove("ch-karta"); // vzhled karty ne – jen její části (.ch-gramaz, .ch-nakup)
+  return { rezimShoptet };
 }
 
 /** Vylepšit karty přidané do stránky později (např. doporučení v košíku). */

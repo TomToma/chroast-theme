@@ -13,6 +13,7 @@ import { initPokladna } from "./pokladna.js";
 import { initVyhledavani } from "./vyhledavani.js";
 import { initHlasky } from "./hlasky.js";
 import { initHlavicka } from "./hlavicka.js";
+import { initDetail } from "./detail.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -29,6 +30,7 @@ function start() {
   initVyhledavani();
   initHlasky();
   initHlavicka();
+  initDetail();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

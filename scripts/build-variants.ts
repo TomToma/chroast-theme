@@ -26,6 +26,9 @@ const PRIPRAVA: Record<string, string> = {
 };
 // Země původu = filtrovací parametr „Země původu“ (kód zeme-puvodu, založen 1. 12. 2026). Může mít víc hodnot (blendy).
 const PARAM_ZEME = "zeme-puvodu";
+// Zpracování = filtrovací parametr „Zpracování“ (kód zpracovani, založen 18. 12. 2026: Promyté, Naturální, Honey…).
+// Detail podle něj ukáže údaj nahoře a vloží společný text ze stránky /detail-spolecne-texty/.
+const PARAM_ZPRACOVANI = "zpracovani";
 // Barva merche = parametr variant „Barva“ (index barva-2, hodnoty BLACK, SAGE GREEN…)
 const PARAM_BARVA = "barva-2";
 // Fotky na kartě: velikost „detail“ (423 × 423, stejná jako hlavní fotka karty). Do JSON jde jen podepsaný název souboru,
@@ -63,6 +66,8 @@ type Kava = {
   tony: string[];
   /** země původu z parametru: kód hodnoty (= třída štítku) a název */
   zeme: { kod: string; nazev: string }[];
+  /** zpracování z parametru (název hodnoty), u káv bez parametru null */
+  zpracovani?: string | null;
   priznaky: string[];
   varianty: Varianta[];
   /** podepsané názvy souborů fotek v pořadí z administrace (1. = hlavní) */
@@ -207,6 +212,9 @@ for (const p of await vsechnyProdukty()) {
     .filter((f: any) => f.code === PARAM_ZEME)
     .flatMap((f: any) => (f.values ?? []).map((v: any) => ({ kod: v.valueIndex, nazev: v.name })));
 
+  const zpracovani =
+    (d.filteringParameters ?? []).find((f: any) => f.code === PARAM_ZPRACOVANI)?.values?.[0]?.name ?? null;
+
   // kontrola: příznak chuti vs. filtrovací parametr Chuť
   const chutZPriznaku = priznaky.filter((t: string) => /sladk|ovocn|exoti/i.test(t));
   if (chutZPriznaku.length && chut.length && !chutZPriznaku.some((t: string) => chut.includes(t)))
@@ -226,6 +234,7 @@ for (const p of await vsechnyProdukty()) {
     chut,
     tony,
     zeme,
+    zpracovani,
     varianty,
   };
 }

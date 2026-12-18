@@ -117,7 +117,9 @@ for (const [nazev, v] of Object.entries(vysledky)) {
     ? [x - okraj, y - okraj, w + 2 * okraj, h + 2 * okraj]
     : [x + w / 2 - strana / 2, y + h / 2 - strana / 2, strana, strana];
   const vb = box.map((n) => +n.toFixed(2)).join(" ");
-  const obsah = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" fill="none">${v.defs ? `<defs>${v.defs}</defs>` : ""}${telo}</svg>\n`;
+  // xlink:href (masky čar z Figmy) potřebuje deklaraci jmenného prostoru, jinak SVG jako obrázek nejde načíst
+  const xlink = /xlink:/.test(telo + (v.defs ?? "")) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : "";
+  const obsah = `<svg xmlns="http://www.w3.org/2000/svg"${xlink} viewBox="${vb}" fill="none">${v.defs ? `<defs>${v.defs}</defs>` : ""}${telo}</svg>\n`;
   const slozka = nazev.startsWith("ilu-") ? "ilustrace" : "ikony";
   writeFileSync(join(ROOT, "assets", slozka, `${nazev}.svg`), obsah);
   if (ui && !v.defs) symboly.push(`<symbol id="${nazev}" viewBox="${vb}">${telo}</symbol>`);
@@ -132,6 +134,11 @@ const promenne = Object.entries(vysledky)
     const soubor = readFileSync(join(ROOT, "assets", "ikony", `${nazev}.svg`), "utf8").trim().replace(/currentColor/g, "#000");
     return `    --${nazev}: url("data:image/svg+xml,${encodeURIComponent(soubor).replace(/'/g, "%27")}");`;
   });
+// barevné USP ikony (zrnko, balík, doprava) jako background-image – detail produktu (pražíme / expedujeme / doprava)
+for (const nazev of ["usp-zrnko", "usp-balik", "usp-doprava"]) {
+  const soubor = readFileSync(join(ROOT, "assets", "ikony", `${nazev}.svg`), "utf8").trim();
+  promenne.push(`    --${nazev}: url("data:image/svg+xml,${encodeURIComponent(soubor).replace(/'/g, "%27")}");`);
+}
 writeFileSync(
   join(ROOT, "src", "css", "base", "ikony-data.css"),
   `/* GENEROVÁNO scripts/extract-icons.ts – ručně neupravovat. UI ikony z Figmy jako data URI pro mask-image. */\n@layer tokens {\n  :root {\n${promenne.join("\n")}\n  }\n}\n`,

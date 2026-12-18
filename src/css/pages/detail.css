@@ -1,0 +1,188 @@
+/*
+ * Detail produktu podle Figmy (Detail 1444 a Mobil / Detail 390, export 17. 12. 2026) – část 1: rozvržení a nákup.
+ * Okraje stránky a drobečky sdílí s výpisem (pages/vypis.css). Texty a nákup doplňuje js/detail.js (body.ch-detail).
+ *   Desktop (≥ 1024): vlevo fotka (483 z 1280), vpravo název, štítek země, údaje, perex, gramáž, cena + Do košíku,
+ *     USP; pod tím kotvy a kapitoly (část 3). Mezera sloupců 64.
+ *   Mobil: fotka přes celou šířku, pod ní vše pod sebou; cena na středu, tlačítko přes šířku, USP ve třech sloupcích.
+ * Prozatímní (část 2): galerie zatím jen s náhledy pod fotkou (tečky a šipky přijdou s lištou Do košíku).
+ */
+@layer pages {
+  /* ── rozvržení: .p-detail je mřížka, vnořené obaly Shoptetu se „rozpustí“ (display: contents) ── */
+  body.blank-mode-css.type-detail .p-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "galerie" "nazev" "info" "obsah" "souvisejici";
+    align-items: start;
+  }
+  body.blank-mode-css.type-detail :is(.p-detail-inner, #product-detail-form, .p-detail .product-top) { display: contents; }
+  body.blank-mode-css.type-detail #product-detail-form > span[itemprop] { display: none; } /* mikrodata zůstávají v HTML */
+  body.blank-mode-css.type-detail .breadcrumbs-wrapper { margin-bottom: var(--space-xs); }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-detail .breadcrumbs-wrapper { margin-bottom: 1.75rem; } /* Figma: drobečky y 122, fotka y 172 */
+  }
+  body.blank-mode-css.type-detail .p-detail-inner-header { grid-area: nazev; }
+  body.blank-mode-css.type-detail .p-image-wrapper { grid-area: galerie; }
+  body.blank-mode-css.type-detail .p-info-wrapper { grid-area: info; min-width: 0; }
+  body.blank-mode-css.type-detail .p-detail-tabs-wrapper { grid-area: obsah; min-width: 0; }
+  body.blank-mode-css.type-detail .p-detail > :is(.products-related-header, .products-related, .browse-p) { grid-column: 1 / -1; }
+  body.blank-mode-css.type-detail .p-detail-info { display: none; } /* příznaky (Novinka, Sladké) – v návrhu detailu nejsou */
+  body.blank-mode-css.type-detail .p-detail > .browse-p { display: none; }
+
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-detail .p-detail {
+      grid-template-columns: minmax(0, 483fr) minmax(0, 733fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "galerie nazev"
+        "galerie info"
+        "lista obsah"
+        "souvisejici souvisejici";
+      column-gap: 4rem;
+    }
+    body.blank-mode-css.type-detail .p-image-wrapper { grid-row: 1 / 3; }
+  }
+
+  /* ── název ── */
+  body.blank-mode-css.type-detail .p-detail-inner-header h1 {
+    margin: var(--space-l) 0 var(--space-xs);
+    font-size: var(--fs-h1);
+    letter-spacing: var(--ls-h1);
+    line-height: 1.1;
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-detail .p-detail-inner-header h1 { margin-top: 0; }
+  }
+
+  /* ── galerie (prozatímní: hlavní fotka + řada náhledů) ── */
+  body.blank-mode-css.type-detail .p-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  body.blank-mode-css.type-detail .p-image .mousetrap { display: none; }
+  body.blank-mode-css.type-detail .p-thumbnails-wrapper { margin-top: var(--space-xs); }
+  body.blank-mode-css.type-detail .p-thumbnails-inner > div { display: flex; gap: var(--space-xs); overflow-x: auto; }
+  body.blank-mode-css.type-detail .p-thumbnails .cbox-gal,
+  body.blank-mode-css.type-detail .p-thumbnails :is(.thumbnail-prev, .thumbnail-next) { display: none; }
+  body.blank-mode-css.type-detail .p-thumbnail img { display: block; width: 4rem; height: 4rem; border-radius: var(--radius-s); object-fit: cover; }
+  body.blank-mode-css.type-detail .p-thumbnail.highlighted img { outline: 2px solid var(--c-black); outline-offset: -2px; }
+  @media (max-width: 1023px) {
+    body.blank-mode-css.type-detail .p-image { margin-inline: calc(-1 * var(--obsah-okraj)); } /* mobil: přes celou šířku */
+    body.blank-mode-css.type-detail .p-image img { aspect-ratio: 390 / 240; }
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-detail .p-image img { border-radius: var(--radius-m); }
+  }
+
+  /* ── vlastní nákupní část (JS): nativní formulář Shoptetu skrýt ── */
+  body.blank-mode-css.ch-detail .p-info-wrapper > :is(.p-final-price-wrapper, .availability-value, .detail-parameters, .add-to-cart,
+    .p-short-description, p[data-testid="productCardDescr"], .social-buttons-wrapper) { display: none; }
+
+  body.blank-mode-css .ch-detail-hlava .ch-zeme { position: static; }
+  body.blank-mode-css .ch-detail-udaje {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: var(--space-m) 0 0;
+  }
+  body.blank-mode-css .ch-detail-udaje > div {
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);  /* 116 */
+    gap: var(--space-xs);
+  }
+  body.blank-mode-css .ch-detail-udaje dt {
+    font: var(--fw-bold) var(--fs-s) / 1.6 var(--font-heading);
+    letter-spacing: var(--ls-small);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-detail-udaje dd { margin: 0; font-size: var(--fs-m); line-height: 1.4; }
+  body.blank-mode-css .ch-detail-perex { margin: var(--space-s) 0 0; font-size: var(--fs-m); line-height: 1.4; }
+
+  /* gramáž: segmenty 62 px vysoké, pod gramáží cena za kg; desktop šířka 400 */
+  body.blank-mode-css .ch-detail-nakup { margin-top: var(--space-xl); }
+  body.blank-mode-css .ch-detail-nakup .ch-gramaz__volba {
+    flex-direction: column;
+    gap: var(--space-2xs);
+    height: 3.875rem;
+    font-size: var(--fs-m);
+    font-weight: var(--fw-bold);
+  }
+  body.blank-mode-css .ch-gramaz__kg { font: var(--fw-regular) var(--fs-s) / 1 var(--font-heading); letter-spacing: var(--ls-small); }
+  body.blank-mode-css .ch-detail-nakup .ch-meta,
+  body.blank-mode-css .ch-detail-nakup .ch-cena-kg { display: none; }
+
+  /* cena + tlačítko: mobil cena na středu nad tlačítkem přes šířku, desktop [cena | tlačítko 160] */
+  body.blank-mode-css .ch-detail-nakup .p-tools { margin-top: var(--space-l); }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-m);
+    height: auto;
+    background: none;
+    color: var(--c-black);
+    font-size: var(--fs-m);
+  }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup::after { display: none; }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__cena {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 2rem;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__cena > span:last-child { order: -1; }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__puvodni { font-size: var(--fs-s); font-weight: var(--fw-regular); }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__sleva { position: static; order: 1; }   /* za cenou */
+  body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { order: 2; }
+  body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) {
+    width: 100%;
+    height: 3rem;                               /* 48 */
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+  body.blank-mode-css .ch-detail-nakup .ch-do-kosiku__ikona { display: none !important; } /* návrh detailu: tlačítko bez ikony */
+  body.blank-mode-css .ch-detail-nakup .ch-pocet { display: grid; }
+  body.blank-mode-css .ch-detail-nakup .ch-pocet[hidden] { display: none; }
+  body.blank-mode-css .ch-detail-nakup .ch-do-kosiku:disabled { background: var(--c-bluegray); color: var(--c-grey); }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-detail-nakup .ch-gramaz { max-width: 25rem; }
+    body.blank-mode-css .ch-detail-nakup .ch-nakup { display: flex; align-items: center; gap: var(--space-s); }
+    body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; margin-left: var(--space-l); } /* 160 */
+  }
+
+  /* USP: mobil 3 sloupce (ikona nad textem, na středu), desktop pod sebou (ikona vlevo) */
+  body.blank-mode-css .ch-detail-usp {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-m);
+    line-height: 1.4;
+    text-align: center;
+  }
+  body.blank-mode-css .ch-detail-usp li::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 auto var(--space-xs);
+    background: var(--usp) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-detail-usp__zrnko { --usp: var(--usp-zrnko); }
+  body.blank-mode-css .ch-detail-usp__balik { --usp: var(--usp-balik); }
+  body.blank-mode-css .ch-detail-usp__doprava { --usp: var(--usp-doprava); }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-detail-usp {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+      margin-top: var(--space-xl);
+      text-align: left;
+    }
+    body.blank-mode-css .ch-detail-usp li { display: flex; align-items: center; gap: var(--space-s); }
+    body.blank-mode-css .ch-detail-usp li::before { width: 2rem; height: 2rem; margin: 0; flex: none; }
+  }
+}
