@@ -430,8 +430,9 @@ async function vylepsiVypis(dataUrl) {
  * Detail produktu: stejný nákupní blok jako na kartě (gramáž, cena, Do košíku / − počet +, EUR, jiné ceníky).
  * koren musí obsahovat .p-in > .p-in-in (texty karty – na detailu skryté), .p-tools (nákup) a a.name (adresa detailu).
  */
-export function nakupDetailu(koren, produkt) {
-  const rezimShoptet = priceListId() !== HLAVNI_CENIK || !jeKc();
+export function nakupDetailu(koren, produkt, cenyNesedi = false) {
+  // cenyNesedi: ceny v HTML detailu (mikrodata) ≠ variants.json (např. změna ceny v adminu před přegenerováním dat)
+  const rezimShoptet = cenyNesedi || priceListId() !== HLAVNI_CENIK || !jeKc();
   vylepsiKartu(koren, produkt, rezimShoptet);
   koren.classList.remove("ch-karta"); // vzhled karty ne – jen její části (.ch-gramaz, .ch-nakup)
   return { rezimShoptet };

@@ -92,7 +92,15 @@ async function vylepsiDetail() {
   koren.append(pIn, tools, odkaz);
 
   info.prepend(hlava, koren, usp());
-  const { rezimShoptet } = nakupDetailu(koren, produkt);
+  // pojistka jako u karet: ceny z mikrodat stránky (vypsal Shoptet teď) musí sedět s variants.json
+  const cenyNaStrance = new Map();
+  for (const o of document.querySelectorAll('.p-detail [itemprop="offers"]')) {
+    const kod = o.querySelector('[itemprop="sku"]')?.getAttribute("content");
+    const cena = Number(o.querySelector('[itemprop="price"]')?.getAttribute("content"));
+    if (kod && cena) cenyNaStrance.set(kod, cena);
+  }
+  const cenyNesedi = produkt.varianty.some((v) => cenyNaStrance.has(v.kod) && Math.abs(cenyNaStrance.get(v.kod) - v.cena) > 0.5);
+  const { rezimShoptet } = nakupDetailu(koren, produkt, cenyNesedi);
 
   // cena za kg pod každou gramáží (Figma) – jen hlavní ceník v Kč (jinak by byla ze špatných cen)
   if (!rezimShoptet) {
