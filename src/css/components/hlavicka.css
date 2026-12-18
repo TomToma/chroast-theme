@@ -6,7 +6,8 @@
  *   Mobil a tablet (< 1200): logo vlevo, vpravo hledání · účet · košík · menu; menu = černý panel pod pruhem.
  *   Desktop (≥ 1200): logo vlevo, kategorie uprostřed, vpravo účet · hledání · košík.
  * Prozatímní rozhodnutí (8. 12., návrh je nemá): podkategorie skryté. Hledání: components/hledani.css.
- * Hlavička je ukotvená (sticky) na mobilu i desktopu – uživatel 8. 12.; informační lišta nad ní odjede.
+ * Hlavička je ukotvená (sticky); při posunu dolů odjede, při posunu nahoru se vrátí jako na miton.cz (uživatel 18. 12.,
+ * js/hlavicka.js → body.ch-hl-schovana). Informační lišta nad ní odjede.
  */
 @layer components {
   body.blank-mode-css {
@@ -20,6 +21,12 @@
   body.blank-mode-css :is(.user-action, .top-navigation-bar, #header) {
     position: sticky;
     top: 0;
+  }
+  /* schování při posunu dolů: pruh i ikony horní lišty (leží absolutně v pruhu) vyjedou nad okraj okna */
+  body.blank-mode-css :is(.top-navigation-bar, #header) { transition: translate 0.25s ease; }
+  body.blank-mode-css.ch-hl-schovana :is(.top-navigation-bar, #header) { translate: 0 calc(-1 * var(--hl-vyska) - 1px); }
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css :is(.top-navigation-bar, #header) { transition: none; }
   }
 
   /* ── pruh hlavičky ── */
