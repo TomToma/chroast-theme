@@ -5,6 +5,8 @@
  * Nákup používá stejný kód jako karta (karta.js → nakupDetailu): ceny z variants.json, v jiné měně nebo ceníku
  * od Shoptetu, po přidání „− počet +“. Nativní formulář Shoptetu (výběr varianty, množství, tlačítko) jen skryjeme.
  * Jen u káv z variants.json; ostatní produkty zůstávají s nativním formulářem.
+ * Část 3 / krok 1: kapitoly dlouhého popisu (H2 → sekce + kotvy pod nákupem), fotky, video, tlačítko, cupping skóre;
+ *   struktura viz docs/internal/detail-popis-struktura.md. Záložky Popis/Podobné a nadpis Shoptetu pryč.
  * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
  *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
@@ -63,6 +65,116 @@ function usp() {
     ul.append(li);
   }
   return ul;
+}
+
+const ocisti = (t) => t.replace(/[\s\u00a0]+/g, " ").trim();
+const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// popisky kotev pro známé kapitoly (jiné H2 mají kotvu se svým názvem)
+const KOTVY = { "chuť a příprava": "Chuť a příprava", "zpracování": "Zpracování", "původ": "Původ", "časté dotazy": "FAQ" };
+
+/** Odkaz na YouTube / Vimeo → { typ, id }. */
+function videoZOdkazu(href) {
+  const yt = href.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]+)/);
+  if (yt) return { typ: "youtube", id: yt[1] };
+  const vi = href.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return vi ? { typ: "vimeo", id: vi[1] } : null;
+}
+
+/** Náhled videa (Figma: fotka, ▶, název a délka). Přehrávač se načte až po kliknutí – žádné cookies ani skripty předem. */
+function videoKarta({ typ, id }, popisek) {
+  const [, nazev = popisek, delka = ""] = popisek.match(/^(.*?)\s*\((\d{1,2}:\d{2})\)\s*$/) ?? [];
+  const b = el("button", "ch-video");
+  b.type = "button";
+  b.setAttribute("aria-label", `Přehrát video: ${nazev}`);
+  if (typ === "youtube") {
+    const img = el("img", "ch-video__nahled");
+    img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    img.alt = "";
+    img.loading = "lazy";
+    img.addEventListener("error", () => img.remove());
+    b.append(img);
+  }
+  const info = el("span", "ch-video__info");
+  info.append(el("span", "ch-video__nazev", nazev));
+  if (delka) info.append(el("span", "ch-video__delka", delka));
+  b.append(info);
+  b.addEventListener("click", () => {
+    const f = el("iframe", "ch-video__prehravac");
+    f.src = typ === "youtube" ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`;
+    f.title = nazev;
+    f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    f.allowFullscreen = true;
+    const obal = el("div", "ch-video");
+    obal.append(f);
+    b.replaceWith(obal);
+    f.focus();
+  });
+  return b;
+}
+
+/** Dlouhý popis: bloky podle struktury (fotka, video, tlačítko, cupping) a kapitoly H2 s kotvami. */
+function kapitoly() {
+  const popis = document.querySelector(".p-detail #description .basic-description");
+  if (!popis || popis.dataset.chKapitoly) return;
+  popis.dataset.chKapitoly = "1";
+  const obal = popis.closest(".p-detail-tabs-wrapper");
+  obal?.classList.add("ch-popis");
+  // nadpis Shoptetu „Detailní popis produktu“ (popis má vlastní kapitoly)
+  const prvni = popis.firstElementChild;
+  if (prvni?.tagName === "H3" && /detailní popis/i.test(prvni.textContent)) prvni.hidden = true;
+
+  for (const p of [...popis.querySelectorAll(":scope > p")]) {
+    const t = ocisti(p.textContent);
+    if (!t && p.querySelector("img")) {
+      p.classList.add("ch-popis-foto");
+      continue;
+    }
+    const cupping = t.match(/^Cupping\s+s[kc][oó]re\s*:?\s*(\d+(?:[.,]\d+)?\+?)$/i);
+    if (cupping) {
+      p.className = "ch-cupping";
+      p.replaceChildren(el("span", "ch-cupping__popis", "Cupping skóre"), el("span", "ch-cupping__hodnota", cupping[1]));
+      continue;
+    }
+    const odkazy = p.querySelectorAll("a");
+    if (t && odkazy.length === 1 && ocisti(odkazy[0].textContent) === t) {
+      const video = videoZOdkazu(odkazy[0].href);
+      if (video) p.replaceWith(videoKarta(video, t));
+      else {
+        p.classList.add("ch-popis-tlacitko");
+        odkazy[0].classList.add("ch-tlacitko-obrys");
+      }
+    }
+  }
+
+  // H2 → <section> s kotvou; obsah před prvním H2 zůstane jako úvod
+  const nadpisy = [...popis.children].filter((e) => e.tagName === "H2");
+  if (!nadpisy.length) return;
+  const nav = el("nav", "ch-kotvy");
+  nav.setAttribute("aria-label", "Obsah popisu");
+  const ul = el("ul");
+  const pouzite = new Set();
+  for (const h of nadpisy) {
+    const nazev = ocisti(h.textContent);
+    if (h.childElementCount === 0) h.textContent = nazev; // &nbsp; z editoru pryč
+    let id = slug(nazev) || "kapitola";
+    while (pouzite.has(id) || document.getElementById(id)) id += "-2";
+    pouzite.add(id);
+    const sekce = el("section", "ch-kapitola");
+    sekce.id = id;
+    h.id = `${id}-nadpis`;
+    sekce.setAttribute("aria-labelledby", h.id);
+    h.before(sekce);
+    sekce.append(h);
+    let n;
+    while ((n = sekce.nextSibling) && !(n.nodeType === 1 && n.tagName === "H2")) sekce.append(n);
+    const li = el("li");
+    const a = el("a", "", KOTVY[nazev.toLowerCase()] ?? nazev);
+    a.href = `#${id}`;
+    li.append(a);
+    ul.append(li);
+  }
+  nav.append(ul);
+  obal?.prepend(nav);
 }
 
 /** Pseudo-karta pro nakupDetailu: kód karty očekává .p-in > .p-in-in, .p-tools a a.name. */
@@ -240,5 +352,6 @@ async function vylepsiDetail() {
 export function initDetail() {
   if (!document.body.classList.contains("type-detail")) return;
   galerie();
+  kapitoly();
   vylepsiDetail();
 }

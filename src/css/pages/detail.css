@@ -4,6 +4,8 @@
  *   Desktop (≥ 1024): vlevo fotka (483 z 1280), vpravo název, štítek země, údaje, perex, gramáž, cena + Do košíku,
  *     USP; pod tím kotvy a kapitoly (část 3). Mezera sloupců 64.
  *   Mobil: fotka přes celou šířku, pod ní vše pod sebou; cena na středu, tlačítko přes šířku, USP ve třech sloupcích.
+ * Část 3 / krok 1: kapitoly popisu (.ch-kapitola), kotvy (.ch-kotvy), fotky, video, tlačítko, cupping, tabulka Původu.
+ *   Figma Detail 17. 12.: H2 28→44, H3 22→24, text 19 (Text L), tabulka th 15/600 verzálky, td 19/500.
  * Část 2: galerie s tečkami a šipkami (náhledy Shoptetu skryté, JS na ně kliká), lišta s nákupem po odscrollování
  *   pod hlavní tlačítko (body.ch-lista-videt): desktop bílý panel 483 v levém sloupci (sticky), mobil přichycený dole.
  */
@@ -343,5 +345,190 @@
     body.blank-mode-css .ch-detail-lista .ch-nakup__cena { align-self: center; justify-self: start; font-size: var(--fs-h3); }
     body.blank-mode-css .ch-detail-lista :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; height: 3rem; font-size: var(--fs-m); margin-top: var(--space-xs); }
     body.blank-mode-css .ch-detail-lista .ch-nakup__cena { margin-top: var(--space-xs); }
+  }
+
+  /* ── popis: bez záložek Popis/Podobné, bez doplňkových parametrů (káva je má nahoře) ── */
+  body.blank-mode-css .ch-popis :is(.shp-tabs-row, .p-detail-tabs) { display: none; }
+  body.blank-mode-css .ch-popis :is(.row, .col-sm-12) { margin: 0; padding: 0; }
+  body.blank-mode-css.ch-detail .ch-popis .extended-description { display: none; }
+  body.blank-mode-css .ch-popis .basic-description {
+    font-size: var(--fs-l);
+    line-height: 1.45;
+  }
+  body.blank-mode-css .ch-popis .basic-description > :first-child,
+  body.blank-mode-css .ch-kapitola > h2 { margin-top: 0; }
+
+  /* kotvy: [Chuť a příprava ↓  Zpracování ↓  Původ ↓  FAQ ↓] s linkou pod */
+  body.blank-mode-css .ch-kotvy {
+    margin: var(--space-xl) 0 var(--space-xl);
+    border-bottom: 1px solid var(--c-border);
+  }
+  body.blank-mode-css .ch-kotvy ul {
+    display: flex;
+    gap: var(--space-xs) var(--space-xl);
+    margin: 0;
+    padding: 0 0 1.25rem;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.blank-mode-css .ch-kotvy a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  body.blank-mode-css .ch-kotvy a::after {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    background-color: currentColor;
+    mask: var(--ikona-sipka-dolu) center / contain no-repeat;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-kotvy a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-kotvy a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-s); }
+  @media (max-width: 1023px) {
+    body.blank-mode-css .ch-kotvy {                 /* mobil: černá linka přes celou šířku */
+      margin-inline: calc(-1 * var(--obsah-okraj));
+      padding-inline: var(--obsah-okraj);
+      border-bottom-color: var(--c-black);
+    }
+    body.blank-mode-css .ch-kotvy ul { gap: var(--space-xs) var(--space-m); justify-content: space-between; }
+  }
+
+  /* kapitoly */
+  body.blank-mode-css .ch-kapitola + .ch-kapitola { margin-top: var(--space-xl); }
+  body.blank-mode-css .ch-kapitola > h2 { margin-bottom: var(--space-l); }
+  body.blank-mode-css .ch-popis .basic-description h3 { margin: var(--space-xl) 0 var(--space-s); }
+  body.blank-mode-css .ch-kapitola > h2 + h3 { margin-top: 0; }
+  body.blank-mode-css .ch-popis .basic-description p { margin: 0 0 var(--space-m); }
+  body.blank-mode-css .ch-popis .basic-description :is(ul, ol) { margin: 0 0 var(--space-m); padding-left: 1.25em; }
+  body.blank-mode-css .ch-popis .basic-description a:not(.ch-tlacitko-obrys) { color: inherit; text-underline-offset: 0.2em; }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-kapitola + .ch-kapitola { margin-top: var(--space-2xl); }
+  }
+
+  /* fotka v popisu: přes šířku sloupce, zaoblená */
+  body.blank-mode-css .ch-popis-foto { margin-block: var(--space-l) !important; }
+  body.blank-mode-css .ch-popis-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-m);
+  }
+
+  /* video: náhled 16 : 9, ▶ a název vlevo dole; přehrávač až po kliknutí */
+  body.blank-mode-css .ch-video {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: var(--space-l) 0;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    text-align: left;
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-video__nahled { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  body.blank-mode-css button.ch-video::after {      /* ztmavení dole kvůli čitelnosti textu */
+    content: "";
+    position: absolute;
+    inset: 50% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  }
+  body.blank-mode-css .ch-video__info {
+    position: absolute;
+    z-index: 1;
+    left: var(--space-m);
+    bottom: var(--space-m);
+    display: grid;
+    grid-template-columns: 2rem auto;
+    column-gap: var(--space-s);
+    align-items: center;
+    font-family: var(--font-heading);
+    line-height: 1.2;
+  }
+  body.blank-mode-css .ch-video__info::before {     /* ▶ v bílém kruhu */
+    content: "";
+    grid-row: 1 / 3;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--c-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M1 1l10 6-10 6z'/%3E%3C/svg%3E") 58% 50% / 0.75rem no-repeat;
+  }
+  body.blank-mode-css .ch-video__nazev { font-size: var(--fs-l); font-weight: var(--fw-medium); }
+  body.blank-mode-css .ch-video__delka { font-size: var(--fs-m); }
+  body.blank-mode-css .ch-video__prehravac { width: 100%; height: 100%; border: 0; }
+  body.blank-mode-css button.ch-video:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* tlačítko (odstavec jen s odkazem): obrysové, Dosis 17 bold verzálky, 48 vysoké */
+  body.blank-mode-css .ch-tlacitko-obrys {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-m);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-tlacitko-obrys:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-tlacitko-obrys:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css .ch-popis-tlacitko { margin-top: var(--space-l) !important; }
+
+  /* cupping skóre: ikona + CUPPING SKÓRE 83 (H3 styl) */
+  body.blank-mode-css .ch-popis .ch-cupping {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: var(--space-l) 0 0;
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-cupping::before {
+    content: "";
+    flex: none;
+    width: 1.5rem;
+    height: 2.0625rem;                           /* 24 × 33 */
+    margin-right: var(--space-xs);
+    background: var(--cupping) center / contain no-repeat;
+  }
+
+  /* tabulka (Původ): název | hodnota, linky mezi řádky */
+  body.blank-mode-css .ch-popis .basic-description table {
+    width: 100%;
+    margin: 0 0 var(--space-l);
+    border-collapse: collapse;
+  }
+  body.blank-mode-css .ch-popis .basic-description :is(th, td) {
+    padding: 0.875rem var(--space-m) 0.875rem 0;
+    border-block: 1px solid var(--c-border);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  body.blank-mode-css .ch-popis .basic-description th {
+    width: 10.5rem;
+    font: var(--fw-semibold) var(--fs-s) / 1.3 var(--font-heading);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-popis .basic-description td { font-weight: var(--fw-medium); }
+  @media (max-width: 1023px) {
+    body.blank-mode-css .ch-popis .basic-description th { width: 9rem; }
   }
 }

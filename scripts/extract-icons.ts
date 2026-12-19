@@ -134,8 +134,9 @@ const promenne = Object.entries(vysledky)
     const soubor = readFileSync(join(ROOT, "assets", "ikony", `${nazev}.svg`), "utf8").trim().replace(/currentColor/g, "#000");
     return `    --${nazev}: url("data:image/svg+xml,${encodeURIComponent(soubor).replace(/'/g, "%27")}");`;
   });
-// barevné USP ikony (zrnko, balík, doprava) jako background-image – detail produktu (pražíme / expedujeme / doprava)
-for (const nazev of ["usp-zrnko", "usp-balik", "usp-doprava"]) {
+// barevné ikony jako background-image – detail produktu: USP (pražíme / expedujeme / doprava) a cupping skóre
+// (cupping.svg je nakreslená ručně podle Figmy Detail 17. 12. – ve zdroji Komponenty není, proto není v OBLASTI)
+for (const nazev of ["usp-zrnko", "usp-balik", "usp-doprava", "cupping"]) {
   const soubor = readFileSync(join(ROOT, "assets", "ikony", `${nazev}.svg`), "utf8").trim();
   promenne.push(`    --${nazev}: url("data:image/svg+xml,${encodeURIComponent(soubor).replace(/'/g, "%27")}");`);
 }
