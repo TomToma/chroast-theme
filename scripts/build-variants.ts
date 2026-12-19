@@ -220,8 +220,11 @@ for (const p of await vsechnyProdukty()) {
     .filter((f: any) => f.code === PARAM_ZEME)
     .flatMap((f: any) => (f.values ?? []).map((v: any) => ({ kod: v.valueIndex, nazev: v.name })));
 
+  // víc hodnot (směsi: Promyté + Naturální, 19. 12. 2026) → „Promyté a naturální“
   const zpracovani =
-    (d.filteringParameters ?? []).find((f: any) => f.code === PARAM_ZPRACOVANI)?.values?.[0]?.name ?? null;
+    ((d.filteringParameters ?? []).find((f: any) => f.code === PARAM_ZPRACOVANI)?.values ?? [])
+      .map((v: any, i: number) => (i ? v.name.toLowerCase() : v.name))
+      .join(" a ") || null;
 
   // kontrola: příznak chuti vs. filtrovací parametr Chuť
   const chutZPriznaku = priznaky.filter((t: string) => /sladk|ovocn|exoti/i.test(t));
