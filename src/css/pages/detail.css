@@ -573,3 +573,9 @@
     body.blank-mode-css .ch-vhodna-priprava img { height: 4rem; }
   }
 }
+
+@layer pages {
+  /* FAQ v detailu: odsazení pod odpovědí odděluje další otázku – u poslední otázky by jen prodloužilo popis,
+     a s ním i oblast přichycené lišty (karta by po otevření poslední otázky končila ~24 px pod textem) */
+  body.blank-mode-css .ch-kapitola--faq .ch-faq__polozka:last-child .ch-faq__odpoved { padding-bottom: 0; }
+}
