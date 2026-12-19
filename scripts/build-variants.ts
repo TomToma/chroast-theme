@@ -29,6 +29,8 @@ const PARAM_ZEME = "zeme-puvodu";
 // Zpracování = filtrovací parametr „Zpracování“ (kód zpracovani, založen 18. 12. 2026: Promyté, Naturální, Honey…).
 // Detail podle něj ukáže údaj nahoře a vloží společný text ze stránky /detail-spolecne-texty/.
 const PARAM_ZPRACOVANI = "zpracovani";
+// Chuťový profil = filtrovací parametr (kód chutovy-profil, 19. 12. 2026; skupiny tónů: Čokoláda, Ořechy, Citrusy…) → detail
+const PARAM_PROFIL = "chutovy-profil";
 // Barva merche = parametr variant „Barva“ (index barva-2, hodnoty BLACK, SAGE GREEN…)
 const PARAM_BARVA = "barva-2";
 // Fotky na kartě: velikost „detail“ (423 × 423, stejná jako hlavní fotka karty). Do JSON jde jen podepsaný název souboru,
@@ -68,6 +70,7 @@ type Kava = {
   zeme: { kod: string; nazev: string }[];
   /** zpracování z parametru (název hodnoty), u káv bez parametru null */
   zpracovani?: string | null;
+  chutovyProfil?: string[];
   priznaky: string[];
   varianty: Varianta[];
   /** podepsané názvy souborů fotek v pořadí z administrace (1. = hlavní) */
@@ -246,6 +249,7 @@ for (const p of await vsechnyProdukty()) {
     tony,
     zeme,
     zpracovani,
+    chutovyProfil: ((d.filteringParameters ?? []).find((f: any) => f.code === PARAM_PROFIL)?.values ?? []).map((v: any) => v.name),
     varianty,
   };
 }

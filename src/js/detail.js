@@ -241,12 +241,53 @@ function zverejniKotvy() {
     requestAnimationFrame(() => requestAnimationFrame(() => cil.scrollIntoView({ behavior: "instant" })));
 }
 
-async function spolecneTexty() {
-  try {
-    await vlozSpolecneTexty();
-  } finally {
-    zverejniKotvy();
+/**
+ * Vloží uzly do kapitoly tak, aby obsah na obrazovce neposkočil: když se vkládá nad tím, co je vidět,
+ * posune se scroll o výšku vloženého ve stejném snímku (jako scroll anchoring prohlížeče).
+ */
+function vlozBezPosunu(sekce, vloz) {
+  const kotva = sekce.nextElementSibling;
+  const pred = kotva && sekce.getBoundingClientRect().top < 0 && kotva.getBoundingClientRect().top < innerHeight ? kotva.getBoundingClientRect().top : null;
+  vloz();
+  if (pred !== null) scrollBy({ top: kotva.getBoundingClientRect().top - pred, behavior: "instant" });
+}
+
+// Vhodná příprava podle kategorie (Figma: ilustrace + popisek). Ilustrace z nevydaného návrhu nejsou ve veřejném repu →
+// nahrané v Shoptetu (Soubory, /user/documents/upload/ilu-*.svg; zdroj assets/ilustrace). Chybí-li, zůstane jen popisek.
+const ILUSTRACE = "/user/documents/upload/ilu-";
+const PRIPRAVY = { espresso: ["paka", "automat", "moka"], filtr: ["filtr"], kancelar: ["automat", "paka"] };
+const NAZEV_PRIPRAVY = { paka: "Pákový kávovar", automat: "Automat", moka: "Moka konvička", filtr: "Filtr" };
+
+/** Začátek kapitoly Chuť a příprava: Chuťový profil (parametr) a Vhodná příprava (kategorie). Vlastní H3 produktu má přednost. */
+function chutAPriprava(produkt) {
+  const sekce = document.querySelector('.ch-kapitola[data-ch-id="chut-a-priprava"], .ch-kapitola#chut-a-priprava');
+  if (!sekce || sekce.dataset.chPriprava) return;
+  sekce.dataset.chPriprava = "1";
+  const ma = (nazev) => [...sekce.querySelectorAll(":scope > h3")].some((h) => ocisti(h.textContent).toLowerCase() === nazev);
+  const uzly = [];
+  if (produkt.chutovyProfil?.length && !ma("chuťový profil")) {
+    const ul = el("ul", "ch-profil");
+    for (const v of produkt.chutovyProfil) ul.append(el("li", "", v));
+    uzly.push(el("h3", "", "Chuťový profil"), ul);
   }
+  const pripravy = PRIPRAVY[produkt.priprava];
+  if (pripravy && !ma("vhodná příprava")) {
+    const ul = el("ul", "ch-vhodna-priprava");
+    for (const k of pripravy) {
+      const li = el("li");
+      const img = el("img");
+      img.src = `${ILUSTRACE}${k}.svg`;
+      img.alt = "";
+      img.addEventListener("error", () => img.remove());
+      img.loading = "lazy";
+      img.width = 80;
+      img.height = 80;
+      li.append(img, el("span", "", NAZEV_PRIPRAVY[k]));
+      ul.append(li);
+    }
+    uzly.push(el("h3", "", "Vhodná příprava"), ul);
+  }
+  if (uzly.length) vlozBezPosunu(sekce, () => sekce.querySelector(":scope > h2").after(...uzly));
 }
 
 async function vlozSpolecneTexty() {
@@ -271,11 +312,7 @@ async function vlozSpolecneTexty() {
   // názvy H3, podle kterých se pozná vlastní blok produktu; pražení = jedna skupina (Light roast i Espresso roast)
   const nazvy = (klic) =>
     (klic.startsWith("pražení") ? [h3Bloku("pražení – filtr"), h3Bloku("pražení – espresso"), "light roast", "espresso roast"] : [h3Bloku(klic)]).filter(Boolean);
-  // vkládá se nad tím, co je vidět (např. příchod odkazem #puvod)? Pak posunout scroll o výšku vloženého ve stejném
-  // snímku – obsah na obrazovce zůstane na místě, žádný skok ani CLS (jako scroll anchoring prohlížeče)
-  const kotva = sekce.nextElementSibling;
-  const kotvaPred = kotva && sekce.getBoundingClientRect().top < 0 && kotva.getBoundingClientRect().top < innerHeight ? kotva.getBoundingClientRect().top : null;
-  klice.forEach((klic, i) => {
+  vlozBezPosunu(sekce, () => klice.forEach((klic, i) => {
     if (!bloky[klic] || nazvy(klic).some((n) => vlastniH3(n))) return; // bez společného textu / produkt má vlastní
     const sablona = document.createElement("template");
     sablona.innerHTML = bloky[klic];
@@ -287,8 +324,7 @@ async function vlozSpolecneTexty() {
     if (dalsi) dalsi.before(...uzly);
     else if (cupping) cupping.before(...uzly);
     else sekce.append(...uzly);
-  });
-  if (kotvaPred !== null) scrollBy({ top: kotva.getBoundingClientRect().top - kotvaPred, behavior: "instant" });
+  }));
 }
 
 /** Pseudo-karta pro nakupDetailu: kód karty očekává .p-in > .p-in-in, .p-tools a a.name. */
@@ -464,12 +500,13 @@ async function vylepsiDetail() {
     if (text) input.parentElement.append(el("small", "ch-gramaz__kg", text));
   }
   lista(produkt, koren, cenyNesedi);
+  chutAPriprava(produkt);
 }
 
 export function initDetail() {
   if (!document.body.classList.contains("type-detail")) return;
   galerie();
   kapitoly();
-  spolecneTexty();
-  vylepsiDetail();
+  // id kapitol (cíle kotev) až po všem, co se do kapitol vkládá – viz zverejniKotvy()
+  Promise.allSettled([vlozSpolecneTexty(), vylepsiDetail()]).then(zverejniKotvy);
 }

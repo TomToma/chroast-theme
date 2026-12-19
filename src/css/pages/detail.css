@@ -540,4 +540,32 @@
   @media (max-width: 1023px) {
     body.blank-mode-css .ch-popis .basic-description th { width: 9rem; }
   }
+
+  /* Chuť a příprava: Chuťový profil (seznam) a Vhodná příprava (ilustrace + popisek 15/600 verzálky) */
+  body.blank-mode-css .ch-popis .basic-description .ch-profil { margin-bottom: var(--space-l); }
+  body.blank-mode-css .ch-popis .basic-description .ch-vhodna-priprava {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-l) var(--space-xl);
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css .ch-vhodna-priprava li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    min-width: 6rem;
+    font: var(--fw-semibold) var(--fs-s) / 1.2 var(--font-heading);
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-vhodna-priprava img { width: auto; height: 4.5rem; }
+  @media (max-width: 1023px) {
+    body.blank-mode-css .ch-popis .basic-description .ch-vhodna-priprava { justify-content: space-between; gap: var(--space-m); }
+    body.blank-mode-css .ch-vhodna-priprava li { flex: 1; min-width: 0; }
+    body.blank-mode-css .ch-vhodna-priprava img { height: 4rem; }
+  }
 }
