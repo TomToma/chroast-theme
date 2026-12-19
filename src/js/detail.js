@@ -7,6 +7,8 @@
  * Jen u káv z variants.json; ostatní produkty zůstávají s nativním formulářem.
  * Část 3 / krok 1: kapitoly dlouhého popisu (H2 → sekce + kotvy pod nákupem), fotky, video, tlačítko, cupping skóre;
  *   struktura viz docs/internal/detail-popis-struktura.md. Záložky Popis/Podobné a nadpis Shoptetu pryč.
+ * Část 3 / krok 2: společné texty ze skryté stránky /detail-spolecne-texty/ (H2 = klíč) do kapitoly Zpracování
+ *   podle parametru Zpracování a kategorie; vlastní H3 produktu se stejným názvem má přednost.
  * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
  *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
@@ -175,6 +177,89 @@ function kapitoly() {
   }
   nav.append(ul);
   obal?.prepend(nav);
+}
+
+const SPOLECNE_URL = "/detail-spolecne-texty/";
+const SPOLECNE_CACHE = "ch-spolecne-texty-v1";
+
+/** Bloky společných textů: klíč (text H2, malými) → HTML bloku (H3 + text). „Text doplnit.“ = prázdný blok. Cache na 1 h v sessionStorage. */
+async function nactiSpolecne() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(SPOLECNE_CACHE) ?? "null");
+    if (c && Date.now() - c.cas < 36e5) return c.bloky;
+  } catch {
+    /* bez cache */
+  }
+  const res = await fetch(SPOLECNE_URL, { credentials: "same-origin" });
+  if (!res.ok) return null;
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  const nadpisy = [...doc.querySelectorAll("article.pageArticleDetail h2")];
+  const bloky = {};
+  for (const h of nadpisy) {
+    const obal = document.createElement("div");
+    let n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && n.tagName === "H2")) {
+      obal.append(n.cloneNode(true));
+      n = n.nextSibling;
+    }
+    const text = ocisti(obal.textContent);
+    if (text && !/^text doplnit\.?$/i.test(text.replace(ocisti(obal.querySelector("h3")?.textContent ?? ""), "").trim())) {
+      bloky[ocisti(h.textContent).toLowerCase()] = obal.innerHTML;
+    }
+  }
+  try {
+    sessionStorage.setItem(SPOLECNE_CACHE, JSON.stringify({ cas: Date.now(), bloky }));
+  } catch {
+    /* plné úložiště – nevadí */
+  }
+  return bloky;
+}
+
+/** Hodnota z tabulky doplňkových parametrů Shoptetu (aktuální stav produktu), např. „Podle zpracování“ → ["Promyté"]. */
+function parametrZeStranky(nazev) {
+  for (const tr of document.querySelectorAll(".p-detail .extended-description tr")) {
+    const th = ocisti(tr.querySelector("th")?.textContent ?? "").replace(/:$/, "");
+    if (th.toLowerCase() === nazev.toLowerCase()) return ocisti(tr.querySelector("td")?.textContent ?? "").split(/\s*,\s*/).filter(Boolean);
+  }
+  return [];
+}
+
+/** Do kapitoly Zpracování vloží společné bloky: zpracování (podle parametru), Jak kafe pražíme?, pražení (filtr/espresso), Kontrola kvality. */
+async function spolecneTexty() {
+  const sekce = document.getElementById("zpracovani");
+  if (!sekce?.classList.contains("ch-kapitola") || sekce.dataset.chSpolecne) return;
+  sekce.dataset.chSpolecne = "1";
+  const bloky = await nactiSpolecne().catch(() => null);
+  if (!bloky) return;
+  const kategorie = parametrZeStranky("Kategorie").join(" ");
+  const klice = [
+    ...parametrZeStranky("Podle zpracování").map((v) => v.toLowerCase()),
+    "jak kafe pražíme?",
+    /filtr/i.test(kategorie) ? "pražení – filtr" : "pražení – espresso",
+    "kontrola kvality",
+  ];
+  const vlastniH3 = (nazev) => [...sekce.querySelectorAll(":scope > h3")].find((h) => ocisti(h.textContent).toLowerCase() === nazev);
+  const h3Bloku = (klic) => {
+    const t = document.createElement("template");
+    t.innerHTML = bloky[klic] ?? "";
+    return ocisti(t.content.querySelector("h3")?.textContent ?? "").toLowerCase();
+  };
+  // názvy H3, podle kterých se pozná vlastní blok produktu; pražení = jedna skupina (Light roast i Espresso roast)
+  const nazvy = (klic) =>
+    (klic.startsWith("pražení") ? [h3Bloku("pražení – filtr"), h3Bloku("pražení – espresso"), "light roast", "espresso roast"] : [h3Bloku(klic)]).filter(Boolean);
+  klice.forEach((klic, i) => {
+    if (!bloky[klic] || nazvy(klic).some((n) => vlastniH3(n))) return; // bez společného textu / produkt má vlastní
+    const sablona = document.createElement("template");
+    sablona.innerHTML = bloky[klic];
+    const uzly = [...sablona.content.childNodes].filter((n) => n.nodeType === 1);
+    uzly.forEach((u) => u.classList.add("ch-spolecny"));
+    // před první vlastní blok, který patří za tento; jinak na konec kapitoly (před cupping skóre)
+    const dalsi = klice.slice(i + 1).flatMap(nazvy).map(vlastniH3).find(Boolean);
+    const cupping = sekce.querySelector(":scope > .ch-cupping");
+    if (dalsi) dalsi.before(...uzly);
+    else if (cupping) cupping.before(...uzly);
+    else sekce.append(...uzly);
+  });
 }
 
 /** Pseudo-karta pro nakupDetailu: kód karty očekává .p-in > .p-in-in, .p-tools a a.name. */
@@ -356,5 +441,6 @@ export function initDetail() {
   if (!document.body.classList.contains("type-detail")) return;
   galerie();
   kapitoly();
+  spolecneTexty();
   vylepsiDetail();
 }
