@@ -246,8 +246,21 @@ function zverejniKotvy() {
   }
   // příchod odkazem na kapitolu: skočit až na hotové rozvržení (o dva snímky později), ne ve stejném snímku jako vložení
   const cil = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (cil && cil.classList.contains("ch-kapitola") && scrollY === 0)
+  if (!cil || !cil.classList.contains("ch-kapitola") || scrollY !== 0) return;
+  // fotky v popisu nemají rozměry → skočit až po načtení fotek nad cílem a v cílové kapitole (jinak po skoku
+  // odsunou obsah na obrazovce), nejvýš 1,5 s
+  const fotky = [...document.querySelectorAll(".ch-kapitola img")].filter(
+    (img) => (cil.contains(img) || cil.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING) && !img.complete,
+  );
+  for (const img of fotky) img.loading = "eager";
+  const nacteno = Promise.all(fotky.map((img) => new Promise((hotovo) => {
+    img.addEventListener("load", hotovo, { once: true });
+    img.addEventListener("error", hotovo, { once: true });
+  })));
+  Promise.race([nacteno, new Promise((hotovo) => setTimeout(hotovo, 1500))]).then(() => {
+    if (scrollY !== 0) return; // uživatel mezitím scrolloval sám
     requestAnimationFrame(() => requestAnimationFrame(() => cil.scrollIntoView({ behavior: "instant" })));
+  });
 }
 
 /**
