@@ -251,6 +251,7 @@
   }
 
   /* ── lišta s nákupem ── */
+  body.blank-mode-css .ch-detail-lista-obal { display: contents; } /* mobil: lišta je fixed, obal nehraje roli */
   body.blank-mode-css .ch-detail-lista {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -319,8 +320,8 @@
     body.blank-mode-css.ch-lista-videt #footer { padding-bottom: 8rem; } /* konec stránky nezakryje */
   }
   @media (min-width: 1024px) {
+    body.blank-mode-css .ch-detail-lista-obal { display: block; grid-area: lista; align-self: stretch; min-width: 0; }
     body.blank-mode-css .ch-detail-lista {
-      grid-area: lista;
       position: sticky;
       top: calc(var(--hl-vyska) + var(--space-l));
       grid-template-columns: 4.5rem minmax(0, 1fr) 10rem;    /* foto 72 | … | tlačítko 160 */

@@ -254,7 +254,10 @@ function lista(produkt, hlavni, cenyNesedi) {
   }
   const nazev = (document.querySelector(".p-detail-inner-header h1")?.textContent ?? produkt.nazev).split(" - ")[0].trim();
   koren.prepend(el("p", "ch-detail-lista__nazev", nazev));
-  p.append(koren);
+  // obal v oblasti „lista“ (vedle popisu): sticky lišta se drží jen v něm → nesjede pod popis k souvisejícím produktům
+  const obal = el("div", "ch-detail-lista-obal");
+  obal.append(koren);
+  p.append(obal);
   nakupDetailu(koren, produkt, cenyNesedi);
 
   // synchronizace gramáže oběma směry
