@@ -30,6 +30,10 @@
   body.blank-mode-css.type-detail .p-detail > :is(.products-related-header, .products-related, .browse-p) { grid-column: 1 / -1; }
   /* mezera nad souvisejícími produkty (Figma: ~100 px pod FAQ; mobil úměrně) */
   body.blank-mode-css.type-detail .p-detail > .products-related-header { margin-top: var(--space-2xl); }
+  /* související pod popisem nesmí být kotvou scrollu – prohlížeč je jinak při rozbalení otázky v FAQ drží na místě
+     a stránka poskočí nahoru (otázka uteče o výšku odpovědi) */
+  body.blank-mode-css.type-detail .p-detail > :is(.products-related-header, .products-related),
+  body.blank-mode-css.type-detail .p-detail > .products-related * { overflow-anchor: none; }
   @media (min-width: 1024px) {
     body.blank-mode-css.type-detail .p-detail > .products-related-header { margin-top: 6.25rem; }
   }
