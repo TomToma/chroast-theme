@@ -162,7 +162,8 @@ function kapitoly() {
     while (pouzite.has(id) || document.getElementById(id)) id += "-2";
     pouzite.add(id);
     const sekce = el("section", "ch-kapitola");
-    sekce.id = id;
+    // id (cíl kotvy) až po vložení společných textů – viz zverejniKotvy()
+    sekce.dataset.chId = id;
     h.id = `${id}-nadpis`;
     sekce.setAttribute("aria-labelledby", h.id);
     h.before(sekce);
@@ -225,8 +226,31 @@ function parametrZeStranky(nazev) {
 }
 
 /** Do kapitoly Zpracování vloží společné bloky: zpracování (podle parametru), Jak kafe pražíme?, pražení (filtr/espresso), Kontrola kvality. */
+/**
+ * Kapitoly dostanou id až po vložení společných textů: při příchodu odkazem (…/#puvod) by prohlížeč skočil na cíl dřív,
+ * vložený obsah by ho odsunul a skok by se započítal jako posun (CLS). Takhle se skočí jednou, na hotovou stránku.
+ */
+function zverejniKotvy() {
+  for (const s of document.querySelectorAll(".ch-kapitola[data-ch-id]")) {
+    s.id = s.dataset.chId;
+    delete s.dataset.chId;
+  }
+  // příchod odkazem na kapitolu: skočit až na hotové rozvržení (o dva snímky později), ne ve stejném snímku jako vložení
+  const cil = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (cil && cil.classList.contains("ch-kapitola") && scrollY === 0)
+    requestAnimationFrame(() => requestAnimationFrame(() => cil.scrollIntoView({ behavior: "instant" })));
+}
+
 async function spolecneTexty() {
-  const sekce = document.getElementById("zpracovani");
+  try {
+    await vlozSpolecneTexty();
+  } finally {
+    zverejniKotvy();
+  }
+}
+
+async function vlozSpolecneTexty() {
+  const sekce = document.querySelector('.ch-kapitola[data-ch-id="zpracovani"]');
   if (!sekce?.classList.contains("ch-kapitola") || sekce.dataset.chSpolecne) return;
   sekce.dataset.chSpolecne = "1";
   const bloky = await nactiSpolecne().catch(() => null);
@@ -247,6 +271,10 @@ async function spolecneTexty() {
   // názvy H3, podle kterých se pozná vlastní blok produktu; pražení = jedna skupina (Light roast i Espresso roast)
   const nazvy = (klic) =>
     (klic.startsWith("pražení") ? [h3Bloku("pražení – filtr"), h3Bloku("pražení – espresso"), "light roast", "espresso roast"] : [h3Bloku(klic)]).filter(Boolean);
+  // vkládá se nad tím, co je vidět (např. příchod odkazem #puvod)? Pak posunout scroll o výšku vloženého ve stejném
+  // snímku – obsah na obrazovce zůstane na místě, žádný skok ani CLS (jako scroll anchoring prohlížeče)
+  const kotva = sekce.nextElementSibling;
+  const kotvaPred = kotva && sekce.getBoundingClientRect().top < 0 && kotva.getBoundingClientRect().top < innerHeight ? kotva.getBoundingClientRect().top : null;
   klice.forEach((klic, i) => {
     if (!bloky[klic] || nazvy(klic).some((n) => vlastniH3(n))) return; // bez společného textu / produkt má vlastní
     const sablona = document.createElement("template");
@@ -260,6 +288,7 @@ async function spolecneTexty() {
     else if (cupping) cupping.before(...uzly);
     else sekce.append(...uzly);
   });
+  if (kotvaPred !== null) scrollBy({ top: kotva.getBoundingClientRect().top - kotvaPred, behavior: "instant" });
 }
 
 /** Pseudo-karta pro nakupDetailu: kód karty očekává .p-in > .p-in-in, .p-tools a a.name. */

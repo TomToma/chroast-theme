@@ -35,3 +35,8 @@ function start() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 else start();
+
+// plynulý scroll (reset.css) zapnout až po načtení – úvodní skok na kotvu z adresy zůstane okamžitý
+const nacteno = () => setTimeout(() => document.body.classList.add("ch-nacteno"), 1000);
+if (document.readyState === "complete") nacteno();
+else addEventListener("load", nacteno, { once: true });

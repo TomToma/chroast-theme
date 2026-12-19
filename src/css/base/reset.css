@@ -9,8 +9,10 @@
   html:has(body.blank-mode-css) {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-behavior: smooth;
   }
+  /* plynulý scroll až po načtení (main.js přidá .ch-nacteno): skok z odkazu na kotvu (#puvod) při otevření stránky
+     je okamžitý, takže ho šablona umí dorovnat, když nad cílem později vloží obsah (společné texty detailu) */
+  html:has(body.blank-mode-css.ch-nacteno) { scroll-behavior: smooth; }
 
   body.blank-mode-css {
     margin: 0;

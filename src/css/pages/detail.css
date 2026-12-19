@@ -354,8 +354,8 @@
   }
 
   /* ── popis: bez záložek Popis/Podobné, bez doplňkových parametrů (káva je má nahoře) ── */
-  body.blank-mode-css .ch-popis :is(.shp-tabs-row, .p-detail-tabs) { display: none; }
-  body.blank-mode-css .ch-popis :is(.row, .col-sm-12) { margin: 0; padding: 0; }
+  body.blank-mode-css.type-detail .p-detail-tabs-wrapper :is(.shp-tabs-row, .p-detail-tabs) { display: none; } /* hned v CSS – bez posunu */
+  body.blank-mode-css.type-detail .p-detail-tabs-wrapper :is(.row, .col-sm-12) { margin: 0; padding: 0; } /* hned v CSS – bez posunu */
   body.blank-mode-css.ch-detail .ch-popis .extended-description { display: none; }
   body.blank-mode-css .ch-popis .basic-description {
     font-size: var(--fs-l);
