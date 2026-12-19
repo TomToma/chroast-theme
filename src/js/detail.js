@@ -306,8 +306,9 @@ async function vlozSpolecneTexty() {
   const bloky = await nactiSpolecne().catch(() => null);
   if (!bloky) return;
   const kategorie = parametrZeStranky("Kategorie").join(" ");
+  const zpracovani = parametrZeStranky("Podle zpracování").map((v) => v.toLowerCase());
   const klice = [
-    ...parametrZeStranky("Podle zpracování").map((v) => v.toLowerCase()),
+    ...zpracovani,
     "jak kafe pražíme?",
     /filtr/i.test(kategorie) ? "pražení – filtr" : "pražení – espresso",
     "kontrola kvality",
@@ -321,8 +322,14 @@ async function vlozSpolecneTexty() {
   // názvy H3, podle kterých se pozná vlastní blok produktu; pražení = jedna skupina (Light roast i Espresso roast)
   const nazvy = (klic) =>
     (klic.startsWith("pražení") ? [h3Bloku("pražení – filtr"), h3Bloku("pražení – espresso"), "light roast", "espresso roast"] : [h3Bloku(klic)]).filter(Boolean);
+  // vlastní text o zpracování = první vlastní H3 kapitoly, který není pražení/kontrola (i s neobvyklým názvem:
+  // „Natural (suché) a washed (promyté)“, „Anaerobic Honey“, „CO2 decaf“…) → společné texty zpracování se nevkládají
+  const ostatniNazvy = klice.filter((k) => !zpracovani.includes(k)).flatMap(nazvy);
+  const prvniVlastni = sekce.querySelector(":scope > h3");
+  const vlastniZpracovani = prvniVlastni && !ostatniNazvy.includes(ocisti(prvniVlastni.textContent).toLowerCase());
   vlozBezPosunu(sekce, () => klice.forEach((klic, i) => {
     if (!bloky[klic] || nazvy(klic).some((n) => vlastniH3(n))) return; // bez společného textu / produkt má vlastní
+    if (vlastniZpracovani && zpracovani.includes(klic)) return;
     const sablona = document.createElement("template");
     sablona.innerHTML = bloky[klic];
     const uzly = [...sablona.content.childNodes].filter((n) => n.nodeType === 1);
