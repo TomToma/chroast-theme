@@ -29,6 +29,7 @@ const PARAM_ZEME = "zeme-puvodu";
 // Zpracování = filtrovací parametr „Zpracování“ (kód zpracovani, založen 18. 12. 2026: Promyté, Naturální, Honey…).
 // Detail podle něj ukáže údaj nahoře a vloží společný text ze stránky /detail-spolecne-texty/.
 const PARAM_ZPRACOVANI = "zpracovani";
+const PARAM_CHUT = "chut-2";
 // Chuťový profil = filtrovací parametr (kód chutovy-profil, 19. 12. 2026; skupiny tónů: Čokoláda, Ořechy, Citrusy…) → detail
 const PARAM_PROFIL = "chutovy-profil";
 // Barva merche = parametr variant „Barva“ (index barva-2, hodnoty BLACK, SAGE GREEN…)
@@ -203,7 +204,8 @@ for (const p of await vsechnyProdukty()) {
 
   const kategorie = new URL(d.defaultCategory?.url ?? d.url).pathname.replace(/^(\/[^/]+\/).*$/, "$1");
   const chut = (d.filteringParameters ?? [])
-    .filter((f: any) => /chu[tť]/i.test(f.displayName ?? f.name ?? ""))
+    // pevně podle kódu (chut-2 = Chuť: Sladké/Ovocné/Exotické) – podle názvu by sem spadl i „Chuťový profil“ (19. 12.)
+    .filter((f: any) => f.code === PARAM_CHUT)
     .flatMap((f: any) => (f.values ?? []).map((v: any) => v.name ?? v.value));
   // Chuťové tóny nejsou samostatný údaj – Chroast je píše jako 1. řádek krátkého popisu, oddělené „|“.
   // Křehké (závisí na psaní textu) → doporučit klientovi parametr „Chuťové tóny“.
