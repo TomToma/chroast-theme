@@ -9,10 +9,12 @@
  *   struktura viz docs/internal/detail-popis-struktura.md. Záložky Popis/Podobné a nadpis Shoptetu pryč.
  * Část 3 / krok 2: společné texty ze skryté stránky /detail-spolecne-texty/ (H2 = klíč) do kapitoly Zpracování
  *   podle parametru Zpracování a kategorie; vlastní H3 produktu se stejným názvem má přednost.
+ * Část 3 / krok 3: Časté dotazy jako rozbalovací otázky (sdílené s FAQ kategorie), nadpis souvisejících „K tomu si přikup“.
  * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
  *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
 import { nactiData, nakupDetailu, popisChuti } from "./karta.js";
+import { rozbalovaciOtazky } from "./vypis.js";
 
 const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu" };
 const CHUT = { "Sladké": "Sladká", "Ovocné": "Ovocná", "Exotické": "Exotická" };
@@ -178,6 +180,13 @@ function kapitoly() {
   }
   nav.append(ul);
   obal?.prepend(nav);
+
+  // Časté dotazy: H3 otázka + odpověď → rozbalovací (Figma: řádky se šipkou, všechny zavřené)
+  const faq = popis.querySelector('.ch-kapitola[data-ch-id="caste-dotazy"]');
+  if (faq) {
+    faq.classList.add("ch-kapitola--faq");
+    rozbalovaciOtazky([...faq.querySelectorAll(":scope > h3")]);
+  }
 }
 
 const SPOLECNE_URL = "/detail-spolecne-texty/";
@@ -507,6 +516,9 @@ export function initDetail() {
   if (!document.body.classList.contains("type-detail")) return;
   galerie();
   kapitoly();
+  // nadpis souvisejících produktů (text Shoptetu „Související produkty“) – Figma: „K tomu si přikup“, jen na detailu
+  const souvisejici = document.querySelector(".p-detail .products-related-header");
+  if (souvisejici) souvisejici.textContent = "K tomu si přikup";
   // id kapitol (cíle kotev) až po všem, co se do kapitol vkládá – viz zverejniKotvy()
   Promise.allSettled([vlozSpolecneTexty(), vylepsiDetail()]).then(zverejniKotvy);
 }

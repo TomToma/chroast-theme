@@ -105,6 +105,26 @@ async function obnovPoNavratu() {
   history.scrollRestoration = "auto";
 }
 
+/**
+ * Otázky (nadpisy) a text pod nimi až k další otázce → rozbalovací <details> (.ch-faq__polozka / __otazka / __odpoved).
+ * Sdílí FAQ kategorie (spodní popis) a kapitola Časté dotazy v detailu produktu.
+ */
+export function rozbalovaciOtazky(otazky, prvniOtevrena = false) {
+  otazky.forEach((h, i) => {
+    const det = document.createElement("details");
+    det.className = "ch-faq__polozka";
+    if (prvniOtevrena && i === 0) det.open = true;
+    const sum = document.createElement("summary");
+    sum.className = "ch-faq__otazka";
+    sum.innerHTML = h.innerHTML;
+    const odp = document.createElement("div");
+    odp.className = "ch-faq__odpoved";
+    while (h.nextElementSibling && !otazky.includes(h.nextElementSibling)) odp.append(h.nextElementSibling);
+    det.append(sum, odp);
+    h.replaceWith(det);
+  });
+}
+
 /* ── Časté dotazy ze spodního popisu ── */
 function casteDotazy() {
   const popis = document.querySelector(".category__secondDescription");
@@ -118,19 +138,7 @@ function casteDotazy() {
     h2.textContent = "Časté dotazy";
     popis.prepend(h2);
   }
-  otazky.forEach((h, i) => {
-    const det = document.createElement("details");
-    det.className = "ch-faq__polozka";
-    if (i === 0) det.open = true;
-    const sum = document.createElement("summary");
-    sum.className = "ch-faq__otazka";
-    sum.innerHTML = h.innerHTML;
-    const odp = document.createElement("div");
-    odp.className = "ch-faq__odpoved";
-    while (h.nextElementSibling && !otazky.includes(h.nextElementSibling)) odp.append(h.nextElementSibling);
-    det.append(sum, odp);
-    h.replaceWith(det);
-  });
+  rozbalovaciOtazky(otazky, true);
 }
 
 export function initVypis() {
