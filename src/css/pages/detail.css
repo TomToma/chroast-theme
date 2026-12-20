@@ -43,7 +43,9 @@
   @media (min-width: 1024px) {
     body.blank-mode-css.type-detail .p-detail {
       grid-template-columns: minmax(0, 483fr) minmax(0, 733fr);
-      grid-template-rows: auto auto 1fr;
+      /* 2. řádek 1fr: když je galerie (přes 1.–2. řádek) vyšší než název + nákup, volné místo jde pod nákup,
+         ne pod název (u produktů s krátkým textem vpravo – příslušenství) */
+      grid-template-rows: auto 1fr auto;
       grid-template-areas:
         "galerie nazev"
         "galerie info"
@@ -581,4 +583,59 @@
   /* okraje textu kapitol (.ch-popis p…) jsou silnější než obecné „poslední bez okraje“ z FAQ kategorie */
   body.blank-mode-css .ch-kapitola--faq .ch-faq__odpoved > :first-child { margin-top: 0; }
   body.blank-mode-css .ch-kapitola--faq .ch-faq__odpoved > :last-child { margin-bottom: 0; }
+}
+
+@layer pages {
+  /* ── Detail produktů mimo kávu (JS: body.ch-detail--jine). Merch podle Figma „Detail pro merch a výběr barevné
+        varianty“: podtitul 17 bold, perex 17, MATERIÁL jako údaje, BAREVNÉ VARIANTY = dlaždice 80×80 (r 4, zvolená
+        černý rámeček 2 px) s názvem 17 pod nimi, pak cena 34 + Do košíku. Příslušenství bez návrhu – stejně (prozatímní). ── */
+  body.blank-mode-css .ch-detail-podtitul { margin: var(--space-s) 0 0; font-size: var(--fs-m); font-weight: var(--fw-bold); line-height: 1.4; }
+  body.blank-mode-css.ch-detail--jine .ch-detail-hlava > .ch-detail-perex { margin-top: var(--space-xs); }
+  body.blank-mode-css.ch-detail--jine .ch-detail-hlava > .ch-detail-udaje { margin-top: var(--space-m); }
+  body.blank-mode-css.ch-detail--jine .ch-detail-nakup { margin-top: var(--space-l); }
+  body.blank-mode-css.ch-detail--jine .ch-detail-nakup .p-tools { margin-top: var(--space-l); }
+  body.blank-mode-css.ch-detail--jine .ch-detail-nakup .p-in:not(:has(.ch-barvy, .ch-gramaz)) { display: none; }
+  /* mezi nákupem a popisem (u kávy je tam blok výhod) */
+  body.blank-mode-css.ch-detail--jine .p-info-wrapper { padding-bottom: var(--space-xl); }
+
+  body.blank-mode-css .ch-barvy { margin: 0; padding: 0; border: 0; min-width: 0; }
+  body.blank-mode-css .ch-barvy__nadpis {
+    margin-bottom: var(--space-s);
+    padding: 0;
+    font-size: var(--fs-s);
+    font-weight: var(--fw-semibold, 600);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-barvy { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-xs); }
+  body.blank-mode-css .ch-barvy__nadpis { flex-basis: 100%; float: left; } /* legend do flexu: celý řádek */
+  body.blank-mode-css .ch-barvy__volba {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    width: 5rem;                                  /* 80 */
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-barvy__volba input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  body.blank-mode-css .ch-barvy__foto {
+    display: block;
+    width: 5rem;
+    height: 5rem;
+    border-radius: var(--radius-s);
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    overflow: hidden;
+    background: var(--c-bluegray);
+  }
+  body.blank-mode-css .ch-barvy__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  body.blank-mode-css .ch-barvy__volba:hover .ch-barvy__foto { outline-color: var(--c-grey); }
+  body.blank-mode-css .ch-barvy__volba:has(input:checked) .ch-barvy__foto { outline-color: var(--c-black, #000); }
+  body.blank-mode-css .ch-barvy__volba:has(input:focus-visible) .ch-barvy__foto { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css .ch-barvy__nazev { font-size: var(--fs-m); line-height: 1.3; text-align: center; }
+  body.blank-mode-css .ch-barvy__volba:has(input:disabled) { opacity: 0.5; }
+
+  /* lišta: výběr barvy (select karty) na místě gramáže */
+  body.blank-mode-css .ch-detail-lista .ch-volba-barvy { grid-area: gramaz; margin: 0; padding: 0; border: 0; min-width: 0; }
 }

@@ -140,11 +140,18 @@ function fotkaVarianty(karta, produkt) {
   };
 }
 
-function vylepsiKartu(karta, produkt, rezimShoptet) {
+/** „SAGE GREEN“ → „Sage green“ (barvy merche jsou ve Shoptetu verzálkami, návrh je píše větou) */
+const nazevBarvy = (t) => (t === t.toLocaleUpperCase("cs") ? t.charAt(0) + t.slice(1).toLocaleLowerCase("cs") : t);
+
+/**
+ * moznosti (detail): barvy = merch jako dlaždice s fotkou (Figma Detail pro merch) místo selectu;
+ * fotkaBarvy(index) → URL náhledu; ukazFotku(index) → přepnutí galerie na fotku barvy.
+ */
+function vylepsiKartu(karta, produkt, rezimShoptet, moznosti = {}) {
   if (karta.dataset.chKarta) return;
   karta.dataset.chKarta = "1";
   vypniDruhouFotku(karta);
-  const ukazFotku = produkt.typ === "merch" ? fotkaVarianty(karta, produkt) : null;
+  const ukazFotku = produkt.typ === "merch" ? (moznosti.ukazFotku ?? fotkaVarianty(karta, produkt)) : null;
   const varianty = produkt.varianty;
   if (!varianty.length) return;
   const merch = produkt.typ === "merch";
@@ -187,12 +194,36 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
   }
   const cenaKg = el("p", "ch-cena-kg");
   let barva = null;
-  if (merch) {
+  if (merch && moznosti.barvy) {
+    fs.className = "ch-barvy";
+    fs.replaceChildren(el("legend", "ch-barvy__nadpis", "Barevné varianty"));
+    for (const v of varianty) {
+      const label = el("label", "ch-barvy__volba");
+      const input = fs.ownerDocument.createElement("input");
+      input.type = "radio";
+      input.name = `ch-barva-${guid}-${cisloKarty}`;
+      input.value = String(v.priceId);
+      input.checked = v === vychozi;
+      const nazev = nazevBarvy(v.label);
+      const obr = el("span", "ch-barvy__foto");
+      const src = v.fotka != null ? moznosti.fotkaBarvy?.(v.fotka) : null;
+      if (src) {
+        const img = el("img", "");
+        img.src = src;
+        img.alt = "";
+        img.width = img.height = 80;
+        img.loading = "lazy";
+        obr.append(img);
+      }
+      label.append(input, obr, el("span", "ch-barvy__nazev", v.skladem ? nazev : `${nazev} – ${v.dostupnost || "nedostupné"}`));
+      fs.append(label);
+    }
+  } else if (merch) {
     const obal = el("label", "ch-barva");
     obal.append(el("span", "sr-only", `Barva – ${produkt.nazev}`));
     barva = el("select", "");
     for (const v of varianty) {
-      const o = el("option", "", v.skladem ? v.label : `${v.label} – ${v.dostupnost || "nedostupné"}`);
+      const o = el("option", "", v.skladem ? nazevBarvy(v.label) : `${nazevBarvy(v.label)} – ${v.dostupnost || "nedostupné"}`);
       o.value = String(v.priceId);
       o.selected = v === vychozi;
       barva.append(o);
@@ -230,7 +261,7 @@ function vylepsiKartu(karta, produkt, rezimShoptet) {
 
   let cenyShoptet = null; // Map priceId → text (režim Shoptet)
   const zvolena = () =>
-    varianty.find((v) => String(v.priceId) === (merch ? barva.value : fs.querySelector("input:checked")?.value));
+    varianty.find((v) => String(v.priceId) === (barva ? barva.value : fs.querySelector("input:checked")?.value));
 
   function nastavCenu(v) {
     cena.replaceChildren();
@@ -339,7 +370,14 @@ function jednoduchaKarta(karta) {
   karta.dataset.chJednoducha = "1";
   karta.classList.add("ch-karta", "ch-karta--jednoducha");
   const nazev = karta.querySelector("a.name")?.textContent.trim() ?? "";
+  jednoduchyNakup(tools, { priceId, cenaText, nazev, form });
+}
 
+/**
+ * Nákup produktu bez variant: [cena | Do košíku] → po přidání [cena | − počet +]. Karta výpisu i detail produktu.
+ * form = formulář Shoptetu (záloha, kdyby cartShared nebyl k dispozici).
+ */
+export function jednoduchyNakup(tools, { priceId, cenaText, nazev, form }) {
   const nakup = el("div", "ch-nakup");
   const cena = el("span", "ch-nakup__cena");
   cena.append(el("span", "", cenaText));
@@ -380,7 +418,7 @@ function jednoduchaKarta(karta) {
     }
   }
   btn.addEventListener("click", () => {
-    if (!shoptet()?.addToCart) return form.requestSubmit(); // záloha: formulář Shoptetu
+    if (!shoptet()?.addToCart) return form?.requestSubmit(); // záloha: formulář Shoptetu
     zaneprazdneno();
     shoptet().addToCart({ priceId, amount: 1 });
   });
@@ -394,9 +432,10 @@ function jednoduchaKarta(karta) {
   };
   minus.addEventListener("click", () => zmenPocet(-1));
   plus.addEventListener("click", () => zmenPocet(1));
-  const priZmeneKosiku = () => (karta.isConnected ? prekresli() : prekreslitKarty.delete(priZmeneKosiku));
+  const priZmeneKosiku = () => (tools.isConnected ? prekresli() : prekreslitKarty.delete(priZmeneKosiku));
   prekreslitKarty.add(priZmeneKosiku);
   prekresli();
+  return nakup;
 }
 
 /** Spáruje karty na stránce s daty. Volá se po načtení i po AJAX překreslení výpisu (filtry, stránkování). */
@@ -415,6 +454,10 @@ async function vylepsiVypis(dataUrl) {
     }
     // pojistka: cena „od“ vyrenderovaná Shoptetem pro tohoto zákazníka musí sedět s nejnižší cenou v JSON
     const odShoptet = Number(karta.querySelector("[data-micro-price]")?.dataset.microPrice);
+    if (produkt.typ === "varianty") { // dárkový poukaz apod.: volba hodnoty jen na detailu, karta jako dosud
+      vypniDruhouFotku(karta);
+      continue;
+    }
     if (!produkt.varianty.length) {
       vylepsiKartu(karta, produkt, false); // jen vypnutí druhé fotky
       jednoduchaKarta(karta);
@@ -430,10 +473,10 @@ async function vylepsiVypis(dataUrl) {
  * Detail produktu: stejný nákupní blok jako na kartě (gramáž, cena, Do košíku / − počet +, EUR, jiné ceníky).
  * koren musí obsahovat .p-in > .p-in-in (texty karty – na detailu skryté), .p-tools (nákup) a a.name (adresa detailu).
  */
-export function nakupDetailu(koren, produkt, cenyNesedi = false) {
+export function nakupDetailu(koren, produkt, cenyNesedi = false, moznosti = {}) {
   // cenyNesedi: ceny v HTML detailu (mikrodata) ≠ variants.json (např. změna ceny v adminu před přegenerováním dat)
   const rezimShoptet = cenyNesedi || priceListId() !== HLAVNI_CENIK || !jeKc();
-  vylepsiKartu(koren, produkt, rezimShoptet);
+  vylepsiKartu(koren, produkt, rezimShoptet, moznosti);
   koren.classList.remove("ch-karta"); // vzhled karty ne – jen její části (.ch-gramaz, .ch-nakup)
   return { rezimShoptet };
 }

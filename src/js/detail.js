@@ -13,7 +13,7 @@
  * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
  *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
-import { nactiData, nakupDetailu, popisChuti } from "./karta.js";
+import { jednoduchyNakup, nactiData, nakupDetailu, popisChuti } from "./karta.js";
 import { rozbalovaciOtazky } from "./vypis.js";
 
 const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu" };
@@ -369,6 +369,19 @@ function pseudoKarta(trida) {
 }
 
 /** Galerie: tečky + šipky + přejetí prstem. Fotku mění Shoptet (klik na jeho skrytý náhled) → zvětšení i výměna zůstávají jeho. */
+let ukazVGalerii = null; // (index náhledu) → přepne fotku galerie; nastaví galerie()
+
+/** Náhled galerie podle názvu souboru fotky z variants.json („887-5_ksiltovka….png?…“) → { index, src } */
+function nahledFotky(soubor) {
+  const nazev = (soubor ?? "").split("?")[0];
+  if (!nazev) return null;
+  const nahledy = [...document.querySelectorAll(".p-detail .p-thumbnails a.p-thumbnail")];
+  const index = nahledy.findIndex((a) => (a.getAttribute("href") ?? "").includes(nazev));
+  if (index < 0) return null;
+  const img = nahledy[index].querySelector("img");
+  return { index, src: img?.getAttribute("data-src") || img?.getAttribute("src") || nahledy[index].getAttribute("href") };
+}
+
 function galerie() {
   const obal = document.querySelector(".p-detail .p-image-wrapper");
   const nahledy = [...(obal?.querySelectorAll(".p-thumbnails a.p-thumbnail") ?? [])];
@@ -403,6 +416,7 @@ function galerie() {
   obal.append(ovladani);
   obal.classList.add("ch-galerie-on");
   ukaz(aktivni, false);
+  ukazVGalerii = (i) => ukaz(i);
   // přejetí prstem po fotce
   const foto = obal.querySelector(".p-image");
   let x0 = null;
@@ -416,7 +430,7 @@ function galerie() {
 }
 
 /** Lišta s nákupem: stejný nákup jako hlavní (vlastní pseudo-karta), gramáž se s hlavní synchronizuje. */
-function lista(produkt, hlavni, cenyNesedi) {
+function lista(produkt, hlavni, cenyNesedi, postav = (k) => nakupDetailu(k, produkt, cenyNesedi), plnyNazev = false) {
   const p = document.querySelector(".p-detail");
   if (!p || p.querySelector(".ch-detail-lista")) return;
   const koren = pseudoKarta("ch-detail-lista");
@@ -431,30 +445,33 @@ function lista(produkt, hlavni, cenyNesedi) {
     img.loading = "lazy";
     koren.prepend(img);
   }
-  const nazev = (document.querySelector(".p-detail-inner-header h1")?.textContent ?? produkt.nazev).split(" - ")[0].trim();
+  const h1 = document.querySelector(".p-detail-inner-header h1")?.textContent ?? produkt?.nazev ?? "";
+  const nazev = (plnyNazev ? h1 : h1.split(" - ")[0]).trim(); // káva: „APPLE PIE - Colombia Espresso“ → „APPLE PIE“
   koren.prepend(el("p", "ch-detail-lista__nazev", nazev));
   // obal v oblasti „lista“ (vedle popisu): sticky lišta se drží jen v něm → nesjede pod popis k souvisejícím produktům
   const obal = el("div", "ch-detail-lista-obal");
   obal.append(koren);
   p.append(obal);
-  nakupDetailu(koren, produkt, cenyNesedi);
+  postav(koren);
 
-  // synchronizace gramáže oběma směry
-  const prenes = (z, na) => z.addEventListener("change", (e) => {
-    const cil = na.querySelector(`.ch-gramaz input[value="${e.target.value}"]`);
-    if (cil && !cil.checked) {
-      cil.checked = true;
-      cil.dispatchEvent(new Event("change", { bubbles: true }));
+  // synchronizace volby (gramáž, barva – dlaždice i select) oběma směry
+  const nastav = (k, hodnota) => {
+    const r = k.querySelector(`:is(.ch-gramaz, .ch-barvy) input[value="${hodnota}"]`);
+    if (r && !r.checked) {
+      r.checked = true;
+      r.dispatchEvent(new Event("change", { bubbles: true }));
     }
-  });
+    const sel = k.querySelector(".ch-volba-barvy select");
+    if (sel && sel.value !== hodnota && [...sel.options].some((o) => o.value === hodnota)) {
+      sel.value = hodnota;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  };
+  const prenes = (z, na) => z.addEventListener("change", (e) => e.target.value && nastav(na, e.target.value));
   prenes(hlavni, koren);
   prenes(koren, hlavni);
-  const zvolena = hlavni.querySelector(".ch-gramaz input:checked");
-  const cil = zvolena && koren.querySelector(`.ch-gramaz input[value="${zvolena.value}"]`);
-  if (cil && !cil.checked) {
-    cil.checked = true;
-    cil.dispatchEvent(new Event("change", { bubbles: true }));
-  }
+  const zvolena = hlavni.querySelector(":is(.ch-gramaz, .ch-barvy) input:checked");
+  if (zvolena) nastav(koren, zvolena.value);
 
   // zobrazit, až hlavní tlačítko odjede nahoru z okna
   const tools = hlavni.querySelector(".p-tools");
@@ -480,12 +497,83 @@ function cenyZeStranky() {
   return out;
 }
 
+/**
+ * Hlavička detailu z krátkého popisu (produkty mimo kávu – Figma Detail pro merch): tučný první řádek → podtitul,
+ * „Klíč: hodnota“ → řádky údajů (MATERIÁL …), ostatní text → perex. preskocit = klíče, které se nevypíšou (Barvy – jsou dlaždice).
+ */
+function hlavaZKratkeho(info, preskocit = null) {
+  const hlava = el("div", "ch-detail-hlava");
+  const kratky = info.querySelector(".p-short-description");
+  if (!kratky) return hlava;
+  const dl = el("dl", "ch-detail-udaje");
+  const BLOK = "p, h1, h2, h3, h4, h5, h6, li";
+  for (const b of kratky.querySelectorAll(BLOK)) {
+    if (b.querySelector(BLOK)) continue;
+    const t = ocisti(b.textContent);
+    if (!t) continue;
+    const m = t.match(/^([^:]{2,30}):\s*(.+)$/);
+    if (m) {
+      if (preskocit?.test(m[1])) continue;
+      const r = el("div", "");
+      r.append(el("dt", "", m[1]), el("dd", "", m[2]));
+      dl.append(r);
+      continue;
+    }
+    const tucne = b.querySelector("strong, b");
+    const jeTucny = /^H[1-4]$/.test(b.tagName) || (tucne && ocisti(tucne.textContent) === t);
+    if (jeTucny && !hlava.childElementCount) hlava.append(el("p", "ch-detail-podtitul", t));
+    else hlava.append(el("p", "ch-detail-perex", t === t.toLocaleUpperCase("cs") ? t.charAt(0) + t.slice(1).toLocaleLowerCase("cs") : t));
+  }
+  if (dl.childElementCount) hlava.append(dl);
+  return hlava;
+}
+
+/** Merch a jiné produkty s variantami (poukaz): hlavička z krátkého popisu, barvy jako dlaždice / hodnoty jako gramáž. */
+function detailSVariantami(info, produkt) {
+  info.dataset.chDetail = "1";
+  document.body.classList.add("ch-detail", "ch-detail--jine");
+  const merch = produkt.typ === "merch";
+  const hlava = hlavaZKratkeho(info, merch ? /^barvy?$/i : null);
+  const koren = pseudoKarta("ch-detail-nakup");
+  info.prepend(hlava, koren);
+  const moznosti = merch
+    ? {
+        barvy: true,
+        fotkaBarvy: (n) => nahledFotky(produkt.fotky?.[n])?.src,
+        ukazFotku: (n) => {
+          const nahled = nahledFotky(produkt.fotky?.[n]);
+          if (nahled) ukazVGalerii?.(nahled.index);
+        },
+      }
+    : {};
+  nakupDetailu(koren, produkt, false, moznosti);
+  lista(produkt, koren, false, (k) => nakupDetailu(k, produkt, false), true);
+}
+
+/** Produkt bez variant (příslušenství, mlýnky, filtry…): cena a priceId ze stránky (formulář Shoptetu). */
+function detailJednoduchy(info) {
+  const form = document.querySelector("#product-detail-form");
+  const priceId = Number(form?.querySelector("input[name=priceId]")?.value);
+  const ceny = [...info.querySelectorAll(".p-final-price-wrapper .price-final-holder")];
+  const cenaText = ceny.length === 1 ? ocisti(ceny[0].textContent) : "";
+  // varianty bez dat / bez tlačítka (vyprodáno) / bez ceny → nechat Shoptetu
+  if (!priceId || !cenaText || form.querySelector("select, [name^=parameterValueId]") || !info.querySelector(".add-to-cart button")) return;
+  info.dataset.chDetail = "1";
+  document.body.classList.add("ch-detail", "ch-detail--jine");
+  const nazev = ocisti(document.querySelector(".p-detail-inner-header h1")?.textContent ?? "");
+  const koren = pseudoKarta("ch-detail-nakup");
+  info.prepend(hlavaZKratkeho(info), koren);
+  jednoduchyNakup(koren.querySelector(".p-tools"), { priceId, cenaText, nazev, form });
+  lista(null, koren, false, (k) => jednoduchyNakup(k.querySelector(".p-tools"), { priceId, cenaText, nazev, form }), true);
+}
+
 async function vylepsiDetail() {
   const info = document.querySelector(".p-detail .p-info-wrapper");
   if (!info || info.dataset.chDetail) return;
   const data = await nactiData();
   const produkt = data?.get(location.pathname);
-  if (!produkt || produkt.typ !== "kava" || !produkt.varianty.length) return;
+  if (produkt && ["merch", "varianty"].includes(produkt.typ) && produkt.varianty.length) return detailSVariantami(info, produkt);
+  if (!produkt || produkt.typ !== "kava" || !produkt.varianty.length) return detailJednoduchy(info);
   info.dataset.chDetail = "1";
   document.body.classList.add("ch-detail");
 

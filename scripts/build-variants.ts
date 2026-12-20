@@ -59,7 +59,7 @@ type Varianta = Cena & {
 // s jiným ceníkem (dataLayer customer.priceListId ≠ 1) bere ze Shoptetu (HTML), ne odsud.
 const HLAVNI_CENIK = 1;
 type Kava = {
-  typ: "kava" | "merch" | "jine";
+  typ: "kava" | "merch" | "varianty" | "jine";
   guid: string;
   nazev: string;
   url: string;
@@ -196,6 +196,12 @@ for (const p of await vsechnyProdukty()) {
       const barvy = varianty.map((v) => v.label);
       if (new Set(barvy).size < barvy.length) nesrovnalosti.push(`${d.name}: barva je u víc variant („${barvy.join(", ")}“)`);
       vysledek[url] = { typ: "merch", ...zaklad, ...prazdne, varianty };
+    } else if ((d.variants ?? []).filter((v: any) => v.visible).length > 1) {
+      // jiné produkty s variantami (dárkový poukaz – hodnoty 500 Kč, 1 000 Kč…): na detailu volba jako u gramáže
+      const varianty = d.variants.map((v: any) => prevedVariantu(v, d.name, true, obrazky)).filter(Boolean) as Varianta[];
+      // virtuální produkty (poukaz) nemají v API dostupnost – Shoptet je prodává normálně („Skladem“)
+      for (const v of varianty) if (!v.dostupnost) v.skladem = true;
+      vysledek[url] = { typ: "varianty", ...zaklad, ...prazdne, varianty };
     } else if (fotky.length > 1) {
       vysledek[url] = { typ: "jine", ...zaklad, ...prazdne, varianty: [] };
     }
