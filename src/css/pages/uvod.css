@@ -188,6 +188,7 @@
     body.blank-mode-css .ch-hero {
       --k: clamp(0.5px, (100vw - 560px) / 880, 1px);   /* dekorace: 1440 → 1 : 1, 1024 → ~0,53 (vejdou se vedle nadpisu a dlaždic) */
       min-height: 38.875rem;                     /* 622 */
+      max-width: none;                           /* přes celou šířku okna – dekorace (kávovar) až ke krajům i nad 1440 */
       padding-top: 5.25rem;
       align-content: start;
     }
