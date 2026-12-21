@@ -1,25 +1,35 @@
 /*
  * Cookie lišta (.siteCookies) a okno Nastavení cookies (colorbox .cookiesDialog).
  * PROZATÍMNÍ – BEZ NÁVRHU (9. 12. 2026). Vzhled z tokenů Chroastu, funkce zůstávají Shoptetu.
- * Lišta: bílý pruh přichycený dole (position: fixed → neposouvá obsah, žádné CLS).
- *   Mobil: text, pod ním Nastavení (obrys) + Souhlasím (černé) vedle sebe. Desktop: jeden řádek.
+ * Lišta: karta ve stylu webu (obrys 2 px, zaoblení, stín), position: fixed → neposouvá obsah (žádné CLS).
+ *   Nadpis „Cookies“, text, pod ním Nastavení (obrys) + Souhlasím (černé). Mobil přes šířku s okrajem, desktop vlevo dole 416 px.
  * Okno Nastavení: obecný modál Shoptetu (colorbox, viz okna.css) + přepínače místo zaškrtávátek.
  */
 @layer components {
-  /* ── lišta ── */
+  /* ── lišta: karta ve stylu webu (černý obrys 2 px jako dlaždice na HP, zaoblení 8, stín jako hlášky) ── */
   body.blank-mode-css .siteCookies {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: var(--space-m);
+    right: var(--space-m);
+    bottom: max(var(--space-m), env(safe-area-inset-bottom));
     z-index: calc(var(--z-header) + 3);
-    padding: var(--space-m);
-    padding-bottom: max(var(--space-m), env(safe-area-inset-bottom));
+    padding: var(--space-l);
+    border: 2px solid var(--c-black);
+    border-radius: var(--radius-m);
     background: var(--c-white);
     color: var(--c-black);
-    box-shadow: 0 -0.25rem 1.5rem rgb(0 0 0 / 0.15);
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.15);
+    animation: ch-cookies 250ms var(--ease) both;
   }
+  @keyframes ch-cookies { from { opacity: 0; transform: translateY(1rem); } }
   body.blank-mode-css .siteCookies__content { display: contents; }
+  body.blank-mode-css .siteCookies__form::before {
+    content: "Cookies";
+    grid-area: nadpis;
+    font: var(--fw-bold) var(--fs-h3) / var(--lh-heading) var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
   body.blank-mode-css .siteCookies__text {
     font: var(--fw-regular) var(--fs-ui-s) / var(--lh-body) var(--font-ui);
   }
@@ -29,14 +39,13 @@
   body.blank-mode-css .siteCookies__form {
     display: grid;
     gap: var(--space-s) var(--space-xs);
-    max-width: var(--container-max);
-    margin-inline: auto;
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
+      "nadpis nadpis"
       "text text"
       "nast souh";
   }
-  body.blank-mode-css .siteCookies__text { grid-area: text; }
+  body.blank-mode-css .siteCookies__text { grid-area: text; margin-bottom: var(--space-xs); }
   body.blank-mode-css .siteCookies__links { grid-area: nast; }
   body.blank-mode-css .siteCookies__buttonWrap { grid-area: souh; }
 
@@ -68,15 +77,12 @@
     outline-offset: 2px;
   }
 
+  /* desktop: karta vlevo dole, nepřekrývá celou šířku */
   @media (min-width: 768px) {
-    body.blank-mode-css .siteCookies { padding-inline: var(--space-xl); }
-    body.blank-mode-css .siteCookies__form {
-      grid-template-columns: 1fr auto auto;
-      grid-template-areas: "text nast souh";
-      align-items: center;
-      column-gap: var(--space-m);
-    }
-    body.blank-mode-css :where(.siteCookies__link, .siteCookies__button) { width: auto; min-width: 9rem; }
+    body.blank-mode-css .siteCookies { right: auto; left: var(--space-l); bottom: var(--space-l); width: 26rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.blank-mode-css .siteCookies { animation: none; }
   }
 
   /* ── okno Nastavení cookies ── */
