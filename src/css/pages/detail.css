@@ -208,6 +208,7 @@
     body.blank-mode-css .ch-detail-nakup :is(.ch-gramaz, .ch-mnozstevni) { max-width: 25rem; }   /* tabulka slev široká jako gramáž – vzhled jako na mobilu */
     body.blank-mode-css .ch-detail-nakup .ch-nakup { display: flex; align-items: center; gap: var(--space-s); }
     body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; margin-left: var(--space-l); } /* 160 */
+    body.blank-mode-css .ch-detail-nakup .ch-pocet { width: 13rem; }   /* „− V KOŠÍKU 5 KS +“ se do 160 nevejde */
   }
 
   /* výhody (bannery Konkurenční výhody → JS přesune pod nákup u kávy): mobil 3 sloupce (ikona nad textem, na středu),
