@@ -9,21 +9,21 @@
  */
 @layer pages {
   /* ── okraje stránky ── */
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) {
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) {
     --obsah-okraj: var(--space-m);
   }
   @media (min-width: 1200px) {
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) { --obsah-okraj: 5rem; }
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) { --obsah-okraj: 5rem; }
   }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) :is(.breadcrumbs-wrapper, #content-wrapper) {
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) :is(.breadcrumbs-wrapper, #content-wrapper) {
     max-width: var(--container-max);
     margin-inline: auto;
     padding-inline: var(--obsah-okraj);
   }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) #content-wrapper { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) #content-wrapper { padding-bottom: var(--space-2xl); }
 
   /* ── drobečková navigace ── */
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs {
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -31,11 +31,11 @@
     padding-top: var(--space-l);
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);   /* Inter 14 */
   }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs a { color: inherit; text-decoration: none; }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs a:hover { text-decoration: underline; }
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs a { color: inherit; text-decoration: none; }
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs a:hover { text-decoration: underline; }
   /* oddělovač „/“ Shoptetu → malá šipka */
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs .navigation-bullet {
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs .navigation-bullet {
     display: inline-block;
     width: 0.75rem;
     height: 0.75rem;
@@ -43,27 +43,27 @@
     background-color: currentColor;
     mask: var(--ikona-chevron-mala) center / contain no-repeat;   /* míří doprava */
   }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs .navigation-home-icon {
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs .navigation-home-icon {
     display: inline-block;
     width: 1rem;
     height: 1rem;
     background-color: currentColor;
     mask: var(--ikona-domu) center / contain no-repeat;
   }
-  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs > span:last-child .navigation-bullet { display: none; }
+  body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs > span:last-child .navigation-bullet { display: none; }
 
   /* mobil: jen odkaz o úroveň výš „‹ Chroast“ (Figma Mobile Breadcrumb Navigation) */
   @media (max-width: 1199px) {
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs > span:not(:nth-last-child(2)) { display: none; }
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs > span:nth-last-child(2) { flex-direction: row-reverse; }
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs > span:nth-last-child(2) .navigation-bullet { rotate: 180deg; }
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs .navigation-home-icon {
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs > span:not(:nth-last-child(2)) { display: none; }
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs > span:nth-last-child(2) { flex-direction: row-reverse; }
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs > span:nth-last-child(2) .navigation-bullet { rotate: 180deg; }
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs .navigation-home-icon {
       width: auto;
       height: auto;
       background: none;
       mask: none;
     }
-    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404)))) .breadcrumbs .navigation-home-icon::after { content: "Chroast"; }
+    body.blank-mode-css:is(.type-category, .type-search, .type-detail, .type-post, .type-posts-listing, .type-page:where(:has(.pageArticleDetail):not(:has(.ch-404))), .in-login, .in-registrace, .in-zapomenute-heslo) .breadcrumbs .navigation-home-icon::after { content: "Chroast"; }
   }
 
   /* ── nadpis ── */

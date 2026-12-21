@@ -1,0 +1,105 @@
+/*
+ * Účet zákazníka: přihlášení (/login/, body.in-login), registrace (/registrace/, .in-registrace),
+ * zapomenuté heslo (/klient/zapomenute-heslo/, .in-zapomenute-heslo).
+ * PROZATÍMNÍ – BEZ NÁVRHU (Figma účet nemá): odvozeno z existujících komponent –
+ *   pole, zaškrtávátka, telefon s předvolbou a skrývání bloků z Komponent / pokladny (components/formulare.css),
+ *   nadpisy sekcí jako pokladna (Dosis 24 bold verzálkami, prostrkání 2 %), černé tlačítko jako přihlašovací okno (okna.css),
+ *   výběr typu zákazníka = kolečko 16 jako výběr dopravy v pokladně.
+ * Rozložení: úzký sloupec na středu – přihlášení a zapomenuté heslo 28rem (jako přihlašovací okno), registrace 40rem.
+ */
+@layer pages {
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) #content-wrapper { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css:is(.in-login, .in-zapomenute-heslo) .content-inner { max-width: 28rem; margin-inline: auto; }
+  body.blank-mode-css.in-registrace .content-inner { max-width: 40rem; margin-inline: auto; }
+
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .content-inner > h1 {
+    margin: var(--space-xl) 0 var(--space-l);
+    font-size: var(--fs-h1);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.in-zapomenute-heslo .sidebar-left { display: none; }   /* menu zákaznického centra – nepřihlášený v něm má jen jeden odkaz */
+  body.blank-mode-css.in-zapomenute-heslo .content-inner > p { margin: 0 0 var(--space-l); font-size: var(--fs-m); line-height: 1.45; }
+
+  /* formulář: sekce bez rámečků, pole pod sebou */
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) :is(fieldset, .co-box, .box) {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .form-group { margin: 0 0 var(--space-m); }
+  body.blank-mode-css.in-registrace :is(#register-form > fieldset, #register-form > .co-box:not(.js-hidden:not(.visible))) + :is(fieldset, .co-box, h2) { margin-top: var(--space-xl); }
+
+  /* nadpisy sekcí registrace (Typ zákazníka, Osobní údaje, Fakturační údaje, Odebírat newsletter, Potvrzení) */
+  body.blank-mode-css.in-registrace #register-form h2 {
+    margin: 0 0 var(--space-m);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.in-registrace #register-form > h2 { margin-top: var(--space-xl); }
+  body.blank-mode-css.in-registrace .form-legend { margin: calc(-1 * var(--space-xs)) 0 var(--space-m); color: var(--c-grey); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-registrace .form-group > label.whole-width { font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui); }
+  body.blank-mode-css.in-registrace .form-group > label.whole-width strong { font-weight: var(--fw-semibold); }
+  body.blank-mode-css.in-registrace .form-group > label.whole-width a { color: inherit; text-underline-offset: 0.2em; }
+
+  /* typ zákazníka: kolečko 16 (jako doprava v pokladně), vybrané = černý okraj 5 */
+  body.blank-mode-css.in-registrace .form-group:has(> input[type="radio"]) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-s);
+  }
+  body.blank-mode-css.in-registrace .form-group > input[type="radio"] {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1.5px solid var(--c-bluegray);
+    border-radius: 50%;
+    background: var(--c-white);
+    appearance: none;
+    cursor: pointer;
+  }
+  body.blank-mode-css.in-registrace .form-group > input[type="radio"]:checked { border: 5px solid var(--c-black); }
+  @media (hover: hover) {
+    body.blank-mode-css.in-registrace .form-group > input[type="radio"]:not(:checked):hover { border-color: var(--c-black); }
+  }
+  body.blank-mode-css.in-registrace .form-group > input[type="radio"]:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css.in-registrace .form-group > input[type="radio"] + label { cursor: pointer; }
+
+  /* odesílací tlačítko: černé přes celou šířku, 48 vysoké, Dosis 17 bold verzálkami */
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper { margin: var(--space-l) 0 0; }
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 var(--space-l);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn:hover { background: #222; }
+  }
+  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* odkazy pod přihlášením (Nová registrace / Zapomenuté heslo) – jako v přihlašovacím okně */
+  body.blank-mode-css.in-login .alternative-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    margin: var(--space-m) 0 0;
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
+  }
+  body.blank-mode-css.in-login .alternative-links a { color: var(--c-black); text-underline-offset: 0.2em; }
+}
