@@ -1,0 +1,304 @@
+/*
+ * Článek blogu, výpis blogu a obsahové stránky (Figma Utility Pages → „Článek - blog“ a „Komponenty - obsah“, export 17. 12. 2026).
+ * Obsah je čisté HTML s našimi třídami (docs/internal/obsah-struktura.md; z Pobo převedeno 21. 12. převodníkem
+ * docs/internal/prevod-clanku.py). Stejné třídy bude vyrábět náš builder:
+ *   p.ch-perex, figure.ch-foto(.ch-foto--uvod), div.ch-foto-text(--foto-vpravo) > figure.ch-foto-text__foto + div.ch-foto-text__text,
+ *   div.ch-fotky (2 fotky vedle sebe), a.ch-tlacitko (černé tlačítko), jinak běžné h2–h4, p, ul, ol, table.
+ * Rozměry desktop 1440: sloupec 842 na středu (okraj 299); H1 Dosis 56, datum a perex Dosis 19, H2 Dosis 44 verzálkami, text Dosis 19.
+ *   Článek: mátová hlavička přes celou šířku (drobečky, H1, datum, perex, fotka 842 × 474 s bílým rámečkem), zrnka vlevo nahoře
+ *   a vpravo dole; fotky v textu se žlutým rámečkem 4 px; pod článkem „Z blogu“ (clanek.js, stejná sekce jako na HP).
+ *   Obsahové stránky: bez mátové hlavičky, fotky bez rámečku; foto + text vedle sebe 401 | 401, mezera 40.
+ * Sloupec: padding rodiče (100 % − 842) / 2, text v display: contents → okraje se slučují.
+ * Mátová hlavička bez JS: každý její prvek má vlastní pozadí přes celou šířku (border-image do stran) a mezi nimi jsou
+ *   jen paddingy → plocha navazuje; stránka při načítání neposkakuje.
+ * PROZATÍMNÍ – BEZ NÁVRHU: mobil (sloupec přes celou šířku, menší mezery, bez zrnek v hlavičce), výpis blogu (karty jako
+ *   „Z blogu“ na HP, stránkování), tabulka mimo návrh komponent.
+ */
+@layer pages {
+  /* ── sloupec obsahu: 842 na středu (padding místo mřížky → okraje odstavců a nadpisů se slučují jako v textu) ── */
+  body.blank-mode-css.type-post .news-item-detail,
+  body.blank-mode-css.type-page .pageArticleDetail:not(:has(.ch-404)) {
+    position: relative;
+    padding-inline: max(0px, (100% - 52.625rem) / 2);
+  }
+  body.blank-mode-css.type-post .news-item-detail > .text,
+  body.blank-mode-css.type-page .pageArticleDetail:not(:has(.ch-404)) > div { display: contents; }
+  body.blank-mode-css.type-post .news-item-detail > span[itemprop] { display: none; }   /* jen strukturovaná data (meta) */
+
+  /* ── text obsahu (článek i stránka) ── */
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) {
+    --obsah-mezera: var(--space-xl);                                  /* 40 mezi bloky */
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) :is(p, li) {
+    font-size: var(--fs-l);                                           /* 19 */
+    line-height: 1.4;
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) p { margin: 0 0 var(--space-m); }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) :is(ul, ol) {
+    margin: 0 0 var(--space-m);
+    padding-left: 1.25em;
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) li + li { margin-top: var(--space-2xs); }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) :is(h1, h2) {
+    margin: var(--obsah-mezera) 0 var(--space-m);
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) h3 {
+    margin: var(--space-xl) 0 var(--space-s);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    text-transform: none;                                             /* Komponenty: „Kde a jak kafe roste“ */
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) h4 {
+    margin: var(--space-l) 0 var(--space-s);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) a { color: inherit; text-underline-offset: 0.2em; }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) table {
+    width: 100%;
+    margin: 0 0 var(--space-m);
+    border-collapse: collapse;
+    font-size: var(--fs-m);
+  }
+  body.blank-mode-css:is(.type-post, .type-page) :is(.news-item-detail > .text, .pageArticleDetail > div) :is(td, th) {
+    padding: var(--space-s) var(--space-s) var(--space-s) 0;
+    border-bottom: 1px solid var(--c-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  /* tlačítko (Komponenty „ZAREGISTRUJTE SE“, „NAPIŠ NÁM“): černé, 48 vysoké, Dosis 17 bold verzálkami */
+  body.blank-mode-css .ch-tlacitko {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white) !important;                                 /* přebije barvu odkazů v textu */
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-tlacitko:hover { background: #222; text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-tlacitko:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* fotka přes šířku sloupce 842 × 474 */
+  body.blank-mode-css .ch-foto { margin: var(--obsah-mezera, var(--space-xl)) 0; }
+  body.blank-mode-css .ch-foto img,
+  body.blank-mode-css .ch-foto-text__foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 842 / 474;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+  }
+  /* dvě fotky vedle sebe (401 × 401) */
+  body.blank-mode-css .ch-fotky {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin: var(--obsah-mezera, var(--space-xl)) 0;
+  }
+  body.blank-mode-css .ch-fotky > .ch-foto { margin: 0; }
+  body.blank-mode-css .ch-fotky .ch-foto img { aspect-ratio: 1; }
+  /* foto + text: mobil pod sebou (fotka nahoře), od 768 vedle sebe 1 : 1, text na střed výšky */
+  body.blank-mode-css .ch-foto-text {
+    display: grid;
+    gap: var(--space-l);
+    margin: var(--obsah-mezera, var(--space-xl)) 0;
+  }
+  body.blank-mode-css .ch-foto-text__foto { margin: 0; }
+  body.blank-mode-css .ch-foto-text__foto img { aspect-ratio: 1; }
+  body.blank-mode-css .ch-foto-text__text > :first-child { margin-top: 0; }
+  body.blank-mode-css .ch-foto-text__text > :last-child { margin-bottom: 0; }
+  body.blank-mode-css .ch-foto-text h2 { text-transform: none; }      /* Komponenty: „Pražírna“, „Espresso bar“ */
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-fotky { gap: var(--space-xl); }
+    body.blank-mode-css .ch-foto-text {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+      align-items: center;
+    }
+    body.blank-mode-css .ch-foto-text--foto-vpravo .ch-foto-text__foto { order: 2; }
+  }
+  /* v článku žlutý rámeček 4 px (návrh článku), na stránkách bez */
+  body.blank-mode-css.type-post .news-item-detail :is(.ch-foto, .ch-foto-text__foto) img { border: 4px solid var(--c-yellow); }
+
+  /* ── článek: mátová hlavička ── */
+  body.blank-mode-css.type-post {
+    --hlavicka-pozadi: conic-gradient(var(--c-mint) 0 0) fill 0 / / 0 100vmax;
+  }
+  body.blank-mode-css.type-post .breadcrumbs-wrapper { border-image: var(--hlavicka-pozadi); }
+  body.blank-mode-css.type-post .news-item-detail > :is(h1, time),
+  body.blank-mode-css.type-post .news-item-detail > .text > :is(.ch-perex, .ch-foto--uvod) {
+    margin: 0;
+    border-image: var(--hlavicka-pozadi);
+  }
+  body.blank-mode-css.type-post .news-item-detail > h1 {
+    padding: 1.25rem 0 0.8125rem;                                     /* drobečky → H1 20, H1 → datum 13 */
+    font-size: var(--fs-h1);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.type-post .news-item-detail > time {
+    display: block;
+    padding-bottom: 1.0625rem;                                        /* datum → perex 17 */
+    font: var(--fw-regular) var(--fs-l) / 1.2 var(--font-heading);
+  }
+  body.blank-mode-css.type-post .news-item-detail > .text > .ch-perex { padding-bottom: var(--space-m); }
+  body.blank-mode-css.type-post .news-item-detail > .text > .ch-perex:has(+ .ch-foto--uvod) { padding-bottom: 2.0625rem; }   /* → fotka 33 */
+  body.blank-mode-css.type-post .news-item-detail > .text > .ch-foto--uvod { padding-bottom: var(--space-2xl); }               /* fotka → konec mátové 64 */
+  body.blank-mode-css.type-post .news-item-detail > .text > .ch-perex:not(:has(+ :is(.ch-perex, .ch-foto--uvod))) { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css.type-post .news-item-detail:not(:has(.ch-perex, .ch-foto--uvod)) > time { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css.type-post .news-item-detail .ch-foto--uvod img { border: 4px solid var(--c-white); }
+  /* konec hlavičky → první blok textu 68 */
+  body.blank-mode-css.type-post .news-item-detail > .text > :is(.ch-perex, .ch-foto--uvod) + :not(.ch-perex, .ch-foto--uvod) { margin-top: 4.25rem; }
+  body.blank-mode-css.type-post .news-item-detail > .text > :last-child { margin-bottom: 0; }
+  body.blank-mode-css.type-post .news-item-detail .next-prev { display: none; }   /* místo „Další článek“ je sekce Z blogu */
+
+  /* zrnka (ilustrace z návrhu, adresy --ilu-* nastaví clanek.js podle domény e-shopu) – jen když je kolem sloupce místo */
+  @media (min-width: 1360px) {
+    body.blank-mode-css.type-post .news-item-detail::before,
+    body.blank-mode-css.type-post .news-item-detail .ch-foto--uvod::after {
+      content: "";
+      position: absolute;
+      background: center / contain no-repeat;
+      pointer-events: none;
+    }
+    body.blank-mode-css.type-post .news-item-detail::before {
+      top: 2.75rem;
+      left: 0.5rem;
+      width: 108px;
+      height: 208px;
+      background-image: var(--ilu-blog-zrnka-l, none);
+    }
+    body.blank-mode-css.type-post .news-item-detail .ch-foto--uvod { position: relative; }
+    body.blank-mode-css.type-post .news-item-detail .ch-foto--uvod::after {
+      left: calc(100% + 98px);
+      bottom: -27px;
+      width: 105px;
+      height: 129px;
+      background-image: var(--ilu-blog-zrnka-p, none);
+    }
+  }
+
+  /* ── Z blogu pod článkem (clanek.js): sekce z HP (uvod.css), mátová přes celou šířku, hned nad patičkou ── */
+  body.blank-mode-css.type-post #content-wrapper:has(.ch-uvod-blog) { padding-bottom: 0; }
+  body.blank-mode-css.type-post .ch-uvod-blog {
+    --uvod-okraj: 0px;
+    position: relative;
+    margin-top: 7.5rem;                                               /* konec článku → sekce 122 */
+    border-image: conic-gradient(var(--sekce-pozadi) 0 0) fill 0 / / 0 100vmax;
+  }
+
+  /* ── obsahová stránka: nadpis ── */
+  body.blank-mode-css.type-page .pageArticleDetail:not(:has(.ch-404)) > header h1 {
+    margin: var(--space-l) 0 var(--space-xl);
+    font-size: var(--fs-h1);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.type-page .pageArticleDetail:not(:has(.ch-404)) > div > :first-child { margin-top: 0; }
+
+  /* ── výpis blogu (PROZATÍMNÍ – bez návrhu): karty jako „Z blogu“ na HP, mobil 1, tablet 2, desktop 3 sloupce ── */
+  body.blank-mode-css.type-posts-listing .sectionDescription h1 {
+    margin: var(--space-l) 0 var(--space-xl);
+    font-size: var(--fs-h1);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.type-posts-listing .news-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-xl);
+  }
+  @media (min-width: 768px) { body.blank-mode-css.type-posts-listing .news-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { body.blank-mode-css.type-posts-listing .news-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  body.blank-mode-css.type-posts-listing .news-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+  }
+  body.blank-mode-css.type-posts-listing .news-item .image { margin: 0; }
+  body.blank-mode-css.type-posts-listing .news-item .image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+  }
+  body.blank-mode-css.type-posts-listing .news-item .text { display: flex; flex-direction: column; gap: var(--space-xs); }
+  body.blank-mode-css.type-posts-listing .news-item .title {
+    order: 1;
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.type-posts-listing .news-item .title::after { content: ""; position: absolute; inset: 0; }   /* celá karta klikací */
+  body.blank-mode-css.type-posts-listing .news-item time { order: 0; color: var(--c-text-muted); font-size: var(--fs-s); }
+  body.blank-mode-css.type-posts-listing .news-item .description { order: 2; }
+  body.blank-mode-css.type-posts-listing .news-item .description p {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css.type-posts-listing .news-item:hover .title { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css.type-posts-listing .news-item .title:focus-visible { outline: none; }
+  body.blank-mode-css.type-posts-listing .news-item:has(.title:focus-visible) { outline: var(--focus-ring); outline-offset: 4px; }
+  /* stránkování: čísla jako tlačítka, aktuální černé */
+  body.blank-mode-css.type-posts-listing .listingControls { margin-top: var(--space-2xl); }
+  body.blank-mode-css.type-posts-listing .listingControls :is(#paginationStatus, .itemsTotal, .goToTop) { display: none; }
+  body.blank-mode-css.type-posts-listing .pagination__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css.type-posts-listing .pagination__list > li > :is(a, strong, span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    height: 3rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-decoration: none;
+  }
+  body.blank-mode-css.type-posts-listing .pagination__list > li > :is(strong, [aria-current]) { background: var(--c-black); color: var(--c-white); }
+  /* předchozí / další: prázdný odkaz (popis v aria-label) → šipka */
+  body.blank-mode-css.type-posts-listing .pagination__list > li > a:empty::before {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    background-color: currentColor;
+    mask: var(--ikona-chevron-mala) center / contain no-repeat;     /* míří doprava */
+  }
+  body.blank-mode-css.type-posts-listing .pagination__list > li > .pagination__link--prev:empty::before { rotate: 180deg; }
+  @media (hover: hover) {
+    body.blank-mode-css.type-posts-listing .pagination__list > li > a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+}
