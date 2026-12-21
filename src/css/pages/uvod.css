@@ -6,12 +6,189 @@
 
   /* levý sloupec je na HP jen kvůli prvku Instagram (rozvržení dva sloupce) – fotky přesune uvod.js */
   body.blank-mode-css.type-index .sidebar-left { display: none; }
+  /* v návrhu nejsou: poslední komentáře, bannery mezi produkty a vedle carouselu */
+  body.blank-mode-css.type-index :is(.latest-contribution-wrapper, .latest-contribution-box, .middle-banners-wrapper, .body-banners, .next-to-carousel-banners) { display: none; }
+
+  /* pořadí sekcí podle návrhu (v adminu jde jinak) */
+  body.blank-mode-css.type-index main#content { display: flex; flex-direction: column; }
+  body.blank-mode-css.type-index main#content > * { order: 20; min-width: 0; }
+  body.blank-mode-css.type-index main#content > .banners-row { order: 1; }
+  body.blank-mode-css.type-index main#content > .benefitBanner { order: 2; }
+  body.blank-mode-css.type-index main#content > .ch-uvod-produkty { order: 3; }
+  body.blank-mode-css.type-index main#content > .welcome-wrapper { order: 4; }
+  body.blank-mode-css.type-index main#content > .ch-uvod-produkty--radosti { order: 5; }
+  body.blank-mode-css.type-index main#content > .ch-uvod-blog { order: 6; }
+  body.blank-mode-css.type-index main#content > .ch-uvod-recenze { order: 7; }
+  body.blank-mode-css.type-index main#content > .ch-uvod-instagram { order: 8; }
 
   /* plná šířka pozadí sekce bez vodorovného posuvníku */
-  body.blank-mode-css.type-index :is(.benefitBanner, .ch-instagram) {
-    box-shadow: 0 0 0 100vmax var(--sekce-pozadi);
+  body.blank-mode-css.type-index :is(.banners-row, .benefitBanner, .welcome-wrapper, .ch-uvod-sekce) {
+    box-shadow: 0 0 0 100vmax var(--sekce-pozadi, var(--c-white));
     clip-path: inset(0 -100vmax);
-    background: var(--sekce-pozadi);
+    background: var(--sekce-pozadi, var(--c-white));
+  }
+
+  /* ── společná sekce: H2 + obrysové tlačítko (desktop vpravo od nadpisu, mobil pod obsahem přes celou šířku) ── */
+  body.blank-mode-css .ch-uvod-sekce {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l);
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 3rem var(--uvod-okraj);
+  }
+  body.blank-mode-css .ch-uvod-sekce__nadpis {
+    margin: 0;
+    font-size: var(--fs-h2);
+    letter-spacing: var(--ls-h2);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-uvod-sekce__vse { order: 3; justify-content: center; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-uvod-sekce {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-l);
+      row-gap: var(--space-xl);
+      padding-block: 5rem;
+    }
+    body.blank-mode-css .ch-uvod-sekce > :not(.ch-uvod-sekce__nadpis, .ch-uvod-sekce__vse) { grid-column: 1 / -1; }
+    body.blank-mode-css .ch-uvod-sekce__vse { order: 0; }
+  }
+
+  /* ── úvod: HTML Carousel s .ch-hero (HTML v docs/internal/hp-uvod.html); ilustrace = soubory nahrané v Shoptetu ── */
+  body.blank-mode-css.type-index .banners-row { --sekce-pozadi: var(--c-yellow); margin: 0; }
+  body.blank-mode-css.type-index .banners-row :is(.carousel-indicators, .carousel-control, .left, .right) { display: none; }
+  body.blank-mode-css .ch-hero {
+    --ilu: "/user/documents/upload/ilu-";
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xl);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--uvod-okraj) 3rem;
+    overflow: hidden;
+  }
+  body.blank-mode-css .ch-hero__nadpis {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--c-white);
+    font: var(--fw-bold) clamp(2.125rem, 1.4rem + 3vw, 4rem) / 1.05 var(--font-heading);
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.12em var(--c-black);
+    paint-order: stroke fill;
+    text-shadow: 0.06em 0.06em 0 var(--c-black);
+  }
+  body.blank-mode-css .ch-hero__dlazdice {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 30rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.blank-mode-css .ch-hero__dlazdice li { display: flex; }
+  body.blank-mode-css .ch-hero__dlazdice a {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-m);
+    min-height: 4.5rem;
+    margin: 0 0 -2px;                         /* sousední rámečky splynou */
+    padding: var(--space-xs) var(--space-m);
+    border: 2px solid var(--c-black);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-heading-ui) / 1.1 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-hero__dlazdice li:first-child a { border-radius: var(--radius-m) var(--radius-m) 0 0; }
+  body.blank-mode-css .ch-hero__dlazdice li:last-child a { margin-bottom: 0; border-radius: 0 0 var(--radius-m) var(--radius-m); }
+  body.blank-mode-css .ch-hero__dlazdice a::before {
+    content: "";
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--ikona) center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-hero__dlazdice a:focus-visible { z-index: 1; outline: var(--focus-ring); outline-offset: 2px; }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-hero__dlazdice a:hover { background: var(--c-bluegray); }
+  }
+  body.blank-mode-css .ch-hero__stitek {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: 0 var(--radius-m) 0 var(--radius-s);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-semibold) var(--fs-xs) / 1.2 var(--font-heading);
+    text-transform: none;
+  }
+  body.blank-mode-css .ch-hero__espresso { --ikona: url("/user/documents/upload/ilu-paka.svg"); }
+  body.blank-mode-css .ch-hero__filtr { --ikona: url("/user/documents/upload/ilu-filtr.svg"); }
+  body.blank-mode-css .ch-hero__automat { --ikona: url("/user/documents/upload/ilu-automat.svg"); }
+  body.blank-mode-css .ch-hero__predplatne { --ikona: url("/user/documents/upload/ilu-predplatne.svg"); }
+  body.blank-mode-css .ch-hero__velkoobchod { --ikona: url("/user/documents/upload/ilu-kavarna.svg"); }
+  /* dekorace po stranách (od tabletu): mlýnek a moka vlevo, šálek a kávovar vpravo */
+  body.blank-mode-css .ch-hero::before,
+  body.blank-mode-css .ch-hero::after { content: none; }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-hero { min-height: 38.75rem; padding-top: 5.5rem; align-content: start; }  /* 620 */
+    body.blank-mode-css .ch-hero::before,
+    body.blank-mode-css .ch-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-repeat: no-repeat;
+    }
+    body.blank-mode-css .ch-hero::before {
+      background-image: url("/user/documents/upload/ilu-mlynek.svg"), url("/user/documents/upload/ilu-moka.svg");
+      background-size: 8.5rem auto, 7.5rem auto;
+      background-position: 3.5rem 3.5rem, 4.5rem 25rem;
+    }
+    body.blank-mode-css .ch-hero::after {
+      background-image: url("/user/documents/upload/ilu-salek.svg"), url("/user/documents/upload/ilu-kavovar.svg");
+      background-size: 9rem auto, 17rem auto;
+      background-position: right 4.5rem top 6rem, right -1.5rem bottom -1rem;
+    }
+    body.blank-mode-css .ch-hero__dlazdice {
+      grid-template-columns: repeat(6, 10rem);   /* 3 dlaždice 320 v řadě; další řada na středu */
+      max-width: none;
+      width: auto;
+    }
+    body.blank-mode-css .ch-hero__dlazdice li { grid-column: span 2; }
+    body.blank-mode-css .ch-hero__dlazdice a {
+      justify-content: center;
+      min-height: 7rem;                          /* 112 */
+      margin: 0 0 0 -2px;
+      border-radius: 0;
+      font-size: var(--fs-h3);
+    }
+    body.blank-mode-css .ch-hero__dlazdice a::before { width: 4.5rem; height: 4.5rem; }
+    /* zaoblení skupin: 1.–3. dlaždice jedna řada, zbytek druhá */
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(1) a,
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4) a { margin-left: 0; border-radius: var(--radius-m) 0 0 var(--radius-m); }
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(3) a,
+    body.blank-mode-css .ch-hero__dlazdice li:last-child a { border-radius: 0 var(--radius-m) var(--radius-m) 0; }
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):last-child a { border-radius: var(--radius-m); }
+    /* druhá řada na střed: 1 dlaždice → sloupce 3–4, 2 dlaždice → 2–5 */
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):last-child { grid-column: 3 / span 2; }
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4) { margin-top: var(--space-l); }
   }
 
   /* ── modrý pruh výhod (banner Konkurenční výhody, umístění Úvodní stránka): mobil pod sebou, desktop v řadě ── */
@@ -37,30 +214,50 @@
     body.blank-mode-css.type-index .benefitBanner__item { gap: var(--space-m); }
   }
 
-  /* ── Sleduj nás na Instagramu: žlutá, nadpis + Dej nám follow; desktop 8 fotek v řadě (zaoblený pás), mobil 3×2 přes celou šířku ── */
-  body.blank-mode-css .ch-instagram {
-    --sekce-pozadi: var(--c-yellow);
-    display: grid;
-    gap: var(--space-xl);
-    padding: 3.5rem 0 3rem;
+  /* ── skupiny produktů (Nejčerstvější zrnka, Radosti): mobil karusel (karusel.css), desktop 4 v řadě ── */
+  body.blank-mode-css .ch-uvod-produkty .products-block { margin: 0; }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-uvod-produkty .products-block { column-gap: var(--space-xl); }
+    body.blank-mode-css .ch-uvod-produkty .products-block > .product:nth-child(n + 5) { display: none; }
   }
-  body.blank-mode-css .ch-instagram__hlava { display: contents; }
-  body.blank-mode-css .ch-instagram__nadpis {
+
+  /* ── O nás (Úvodní text): lososová; fotka vlevo (bílý rámeček), text vpravo; odstavec jen s odkazem = tlačítko ── */
+  body.blank-mode-css.type-index .welcome-wrapper { --sekce-pozadi: var(--c-salmon); }
+  body.blank-mode-css.type-index .welcome-wrapper .welcome-wrapper { box-shadow: none; clip-path: none; }
+  body.blank-mode-css.type-index .welcome > div {
+    display: grid;
+    gap: var(--space-l);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--uvod-okraj) 3rem;
+    font-size: var(--fs-m);
+    line-height: 1.6;
+  }
+  body.blank-mode-css.type-index .welcome :is(h1, h2) {
     margin: 0;
-    padding-inline: var(--uvod-okraj);
-    font-size: var(--fs-h2);
+    font-size: var(--fs-h2) !important;   /* Úvodní text má inline velikosti z editoru */
     letter-spacing: var(--ls-h2);
     line-height: 1.1;
+    text-align: left !important;
     text-transform: uppercase;
   }
-  body.blank-mode-css .ch-instagram__follow {
-    order: 3;
+  body.blank-mode-css.type-index .welcome :is(h1, h2) * { font-size: inherit !important; }
+  body.blank-mode-css.type-index .welcome p { margin: 0; text-align: left !important; }
+  body.blank-mode-css.type-index .welcome p span { font-size: inherit !important; font-family: inherit !important; }
+  body.blank-mode-css.type-index .welcome img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 4px solid var(--c-white);
+    border-radius: var(--radius-m);
+  }
+  body.blank-mode-css.type-index .welcome p:has(> img:only-child) { margin: 0; }
+  body.blank-mode-css.type-index .welcome p:has(> a:only-child) a {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 3rem;
-    margin-inline: var(--uvod-okraj);
-    padding: 0 var(--space-l);
+    padding: 0 var(--space-m);
     border: 1px solid var(--c-black);
     border-radius: var(--radius-m);
     background: var(--c-white);
@@ -69,14 +266,144 @@
     text-decoration: none;
     text-transform: uppercase;
   }
-  @media (hover: hover) {
-    body.blank-mode-css .ch-instagram__follow:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 768px) {
+    body.blank-mode-css.type-index .welcome > div { padding-block: 5rem; }
+    body.blank-mode-css.type-index .welcome p:has(> a:only-child) { justify-self: start; }
+    body.blank-mode-css.type-index .welcome p:has(> a:only-child) a { display: inline-flex; }
   }
-  body.blank-mode-css .ch-instagram__follow:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css.type-index .ch-onas__text { display: grid; gap: var(--space-l); }
+  @media (min-width: 1024px) {
+    /* s fotkou (uvod.js: text do .ch-onas__text): 2 sloupce fotka 627 | text, text na střed výšky */
+    body.blank-mode-css.type-index .welcome > .ch-onas {
+      grid-template-columns: minmax(0, 627fr) minmax(0, 585fr);
+      column-gap: 4.25rem;
+      align-items: center;
+    }
+  }
+
+  /* ── Z blogu (články na domovské stránce): mátová; desktop 3 vedle sebe, mobil fotka vlevo + název ── */
+  body.blank-mode-css .ch-uvod-blog { --sekce-pozadi: var(--c-mint); }
+  body.blank-mode-css .ch-uvod-blog .homepage-blog-wrapper {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+  }
+  body.blank-mode-css .ch-uvod-blog .news-item { margin: 0; padding: 0; width: auto; }
+  body.blank-mode-css .ch-uvod-blog .news-item > a {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-m);
+    color: var(--c-black);
+    text-decoration: none;
+  }
+  body.blank-mode-css .ch-uvod-blog .news-item .image { margin: 0; }
+  body.blank-mode-css .ch-uvod-blog .news-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+  }
+  body.blank-mode-css .ch-uvod-blog .news-item .title {
+    display: block;
+    font: var(--fw-bold) var(--fs-m) / 1.3 var(--font-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-uvod-blog .news-item :is(.description, .read-article) { display: none; }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-uvod-blog .news-item > a:hover .title { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-uvod-blog .news-item > a:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-uvod-blog .homepage-blog-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-xl); }
+    body.blank-mode-css .ch-uvod-blog .news-item > a { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-l); }
+    body.blank-mode-css .ch-uvod-blog .news-item .title { font-size: var(--fs-h3); }
+  }
+
+  /* ── Co o nás říkají: růžová; bílé karty v posuvném pásu, hodnocení zrnky; tečky + šipky ── */
+  body.blank-mode-css .ch-uvod-recenze { --sekce-pozadi: var(--c-pink); }
+  body.blank-mode-css .ch-recenze {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 85%;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  body.blank-mode-css .ch-recenze::-webkit-scrollbar { display: none; }
+  body.blank-mode-css .ch-recenze__karta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    font-size: var(--fs-m);
+    line-height: 1.6;
+    scroll-snap-align: start;
+  }
+  body.blank-mode-css .ch-recenze__karta p { margin: 0; }
+  body.blank-mode-css .ch-recenze__text { flex: 1; }
+  body.blank-mode-css .ch-recenze__hodnoceni { display: flex; align-items: center; gap: var(--space-m); }
+  body.blank-mode-css .ch-recenze__zrnka { display: flex; gap: var(--space-2xs); }
+  body.blank-mode-css .ch-zrnko {
+    width: 1.25rem;
+    height: 1.25rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cellipse cx='10' cy='10' rx='6' ry='8.6' transform='rotate(-40 10 10)' fill='%23B86A23' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 15.5c2-2.6 1.6-5 3.6-7.4S13.4 5.3 15 4.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  body.blank-mode-css .ch-zrnko--prazdne { opacity: 0.25; }
+  body.blank-mode-css .ch-pas-ovladani { position: relative; display: flex; justify-content: center; align-items: center; min-height: 2rem; }
+  body.blank-mode-css .ch-pas-ovladani[hidden] { display: none; }
+  body.blank-mode-css .ch-pas-tecky { display: flex; align-items: center; gap: var(--space-xs); }
+  body.blank-mode-css .ch-pas-tecka {
+    width: 0.375rem;
+    height: 0.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-white);
+    cursor: pointer;
+  }
+  body.blank-mode-css .ch-pas-tecka[aria-current="true"] { width: 2.5rem; background: var(--c-black); }
+  body.blank-mode-css .ch-pas-sipky { display: none; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-recenze { grid-auto-columns: calc((100% - 2 * var(--space-xl)) / 3); gap: var(--space-xl); }
+    body.blank-mode-css .ch-pas-sipky { position: absolute; right: 0; display: flex; gap: var(--space-s); }
+    body.blank-mode-css .ch-pas-sipka {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: var(--c-white);
+      cursor: pointer;
+    }
+    body.blank-mode-css .ch-pas-sipka::before {
+      content: "";
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      margin: auto;
+      background: var(--c-black);
+      mask: var(--ikona-sipka-vpravo) center / contain no-repeat;
+    }
+    body.blank-mode-css .ch-pas-sipka--zpet::before { transform: scaleX(-1); }
+  }
+  body.blank-mode-css :is(.ch-pas-tecka, .ch-pas-sipka):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* ── Sleduj nás na Instagramu: žlutá; desktop 8 fotek v řadě (zaoblený pás), mobil 3×2 přes celou šířku ── */
+  body.blank-mode-css .ch-uvod-instagram { --sekce-pozadi: var(--c-yellow); }
   body.blank-mode-css .ch-instagram__fotky {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 0;
+    margin: 0 calc(-1 * var(--uvod-okraj));
     padding: 0;
     list-style: none;
     overflow: hidden;
@@ -86,18 +413,9 @@
   body.blank-mode-css .ch-instagram__fotky a:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
   body.blank-mode-css .ch-instagram__fotky img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
   @media (min-width: 768px) {
-    body.blank-mode-css .ch-instagram {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      padding: 5rem var(--uvod-okraj);
-      max-width: var(--container-max);
-      margin-inline: auto;
-    }
-    body.blank-mode-css .ch-instagram__nadpis { padding: 0; }
-    body.blank-mode-css .ch-instagram__follow { order: 0; margin: 0; }
     body.blank-mode-css .ch-instagram__fotky {
-      grid-column: 1 / -1;
       grid-template-columns: repeat(8, minmax(0, 1fr));
+      margin: 0;
       border-radius: var(--radius-m);
     }
     body.blank-mode-css .ch-instagram__fotky li:nth-child(n + 7) { display: block; }
