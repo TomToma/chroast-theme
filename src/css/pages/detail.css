@@ -201,7 +201,7 @@
   body.blank-mode-css .ch-detail-nakup .ch-pocet[hidden] { display: none; }
   body.blank-mode-css .ch-detail-nakup .ch-do-kosiku:disabled { background: var(--c-bluegray); color: var(--c-grey); }
   @media (min-width: 1024px) {
-    body.blank-mode-css .ch-detail-nakup .ch-gramaz { max-width: 25rem; }
+    body.blank-mode-css .ch-detail-nakup :is(.ch-gramaz, .ch-mnozstevni) { max-width: 25rem; }   /* tabulka slev široká jako gramáž – vzhled jako na mobilu */
     body.blank-mode-css .ch-detail-nakup .ch-nakup { display: flex; align-items: center; gap: var(--space-s); }
     body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; margin-left: var(--space-l); } /* 160 */
   }
