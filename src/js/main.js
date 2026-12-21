@@ -16,6 +16,7 @@ import { initHlavicka } from "./hlavicka.js";
 import { initDetail } from "./detail.js";
 import { initUvod } from "./uvod.js";
 import { initClanek } from "./clanek.js";
+import { initUcet } from "./ucet.js";
 
 const zaklad = (document.currentScript?.src ?? "").replace(/[^/]*$/, "");
 
@@ -35,6 +36,7 @@ function start() {
   initDetail();
   initUvod();
   initClanek();
+  initUcet();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
