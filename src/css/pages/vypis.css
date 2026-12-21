@@ -76,6 +76,23 @@
     body.blank-mode-css.type-category .category-title { margin-top: 2.5rem; }
   }
 
+  /* ── popis kategorie pod H1 (návrh ho nemá – prozatímní): úvodní text, ne nadpisy; v adminu bývá psaný jako H5 ── */
+  body.blank-mode-css.type-category .category-perex {
+    max-width: 46rem;
+    margin: var(--space-m) 0 0;
+    font-size: var(--fs-m);
+    line-height: 1.5;
+  }
+  body.blank-mode-css.type-category .category-perex :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0 0 var(--space-s);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  body.blank-mode-css.type-category .category-perex > :last-child { margin-bottom: 0; }
+  body.blank-mode-css.type-category .category-perex p:empty,
+  body.blank-mode-css.type-category .category-perex p:has(> meta:only-child) { display: none; }
+
   /* ── rozcestník (podkategorie s obrázkem) ── */
   body.blank-mode-css.type-category .subcategories {
     display: grid;
