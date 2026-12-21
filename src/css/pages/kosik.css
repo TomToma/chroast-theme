@@ -232,10 +232,10 @@
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
     text-transform: none;
   }
-  body.blank-mode-css.in-kosik .ch-kos-gramaz { display: none; }
+  body.blank-mode-css.in-kosik .cart-table td.ch-kos-gramaz { display: none; }   /* td má jinak display: block */
   @media (min-width: 768px) {
     body.blank-mode-css.in-kosik .cart-table tr[data-ch] .main-link-variant { display: none; }
-    body.blank-mode-css.in-kosik .ch-kos-gramaz { display: block; }
+    body.blank-mode-css.in-kosik .cart-table td.ch-kos-gramaz { display: block; }
   }
   body.blank-mode-css.in-kosik .ch-kos-chut {
     margin: var(--space-2xs) 0 0;
