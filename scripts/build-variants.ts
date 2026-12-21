@@ -2,6 +2,7 @@
  * Stáhne produkty z testovacího shopu 823520 přes API a vytvoří dist/variants.json pro kartu produktu ve výpisu:
  *   - káva (kategorie VÝBĚROVÁ KÁVA): gramáže, ceny, chuť, země, fotky,
  *   - merch (varianty s parametrem Barva): barvy s cenou a fotkou varianty, fotky,
+ *   (viditelné i dostupné jen přes adresu)
  *   - ostatní viditelné produkty s víc fotkami: jen fotky (dnes nepotřebné – šipky na kartě zrušené 17. 12.; karta jen vypne druhou fotku).
  * Soubor je veřejný (jsDelivr) → obsahuje jen data, která jsou vidět i na webu (žádné nákupní ceny ani počty skladem).
  *
@@ -92,11 +93,15 @@ function gramy(text: string): number | null {
 async function vsechnyProdukty(kategorie?: string): Promise<any[]> {
   const out: any[] = [];
   const filtr = kategorie ? `categoryGuid=${kategorie}&` : "";
-  for (let strana = 1; ; strana++) {
-    const r = await api("GET", `/api/products?${filtr}visibility=visible&itemsPerPage=100&page=${strana}`);
-    out.push(...r.data.products);
-    if (strana >= (r.data.paginator?.pageCount ?? 1)) return out;
+  // i „jen přes adresu“ (detail-only): detail je veřejný, potřebuje gramáže, chuťový profil a přípravu stejně jako viditelné kávy
+  for (const viditelnost of ["visible", "detail-only"]) {
+    for (let strana = 1; ; strana++) {
+      const r = await api("GET", `/api/products?${filtr}visibility=${viditelnost}&itemsPerPage=100&page=${strana}`);
+      out.push(...r.data.products);
+      if (strana >= (r.data.paginator?.pageCount ?? 1)) break;
+    }
   }
+  return out;
 }
 
 /** Hlavní ceník: kód varianty → položka ceníku. */
