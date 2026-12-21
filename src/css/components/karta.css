@@ -85,7 +85,8 @@
     text-transform: none;
   }
   /* chuťové a ostatní vlastní příznaky na vylepšené kartě nahrazuje text chuti pod názvem */
-  body.blank-mode-css .ch-karta .flag:not(.flag-new, .flag-discount, .flag-action) { display: none; }
+  body.blank-mode-css .ch-karta .flag:not(.flag-new, .flag-action) { display: none; }   /* .flag-discount („od 310 Kč až −32 %“) – slevu ukazuje štítek u ceny */
+  body.blank-mode-css.ch-detail .p-image .flag-discount { display: none; }
 
   body.blank-mode-css .ch-zeme {
     position: absolute;

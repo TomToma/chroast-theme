@@ -65,10 +65,13 @@ async function radky() {
       if (chut) r.querySelector(".p-name")?.append(el("p", "ch-kos-chut", chut));
     }
     const gramaz = el("td", "ch-kos-gramaz", varianta?.label ?? varText);
-    // Kč/kg z ceny za kus, kterou Shoptet vypsal tomuto zákazníkovi (jiný ceník, množstevní sleva) – ne z variants.json
-    const zaKus = r.querySelector(".p-price .price-final")?.textContent.replace(/\s+/g, " ").trim() ?? "";
-    const m = zaKus.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
-    const cisloZaKus = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
+    // Kč/kg z ceny položky celkem ÷ počet kusů (Shoptet ji účtuje tomuto zákazníkovi – ceník, množstevní sleva);
+    // „Cena za m. j.“ v košíku množstevní slevu nezahrnuje. Měrnou cenu Shoptet do košíku nevypisuje.
+    const celkem = r.querySelector(".p-total .price-final")?.textContent.replace(/\s+/g, " ").trim() ?? "";
+    const ks = Number(r.querySelector(".quantity input.amount")?.value) || 1;
+    const m = celkem.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
+    const zaKus = celkem;
+    const cisloZaKus = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) / ks : 0;
     let textKg = "";
     if (varianta?.gramy && cisloZaKus) {
       const des = jeKc() ? 0 : 2;

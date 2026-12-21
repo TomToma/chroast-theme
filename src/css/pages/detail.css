@@ -128,8 +128,8 @@
     text-transform: uppercase;
   }
   body.blank-mode-css .ch-mnozstevni__tabulka { width: 100%; border-collapse: collapse; }
-  body.blank-mode-css .ch-mnozstevni__tabulka :is(th, td) { padding: var(--space-s) var(--space-xs); border-bottom: 1px solid var(--c-grey-light); font-weight: var(--fw-regular); text-align: left; vertical-align: top; }
-  body.blank-mode-css .ch-mnozstevni__tabulka th { white-space: nowrap; }
+  body.blank-mode-css .ch-mnozstevni__tabulka :is(th, td) { padding: var(--space-s) 0; border-bottom: 1px solid var(--c-grey-light); font-weight: var(--fw-regular); text-align: left; vertical-align: top; }
+  body.blank-mode-css .ch-mnozstevni__tabulka th { width: 6.5rem; padding-right: var(--space-s); white-space: nowrap; }   /* Figma: štítky v jednom sloupci 96 px od kraje */
   body.blank-mode-css .ch-mnozstevni__stitek {
     display: inline-block;
     padding: 0.125rem 0.375rem;
@@ -138,11 +138,17 @@
     font: var(--fw-regular) var(--fs-xs) / 1.2 var(--font-ui);
     white-space: nowrap;
   }
-  body.blank-mode-css .ch-mnozstevni__cena { text-align: right; white-space: nowrap; }
+  body.blank-mode-css .ch-mnozstevni__tabulka .ch-mnozstevni__cena { text-align: right; white-space: nowrap; }
   body.blank-mode-css .ch-mnozstevni__cena > strong { display: block; font-weight: var(--fw-bold); }
   body.blank-mode-css .ch-mnozstevni__kg { display: block; font-size: var(--fs-s); }
   body.blank-mode-css .ch-mnozstevni__kg:empty { display: none; }
-  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > * { background: #eff0f2; }   /* Figma: světle šedé podbarvení (lehčí než Bluegray) */
+  /* Figma: platná úroveň světle šedě (lehčí než Bluegray), podbarvení přesahuje text o 8 px na obě strany */
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > * { background: #eff0f2; }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > :first-child { box-shadow: -0.5rem 0 0 #eff0f2; }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > :last-child { box-shadow: 0.5rem 0 0 #eff0f2; }
+  /* s tabulkou je cena za kg v ní → gramáže jen s hmotností (Figma) */
+  body.blank-mode-css .ch-detail-nakup.ch-ma-mnozstevni .ch-gramaz__kg { display: none; }
+  body.blank-mode-css .ch-detail-nakup.ch-ma-mnozstevni .ch-gramaz__volba { height: 2.75rem; }
   body.blank-mode-css .ch-detail-nakup .ch-gramaz__volba {
     flex-direction: column;
     gap: var(--space-2xs);
@@ -166,14 +172,20 @@
     font-size: var(--fs-m);
   }
   body.blank-mode-css .ch-detail-nakup .ch-nakup::after { display: none; }
+  /* cena (Figma): [310 KČ │ přeškrtnutá 350 Kč nad štítkem −10 %] */
   body.blank-mode-css .ch-detail-nakup .ch-nakup__cena {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "castka puvodni" "castka sleva";
     align-items: center;
-    gap: var(--space-xs);
+    column-gap: var(--space-xs);
+    row-gap: 0.125rem;
     font-size: 2rem;
     text-transform: uppercase;
   }
-  body.blank-mode-css .ch-detail-nakup .ch-nakup__cena > span:last-child { order: -1; }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__castka { grid-area: castka; }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__cena > .ch-nakup__puvodni { grid-area: puvodni; align-self: end; justify-self: start; text-transform: none; }
+  body.blank-mode-css .ch-detail-nakup .ch-nakup__cena > .ch-nakup__sleva { grid-area: sleva; align-self: start; justify-self: start; text-transform: none; }
   body.blank-mode-css .ch-detail-nakup .ch-nakup__puvodni { font-size: var(--fs-s); font-weight: var(--fw-regular); }
   body.blank-mode-css .ch-detail-nakup .ch-nakup__sleva { position: static; order: 1; }   /* za cenou */
   body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { order: 2; }

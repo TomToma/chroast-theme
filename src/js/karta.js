@@ -288,13 +288,17 @@ function vylepsiKartu(karta, produkt, rezimShoptet, moznosti = {}) {
       : { text: cenaText(v.cena), puvodni: v.cenaPuvodni > v.cena ? cenaText(v.cenaPuvodni) : null, sleva: v.cenaPuvodni > v.cena ? 1 - v.cena / v.cenaPuvodni : 0 };
     if (!prehled) return;
     const procent = Math.round(prehled.sleva * 100);
+    const castka = el("span", "ch-nakup__castka", prehled.text);
     if (prehled.puvodni && procent >= 1) {
-      nakup.prepend(el("span", "ch-nakup__sleva", `−${procent} %`));
+      const stitek = el("span", "ch-nakup__sleva", `−${procent} %`);
       const puvodni = el("s", "ch-nakup__puvodni", prehled.puvodni);
       puvodni.setAttribute("aria-label", `Původní cena ${prehled.puvodni}`);
+      // detail (Figma): [cena │ přeškrtnutá nad štítkem] → štítek v obalu ceny; karta: štítek přes horní hranu tlačítka
+      if (karta.classList.contains("ch-detail-nakup")) return cena.append(castka, puvodni, stitek);
+      nakup.prepend(stitek);
       cena.append(puvodni);
     }
-    cena.append(el("span", "", prehled.text));
+    cena.append(castka);
   }
 
   function prekresli() {
@@ -357,7 +361,8 @@ function vylepsiKartu(karta, produkt, rezimShoptet, moznosti = {}) {
   minus.addEventListener("click", () => zmenPocet(-1));
   plus.addEventListener("click", () => zmenPocet(1));
 
-  if (rezimShoptet) {
+  if (moznosti.ceny) cenyShoptet = moznosti.ceny;
+  else if (rezimShoptet) {
     const url = karta.querySelector("a.name")?.href;
     if (url)
       nactiCenyZDetailu(url).then((mapa) => {
@@ -490,7 +495,8 @@ async function vylepsiVypis(dataUrl) {
  */
 export function nakupDetailu(koren, produkt, cenyNesedi = false, moznosti = {}) {
   // cenyNesedi: ceny v HTML detailu (mikrodata) ≠ variants.json (např. změna ceny v adminu před přegenerováním dat)
-  const rezimShoptet = cenyNesedi || priceListId() !== HLAVNI_CENIK || !jeKc();
+  // moznosti.ceny = ceny ze stránky detailu (Shoptet je vypsal tomuto zákazníkovi) → vždy aktuální, bez dalšího načítání
+  const rezimShoptet = Boolean(moznosti.ceny) || cenyNesedi || priceListId() !== HLAVNI_CENIK || !jeKc();
   vylepsiKartu(koren, produkt, rezimShoptet, moznosti);
   koren.classList.remove("ch-karta"); // vzhled karty ne – jen její části (.ch-gramaz, .ch-nakup)
   return { rezimShoptet };

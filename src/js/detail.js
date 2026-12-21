@@ -554,7 +554,8 @@ function mnozstevniSlevy(koren, gramyZvolene = () => 0) {
   });
   tabulka.append(telo);
   box.append(tabulka);
-  koren.after(box);
+  (koren.querySelector(".p-tools") ?? koren).before(box); // Figma: mezi gramáží a cenou
+  koren.classList.add("ch-ma-mnozstevni");
 
   function prepocitej() {
     const text = ocisti(nakup.querySelector(".ch-nakup__cena > span:last-child")?.textContent ?? "");
@@ -576,6 +577,27 @@ function mnozstevniSlevy(koren, gramyZvolene = () => 0) {
   }
   new MutationObserver(prepocitej).observe(nakup, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
   prepocitej();
+}
+
+/**
+ * Ceny variant ze stránky detailu – Shoptet je vypisuje pro přihlášeného zákazníka, ceník i měnu (shoptet.variantsSplit):
+ * priceId → { cena, standard, mera }. mera = měrná cena Shoptetu („840 Kč/kg“, z .price-measure podle kombinace parametrů).
+ * null, když data chybí (pak karta použije variants.json).
+ */
+function cenyDetailu(produkt) {
+  const data = window.shoptet?.variantsSplit?.necessaryVariantData;
+  if (!data) return null;
+  const mapa = new Map();
+  for (const [kombinace, v] of Object.entries(data)) {
+    if (!v?.id || !v.price) continue;
+    const mera = document.querySelector(`.p-detail .price-measure .parameter-dependent[class~="${CSS.escape(kombinace)}"]`);
+    mapa.set(Number(v.id), {
+      cena: ocisti(v.price),
+      standard: ocisti(v.standardPrice ?? ""),
+      mera: mera ? ocisti(mera.textContent).replace(/\s*\/\s*1\s*kg$/i, "/kg") : "",
+    });
+  }
+  return produkt.varianty.every((v) => mapa.has(v.priceId)) ? mapa : null;
 }
 
 /** Merch a jiné produkty s variantami (poukaz): hlavička z krátkého popisu, barvy jako dlaždice / hodnoty jako gramáž. */
@@ -651,26 +673,28 @@ async function vylepsiDetail() {
     if (kod && cena) cenyNaStrance.set(kod, cena);
   }
   const cenyNesedi = produkt.varianty.some((v) => cenyNaStrance.has(v.kod) && Math.abs(cenyNaStrance.get(v.kod) - v.cena) > 0.5);
-  const { rezimShoptet } = nakupDetailu(koren, produkt, cenyNesedi);
+  const ceny = cenyDetailu(produkt);
+  const { rezimShoptet } = nakupDetailu(koren, produkt, cenyNesedi, ceny ? { ceny } : {});
 
   // cena za kg pod každou gramáží (Figma). Gramáž je v Shoptetu (Množství v balení) → variants.json.
   // Hlavní ceník v Kč: z variants.json; jiná měna / ceník: z ceny varianty, kterou Shoptet vypsal do stránky.
-  const ceny = rezimShoptet ? cenyZeStranky() : null;
+  const cenyText = rezimShoptet && !ceny ? cenyZeStranky() : null;
   const cislo = (n, des) => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des }).format(n);
   for (const input of koren.querySelectorAll(".ch-gramaz input")) {
     const v = produkt.varianty.find((x) => String(x.priceId) === input.value);
     if (!v?.gramy) continue;
     let text = "";
-    if (!rezimShoptet && v.cenaZaKg) text = `${cislo(v.cenaZaKg, 0)} Kč/kg`;
-    else if (ceny?.has(v.priceId)) {
-      const { cislo: c, text: t } = ceny.get(v.priceId);
+    if (ceny?.get(v.priceId)?.mera) text = ceny.get(v.priceId).mera; // měrná cena Shoptetu
+    else if (!rezimShoptet && v.cenaZaKg) text = `${cislo(v.cenaZaKg, 0)} Kč/kg`;
+    else if (cenyText?.has(v.priceId)) {
+      const { cislo: c, text: t } = cenyText.get(v.priceId);
       const des = /,\d{2}\b/.test(t) ? 2 : 0; // „€12,70“ → 2 desetinná místa, „310 Kč“ → 0
       text = `${t.replace(/\d[\d\s\u00a0.,]*\d|\d/, cislo((c * 1000) / v.gramy, des))}/kg`;
     }
     if (text) input.parentElement.append(el("small", "ch-gramaz__kg", text));
   }
   mnozstevniSlevy(koren, () => produkt.varianty.find((v) => String(v.priceId) === koren.querySelector(".ch-gramaz input:checked")?.value)?.gramy ?? 0);
-  lista(produkt, koren, cenyNesedi);
+  lista(produkt, koren, cenyNesedi, (k) => nakupDetailu(k, produkt, cenyNesedi, ceny ? { ceny } : {}));
   chutAPriprava(produkt);
 }
 
