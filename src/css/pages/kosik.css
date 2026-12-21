@@ -216,12 +216,14 @@
     text-decoration: none;
   }
   body.blank-mode-css.in-kosik .cart-table .p-name .main-link:hover { text-decoration: underline; text-underline-offset: 0.15em; }
-  /* bez posunu obsahu: káva (podle kategorie v adrese) dostane řádek chuti → místo vyhradit předem */
-  body.blank-mode-css.in-kosik .cart-table tr.removeable:not([data-ch]):has(.main-link:is([href^="/filtr/"], [href^="/espresso/"], [href^="/do-automatu/"])) .p-name {
-    padding-bottom: calc(var(--space-2xs) + var(--fs-ui-s) * 1.4 * var(--chut-radky, 2));
-  }
+  /* chuť s tóny pod názvem jen od 768 px – na telefonu skrytá (dohoda 21. 12.: málo místa, v košíku už je káva vybraná) */
+  body.blank-mode-css.in-kosik .ch-kos-chut { display: none; }
   @media (min-width: 768px) {
-    body.blank-mode-css.in-kosik .cart-table tr.removeable { --chut-radky: 1; }
+    body.blank-mode-css.in-kosik .ch-kos-chut { display: block; }
+    /* bez posunu obsahu: káva (podle kategorie v adrese) dostane řádek chuti → místo vyhradit předem */
+    body.blank-mode-css.in-kosik .cart-table tr.removeable:not([data-ch]):has(.main-link:is([href^="/filtr/"], [href^="/espresso/"], [href^="/do-automatu/"])) .p-name {
+      padding-bottom: calc(var(--space-2xs) + var(--fs-ui-s) * 1.4);
+    }
   }
   body.blank-mode-css.in-kosik .cart-table tr[data-ch] .main-link-variant { display: none; } /* gramáž má vlastní sloupec */
   body.blank-mode-css.in-kosik .ch-kos-chut {
