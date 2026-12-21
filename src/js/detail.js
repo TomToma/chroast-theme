@@ -558,7 +558,7 @@ function mnozstevniSlevy(koren, gramyZvolene = () => 0) {
   koren.classList.add("ch-ma-mnozstevni");
 
   function prepocitej() {
-    const text = ocisti(nakup.querySelector(".ch-nakup__cena > span:last-child")?.textContent ?? "");
+    const text = ocisti(nakup.querySelector(".ch-nakup__castka, .ch-nakup__cena > span:last-child")?.textContent ?? "");
     const m = text.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
     const zaklad = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
     if (!zaklad) return; // cenu v režimu Shoptet (jiný ceník) karta doplní později – tabulka už stojí, ceny se jen dopíšou (bez posunu)
