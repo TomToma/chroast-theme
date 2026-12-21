@@ -1,6 +1,6 @@
 /*
  * Účet zákazníka: přihlášení (/login/, body.in-login), registrace (/registrace/, .in-registrace),
- * zapomenuté heslo (/klient/zapomenute-heslo/, .in-zapomenute-heslo).
+ * zapomenuté heslo (/klient/zapomenute-heslo/, .in-zapomenute-heslo), zákaznické centrum (/klient/…, .customer-page).
  * PROZATÍMNÍ – BEZ NÁVRHU (Figma účet nemá): odvozeno z existujících komponent –
  *   pole, zaškrtávátka, telefon s předvolbou a skrývání bloků z Komponent / pokladny (components/formulare.css),
  *   nadpisy sekcí jako pokladna (Dosis 24 bold verzálkami, prostrkání 2 %), černé tlačítko jako přihlašovací okno (okna.css),
@@ -8,11 +8,11 @@
  * Rozložení: úzký sloupec na středu – přihlášení a zapomenuté heslo 28rem (jako přihlašovací okno), registrace 40rem.
  */
 @layer pages {
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) #content-wrapper { padding-bottom: var(--space-2xl); }
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) #content-wrapper { padding-bottom: var(--space-2xl); }
   body.blank-mode-css:is(.in-login, .in-zapomenute-heslo) .content-inner { max-width: 28rem; margin-inline: auto; }
   body.blank-mode-css.in-registrace .content-inner { max-width: 40rem; margin-inline: auto; }
 
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .content-inner > h1 {
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .content-inner > h1 {
     margin: var(--space-xl) 0 var(--space-l);
     font-size: var(--fs-h1);
     line-height: 1.1;
@@ -22,28 +22,28 @@
   body.blank-mode-css.in-zapomenute-heslo .content-inner > p { margin: 0 0 var(--space-l); font-size: var(--fs-m); line-height: 1.45; }
 
   /* formulář: sekce bez rámečků, pole pod sebou */
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) :is(fieldset, .co-box, .box) {
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) :is(fieldset, .co-box, .box) {
     min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
   }
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .form-group { margin: 0 0 var(--space-m); }
-  body.blank-mode-css.in-registrace :is(#register-form > fieldset, #register-form > .co-box:not(.js-hidden:not(.visible))) + :is(fieldset, .co-box, h2) { margin-top: var(--space-xl); }
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .form-group { margin: 0 0 var(--space-m); }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) :is(#register-form > fieldset, #register-form > .co-box:not(.js-hidden:not(.visible))) + :is(fieldset, .co-box, h2) { margin-top: var(--space-xl); }
 
   /* nadpisy sekcí registrace (Typ zákazníka, Osobní údaje, Fakturační údaje, Odebírat newsletter, Potvrzení) */
-  body.blank-mode-css.in-registrace #register-form h2 {
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) #register-form h2 {
     margin: 0 0 var(--space-m);
     font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
     letter-spacing: var(--ls-heading);
     text-transform: uppercase;
   }
-  body.blank-mode-css.in-registrace #register-form > h2 { margin-top: var(--space-xl); }
-  body.blank-mode-css.in-registrace .form-legend { margin: calc(-1 * var(--space-xs)) 0 var(--space-m); color: var(--c-grey); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
-  body.blank-mode-css.in-registrace .form-group > label.whole-width { font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui); }
-  body.blank-mode-css.in-registrace .form-group > label.whole-width strong { font-weight: var(--fw-semibold); }
-  body.blank-mode-css.in-registrace .form-group > label.whole-width a { color: inherit; text-underline-offset: 0.2em; }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) #register-form > h2 { margin-top: var(--space-xl); }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) .form-legend { margin: calc(-1 * var(--space-xs)) 0 var(--space-m); color: var(--c-grey); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) .form-group > label.whole-width { font: var(--fw-regular) var(--fs-ui-m) / 1.4 var(--font-ui); }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) .form-group > label.whole-width strong { font-weight: var(--fw-semibold); }
+  body.blank-mode-css:is(.in-registrace, .in-nastaveni) .form-group > label.whole-width a { color: inherit; text-underline-offset: 0.2em; }
 
   /* typ zákazníka: kolečko 16 (jako doprava v pokladně), vybrané = černý okraj 5 */
   body.blank-mode-css.in-registrace .form-group:has(> input[type="radio"]) {
@@ -71,8 +71,8 @@
   body.blank-mode-css.in-registrace .form-group > input[type="radio"] + label { cursor: pointer; }
 
   /* odesílací tlačítko: černé přes celou šířku, 48 vysoké, Dosis 17 bold verzálkami */
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper { margin: var(--space-l) 0 0; }
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn {
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .submit-wrapper { margin: var(--space-l) 0 0; }
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .submit-wrapper .btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -88,9 +88,9 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn:hover { background: #222; }
+    body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .submit-wrapper .btn:hover { background: #222; }
   }
-  body.blank-mode-css:is(.in-login, .in-registrace, .in-zapomenute-heslo) .submit-wrapper .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css:is(.in-login, .in-registrace, .customer-page) .submit-wrapper .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
   /* odkazy pod přihlášením (Nová registrace / Zapomenuté heslo) – jako v přihlašovacím okně */
   body.blank-mode-css.in-login .alternative-links {
@@ -102,4 +102,148 @@
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
   }
   body.blank-mode-css.in-login .alternative-links a { color: var(--c-black); text-underline-offset: 0.2em; }
+
+  /* ══ Zákaznické centrum (/klient/…, body.customer-page) – PROZATÍMNÍ – BEZ NÁVRHU ══
+     Menu zúžené na 5 položek (dohoda 21. 12.): Přehled, Objednávky, Faktury, Osobní údaje, Odhlásit se.
+     Zálohové faktury, dobropisy, dodací listy, doklady k platbě, slevy, hodnocení a diskuze jen skryté v menu –
+     stránky na svých adresách dál fungují (a jsou nastylované obecnými pravidly níže).
+     Desktop (≥ 1024): menu vlevo 15rem, obsah vpravo. Mobil: menu nahoře jako vodorovné záložky (posouvání do strany). */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-wrapper-in { display: grid; grid-template-columns: minmax(0, 1fr); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .sidebar-left { display: block; margin-top: var(--space-l); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .sidebar-left .sidebar-inner { display: block; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box { margin: 0; padding: 0; border: 0; background: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box ul {
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0 calc(-1 * var(--okraj, 1rem));
+    padding: 0 var(--okraj, 1rem) var(--space-2xs);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li { flex: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li:has(> a:is([href*="proforma"], [href*="dobropisy"], [href*="dodaci-listy"], [href*="danove-doklady-platba"], [href*="klient-slevy"], [href*="klient-hodnoceni"], [href*="klient-diskuze"])) { display: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li.logout { order: 99; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--c-bluegray);
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--c-black);
+    font: var(--fw-medium) var(--fs-ui-m) / 1 var(--font-ui);
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li.active > a { border-color: var(--c-bluegray); background: var(--c-bluegray); font-weight: var(--fw-semibold); }
+  @media (hover: hover) {
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a:hover { border-color: var(--c-black); }
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  /* kratší názvy (Shoptet: „Moje osobní údaje“, „Moje daňové doklady“…; přehled nese jméno zákazníka) */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a:is([href$="/klient/"], [href$="/klient/nastaveni/"], [href$="/klient/objednavky/"], [href$="/klient/klient-doklady/"]) { font-size: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a:is([href$="/klient/"], [href$="/klient/nastaveni/"], [href$="/klient/objednavky/"], [href$="/klient/klient-doklady/"])::before { font-size: var(--fs-ui-m); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a[href$="/klient/"] strong { font-size: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a[href$="/klient/"]::before { content: "Přehled"; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a[href$="/klient/objednavky/"]::before { content: "Objednávky"; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a[href$="/klient/klient-doklady/"]::before { content: "Faktury"; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a[href$="/klient/nastaveni/"]::before { content: "Osobní údaje"; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li.active > a:is([href$="/klient/"], [href$="/klient/nastaveni/"], [href$="/klient/objednavky/"], [href$="/klient/klient-doklady/"])::before { font-weight: var(--fw-semibold); }
+
+  @media (min-width: 1024px) {
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-wrapper-in { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; align-items: start; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .sidebar-left { margin-top: calc(var(--space-xl) + 0.5rem); }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box ul { flex-direction: column; gap: var(--space-2xs); margin: 0; padding: 0; overflow: visible; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box a { border-color: transparent; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-center-box li.logout { margin-top: var(--space-s); padding-top: var(--space-s); border-top: 1px solid var(--c-bluegray); }
+  }
+
+  /* obsah */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner { font: var(--fw-regular) var(--fs-ui-m) / 1.5 var(--font-ui); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner h2 {
+    margin: var(--space-xl) 0 var(--space-m);
+    font: var(--fw-bold) var(--fs-h3) / 1.2 var(--font-heading);
+    letter-spacing: var(--ls-heading);
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner > h1 + h2 { margin-top: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner > h4 { margin: 0; font: inherit; }   /* „Ještě pro vás nebyl vytvořen žádný dokument.“ */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner h4 { margin: 0 0 var(--space-xs); font: var(--fw-semibold) var(--fs-ui-m) / 1.4 var(--font-ui); text-transform: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner p { margin: 0 0 var(--space-s); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner a:not(.btn) { color: var(--c-black); text-underline-offset: 0.2em; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-link:not(:has(*)) { display: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) :is(#register-form, .shipping-addresses, .shipping-address-form) { max-width: 40rem; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .shipping-addresses { margin-top: var(--space-xl); }
+
+  /* tlačítka mimo formuláře: primární černé (Znovu nakoupit), sekundární obrysové (Přidat novou adresu) */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner .btn:not(.submit-wrapper .btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-m);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-black);
+    color: var(--c-white);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner .btn-secondary:not(.submit-wrapper .btn) { background: var(--c-white); color: var(--c-black); }
+  @media (hover: hover) {
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner .btn:not(.submit-wrapper .btn):hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+
+  /* adresy v detailu objednávky vedle sebe */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner .row { display: grid; gap: var(--space-l); }
+  @media (min-width: 768px) {
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* tabulky (objednávky, detail objednávky, doklady): linky Bluegray, ceny vpravo; stav objednávky jako štítek */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui-s); line-height: 1.4; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table th {
+    padding: 0 var(--space-s) var(--space-xs);
+    border-bottom: 1px solid var(--c-black);
+    color: var(--c-grey);
+    font-weight: var(--fw-regular);
+    text-align: left;
+    vertical-align: bottom;
+  }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table td { padding: var(--space-s); border-bottom: 1px solid var(--c-bluegray); vertical-align: top; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table :is(th, td):first-child { padding-left: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table :is(th, td):last-child { padding-right: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table .cell--price { text-align: right; white-space: nowrap; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table strong { font-weight: var(--fw-semibold); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .client-table-heading { display: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .status { display: inline-block; padding: 0.125rem var(--space-xs); border-radius: var(--radius-s); background: var(--c-bluegray); font-weight: var(--fw-medium); white-space: nowrap; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) :is(.p-name__itemLink, .p-name__itemName) { display: block; font-weight: var(--fw-semibold); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) :is(.p-name__codeLabel, .p-name__code) { color: var(--c-grey); font-size: 0.75rem; font-style: normal; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .row-summary > td { border-bottom: 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .list-summary { display: grid; grid-template-columns: auto auto; justify-content: end; gap: var(--space-2xs) var(--space-l); margin: var(--space-s) 0 0; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .list-summary :is(dt, dd) { margin: 0; text-align: right; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .list-summary > :is(dt, dd):first-of-type { font-size: var(--fs-ui-m); }
+
+  /* mobil: řádky tabulky jako karty – popisek vlevo, hodnota vpravo (popisky Shoptet vypisuje v .client-table-heading) */
+  @media (max-width: 767px) {
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched thead { display: none; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched tr { display: block; padding: var(--space-s) 0; border-bottom: 1px solid var(--c-bluegray); }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched td { display: flex; justify-content: space-between; gap: var(--space-m); padding: var(--space-2xs) 0; border: 0; text-align: right; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched td:not(:has(*)) { display: none; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched td.p-name { display: block; text-align: left; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched .client-table-heading { display: block; color: var(--c-grey); text-align: left; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched .row-summary { border-bottom: 0; }
+    body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .content-inner table.table-mobile-enriched .row-summary > td { display: block; }
+  }
+
+  /* stránkování seznamu objednávek: jen souhrn „Stránka 1 z 1“ šedě; čísla stránek jako u blogu */
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination-wrapper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s); margin-top: var(--space-m); color: var(--c-grey); font-size: var(--fs-ui-s); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination { display: flex; gap: var(--space-2xs); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination > :is(a, strong, span) { display: grid; place-items: center; min-width: 2.25rem; height: 2.25rem; border-radius: var(--radius-m); color: var(--c-black); text-decoration: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination > strong { background: var(--c-black); color: var(--c-white); }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination:not(:has(a)) { display: none; }
+  body.blank-mode-css.customer-page:not(.in-zapomenute-heslo) .pagination-total { margin: 0; }
 }
