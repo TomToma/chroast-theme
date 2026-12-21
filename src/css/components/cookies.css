@@ -2,7 +2,7 @@
  * Cookie lišta (.siteCookies) a okno Nastavení cookies (colorbox .cookiesDialog).
  * PROZATÍMNÍ – BEZ NÁVRHU (9. 12. 2026). Vzhled z tokenů Chroastu, funkce zůstávají Shoptetu.
  * Lišta: karta ve stylu webu (obrys 2 px, zaoblení, stín), position: fixed → neposouvá obsah (žádné CLS).
- *   Nadpis „Cookies“, text, pod ním Nastavení (obrys) + Souhlasím (černé). Mobil přes šířku s okrajem, desktop vlevo dole 416 px.
+ *   Nadpis „Cookies“, text, pod ním Nastavení (obrys) + Souhlasím (černé). Mobil přes šířku s okrajem, desktop dole uprostřed 416 px.
  * Okno Nastavení: obecný modál Shoptetu (colorbox, viz okna.css) + přepínače místo zaškrtávátek.
  */
 @layer components {
@@ -77,9 +77,9 @@
     outline-offset: 2px;
   }
 
-  /* desktop: karta vlevo dole, nepřekrývá celou šířku */
+  /* desktop: karta dole uprostřed (vlevo se ztrácela – uživatel 21. 12.), nepřekrývá celou šířku */
   @media (min-width: 768px) {
-    body.blank-mode-css .siteCookies { right: auto; left: var(--space-l); bottom: var(--space-l); width: 26rem; }
+    body.blank-mode-css .siteCookies { right: auto; left: 50%; bottom: var(--space-l); width: 26rem; translate: -50% 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     body.blank-mode-css .siteCookies { animation: none; }
