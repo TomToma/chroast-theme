@@ -115,6 +115,18 @@
 
   /* gramáž: segmenty 62 px vysoké, pod gramáží cena za kg; desktop šířka 400 */
   body.blank-mode-css .ch-detail-nakup { margin-top: var(--space-xl); }
+  /* množstevní sleva (js/detail.js → mnozstevniSlevy) – PROZATÍMNÍ – BEZ NÁVRHU: tabulka s linkami Bluegray,
+     platná úroveň podle počtu kusů v košíku podbarvená; tabulku Shoptetu (.quantity-discounts) nahrazuje */
+  body.blank-mode-css.ch-detail .p-detail .quantity-discounts { display: none; }
+  body.blank-mode-css .ch-mnozstevni { margin-top: var(--space-l); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
+  body.blank-mode-css .ch-mnozstevni__nadpis { margin: 0 0 var(--space-xs); font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading); text-transform: uppercase; }
+  body.blank-mode-css .ch-mnozstevni__tabulka { width: 100%; border-collapse: collapse; }
+  body.blank-mode-css .ch-mnozstevni__tabulka :is(th, td) { padding: var(--space-xs) var(--space-s); border-bottom: 1px solid var(--c-bluegray); font-weight: var(--fw-regular); text-align: left; }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr:first-child > * { border-top: 1px solid var(--c-bluegray); }
+  body.blank-mode-css .ch-mnozstevni__sleva { color: var(--c-grey); }
+  body.blank-mode-css .ch-mnozstevni__tabulka .ch-mnozstevni__cena { text-align: right; white-space: nowrap; }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > * { background: var(--c-bluegray); font-weight: var(--fw-semibold); }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni .ch-mnozstevni__sleva { color: var(--c-black); }
   body.blank-mode-css .ch-detail-nakup .ch-gramaz__volba {
     flex-direction: column;
     gap: var(--space-2xs);

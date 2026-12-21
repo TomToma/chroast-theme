@@ -520,6 +520,57 @@ function hlavaZKratkeho(info, preskocit = null) {
   return hlava;
 }
 
+/**
+ * Množstevní slevy (Shoptet: Více za méně – nastavené jen pro některé skupiny zákazníků, např. velkoobchod).
+ * Shoptet tabulku vypíše skrytou (.quantity-discounts, ukazuje ji jeho výběr varianty, který nahrazujeme) – tady z ní
+ * vezmeme úrovně (data-amount, data-price-ratio) a ceny dopočítáme z ceny vybrané gramáže v našem nákupním boxu.
+ * Zvýrazněný řádek = úroveň podle počtu kusů v košíku (bez košíku 1 ks). PROZATÍMNÍ – BEZ NÁVRHU.
+ */
+function mnozstevniSlevy(koren) {
+  const urovne = [...document.querySelectorAll(".p-detail .quantity-discounts .js-quantity-discounts__item")]
+    .map((e) => ({ od: Number(e.dataset.amount), pomer: Number(e.dataset.priceRatio) }))
+    .filter((u) => u.od > 0 && u.pomer > 0)
+    .sort((a, b) => a.od - b.od);
+  const nakup = koren.querySelector(".ch-nakup");
+  if (urovne.length < 2 || !nakup) return;
+  const box = el("div", "ch-mnozstevni");
+  box.append(el("p", "ch-mnozstevni__nadpis", "Množstevní sleva"));
+  const tabulka = el("table", "ch-mnozstevni__tabulka");
+  const telo = el("tbody", "");
+  const radky = urovne.map((u, i) => {
+    const dalsi = urovne[i + 1];
+    const tr = el("tr", "");
+    const rozsah = dalsi ? (dalsi.od - 1 > u.od ? `${u.od}–${dalsi.od - 1} ks` : `${u.od} ks`) : `${u.od} a více ks`;
+    const sleva = u.pomer < 1 ? `−${Math.round((1 - u.pomer) * 100)} %` : "";
+    const cena = el("td", "ch-mnozstevni__cena");
+    tr.append(el("th", "", rozsah), el("td", "ch-mnozstevni__sleva", sleva), cena);
+    telo.append(tr);
+    return { u, tr, cena };
+  });
+  tabulka.append(telo);
+  box.append(tabulka);
+  koren.after(box);
+
+  function prepocitej() {
+    const text = ocisti(nakup.querySelector(".ch-nakup__cena > span:last-child")?.textContent ?? "");
+    const m = text.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
+    const zaklad = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
+    box.hidden = !zaklad;
+    if (!zaklad) return;
+    const des = /,\d{2}\b/.test(text) ? 2 : 0;
+    const f = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des });
+    const ks = nakup.querySelector(".ch-pocet:not([hidden]) output")?.textContent;
+    const pocet = Number(ks) || 1;
+    const aktivni = radky.filter((r) => r.u.od <= pocet).at(-1);
+    for (const r of radky) {
+      r.cena.textContent = `${text.replace(m[0], f.format(zaklad * r.u.pomer))} / ks`;
+      r.tr.classList.toggle("is-aktivni", r === aktivni);
+    }
+  }
+  new MutationObserver(prepocitej).observe(nakup, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+  prepocitej();
+}
+
 /** Merch a jiné produkty s variantami (poukaz): hlavička z krátkého popisu, barvy jako dlaždice / hodnoty jako gramáž. */
 function detailSVariantami(info, produkt) {
   info.dataset.chDetail = "1";
@@ -539,6 +590,7 @@ function detailSVariantami(info, produkt) {
       }
     : {};
   nakupDetailu(koren, produkt, false, moznosti);
+  mnozstevniSlevy(koren);
   lista(produkt, koren, false, (k) => nakupDetailu(k, produkt, false), true);
 }
 
@@ -556,6 +608,7 @@ function detailJednoduchy(info) {
   const koren = pseudoKarta("ch-detail-nakup");
   info.prepend(hlavaZKratkeho(info), koren);
   jednoduchyNakup(koren.querySelector(".p-tools"), { priceId, cenaText, nazev, form });
+  mnozstevniSlevy(koren);
   lista(null, koren, false, (k) => jednoduchyNakup(k.querySelector(".p-tools"), { priceId, cenaText, nazev, form }), true);
 }
 
@@ -609,6 +662,7 @@ async function vylepsiDetail() {
     }
     if (text) input.parentElement.append(el("small", "ch-gramaz__kg", text));
   }
+  mnozstevniSlevy(koren);
   lista(produkt, koren, cenyNesedi);
   chutAPriprava(produkt);
 }
