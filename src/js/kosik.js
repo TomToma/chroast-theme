@@ -65,8 +65,26 @@ async function radky() {
       if (chut) r.querySelector(".p-name")?.append(el("p", "ch-kos-chut", chut));
     }
     const gramaz = el("td", "ch-kos-gramaz", varianta?.label ?? varText);
-    const kg = el("td", "ch-kos-kg", varianta?.cenaZaKg && jeKc() ? `${kc.format(varianta.cenaZaKg)} Kč/kg` : ""); // JSON je v Kč
+    // Kč/kg z ceny za kus, kterou Shoptet vypsal tomuto zákazníkovi (jiný ceník, množstevní sleva) – ne z variants.json
+    const zaKus = r.querySelector(".p-price .price-final")?.textContent.replace(/\s+/g, " ").trim() ?? "";
+    const m = zaKus.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
+    const cisloZaKus = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
+    let textKg = "";
+    if (varianta?.gramy && cisloZaKus) {
+      const des = jeKc() ? 0 : 2;
+      const f = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des });
+      textKg = `${zaKus.replace(m[0], f.format((cisloZaKus * 1000) / varianta.gramy))}/kg`.replace(/ Kč\/kg$/, " Kč/kg");
+    } else if (varianta?.cenaZaKg && jeKc()) textKg = `${kc.format(varianta.cenaZaKg)} Kč/kg`;
+    const kg = el("td", "ch-kos-kg", textKg);
     r.querySelector(".p-total")?.before(gramaz, kg);
+
+    // sleva zákazníka (velkoobchod: množstevní / skupinová) – Shoptet ji vypíše v .p-discount jako „5 %“ (i „0 %“ a „–“)
+    const sleva = r.querySelector(".p-discount");
+    const procent = Number(sleva?.textContent.replace(/Sleva/i, "").match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(",", ".") ?? 0);
+    if (sleva && procent > 0) {
+      sleva.classList.add("ch-kos-sleva");
+      sleva.replaceChildren(el("span", "ch-kos-sleva__stitek", `Sleva ${new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 }).format(procent)} %`));
+    }
     // tlačítka množství: Shoptet má pořadí [pole, +, −] → CSS je přeřadí na [−, pole, +]
   }
 }

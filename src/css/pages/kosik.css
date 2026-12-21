@@ -179,7 +179,26 @@
     border-bottom: 1px solid var(--c-bluegray);
   }
   body.blank-mode-css.in-kosik .cart-table td { display: block; padding: 0; border: 0; }
-  body.blank-mode-css.in-kosik .cart-table :is(.p-availability, .p-price, .p-discount, .p-label, .show-related) { display: none; }   /* .p-discount: % slevy zákazníka (velkoobchod) – cena už je po slevě */
+  body.blank-mode-css.in-kosik .cart-table :is(.p-availability, .p-price, .p-discount:not(.ch-kos-sleva), .p-label, .show-related) { display: none; }
+  /* sleva zákazníka (velkoobchod, kosik.js): mátový štítek „Sleva 5 %“ pod cenou položky – jako v tabulce množstevní slevy
+     na detailu (Figma). PROZATÍMNÍ: v návrhu košíku není. Řádek se štítkem má navíc řádek mřížky. */
+  body.blank-mode-css.in-kosik .cart-table tr.removeable:has(.ch-kos-sleva) {
+    grid-template-areas:
+      "foto nazev nazev smazat"
+      "foto pocet cena  cena"
+      "foto pocet sleva sleva"
+      "foto gramaz kg   kg";
+    grid-template-rows: auto auto auto minmax(1.25rem, auto);
+  }
+  body.blank-mode-css.in-kosik .cart-table .ch-kos-sleva { grid-area: sleva; justify-self: end; }
+  body.blank-mode-css.in-kosik .ch-kos-sleva__stitek {
+    display: inline-block;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-s);
+    background: var(--c-mint);
+    font: var(--fw-regular) var(--fs-xs) / 1.2 var(--font-ui);
+    white-space: nowrap;
+  }
   body.blank-mode-css.in-kosik .cart-p-image { grid-area: foto; align-self: start; }
   body.blank-mode-css.in-kosik .cart-p-image img {
     display: block;
@@ -307,6 +326,13 @@
       min-height: 8rem;                          /* 128 */
       padding-block: var(--space-l);
     }
+    body.blank-mode-css.in-kosik .cart-table tr.removeable:has(.ch-kos-sleva) {
+      grid-template-areas: "foto nazev pocet smazat gramaz kg cena" "foto nazev pocet smazat gramaz kg sleva";
+      grid-template-rows: 1fr 1fr;
+      row-gap: var(--space-2xs);
+    }
+    body.blank-mode-css.in-kosik .cart-table tr.removeable:has(.ch-kos-sleva) .p-total > .price-final { align-self: end; }
+    body.blank-mode-css.in-kosik .cart-table .ch-kos-sleva { align-self: start; }
     body.blank-mode-css.in-kosik .cart-p-image { align-self: center; }
     body.blank-mode-css.in-kosik .cart-p-image img { width: 5rem; border-radius: 2px; }
     body.blank-mode-css.in-kosik .cart-table .p-name { align-self: center; }
