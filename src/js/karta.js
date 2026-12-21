@@ -61,7 +61,16 @@ export function nactiData(url = dataAdresa) {
   return dataPromise;
 }
 
-/** Ceny variant pro přihlášeného zákazníka z HTML detailu: priceId → text ceny („1 155 Kč“). */
+/** Číslo z textu ceny („1 155 Kč“ → 1155, „€12,70“ → 12.7); 0, když tam žádné není. */
+function cisloCeny(text) {
+  const m = String(text ?? "").match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
+  return m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
+}
+
+/**
+ * Ceny variant pro přihlášeného zákazníka z HTML detailu: priceId → { cena, standard } (texty, „1 155 Kč“).
+ * standard = standardní cena Shoptetu (z ní Shoptet počítá slevu – akce i nižší ceník, např. velkoobchod).
+ */
 const cenyZDetailu = new Map();
 function nactiCenyZDetailu(url) {
   if (!cenyZDetailu.has(url)) {
@@ -73,15 +82,17 @@ function nactiCenyZDetailu(url) {
           const out = new Map();
           // Shoptet vypisuje varianty jako {"16-16":{"name":…,"id":2029,"code":"1018\/200","price":"390 Kč",…}}
           // cena je řetězec JSON – jiné měny než Kč mají znak zapsaný escape sekvencí („\u20ac15,90“) → rozkódovat
-          for (const m of html.matchAll(/"id":(\d+),"code":"(?:[^"\\]|\\.)*","price":"((?:[^"\\]|\\.)+)"/g)) {
-            let cena = m[2];
+          const text = (t) => {
+            if (!t) return "";
             try {
-              cena = JSON.parse(`"${m[2]}"`);
+              t = JSON.parse(`"${t}"`);
             } catch {
               /* necháme, jak je */
             }
-            out.set(Number(m[1]), cena.replace(/\s+/g, " ").trim());
-          }
+            return t.replace(/\s+/g, " ").trim();
+          };
+          for (const m of html.matchAll(/"id":(\d+),"code":"(?:[^"\\]|\\.)*","price":"((?:[^"\\]|\\.)+)"(?:,"standardPrice":"((?:[^"\\]|\\.)+)")?/g))
+            out.set(Number(m[1]), { cena: text(m[2]), standard: text(m[3]) });
           return out;
         })
         .catch(() => new Map()),
@@ -259,27 +270,31 @@ function vylepsiKartu(karta, produkt, rezimShoptet, moznosti = {}) {
   tools.classList.add("ch-enhanced");
   tools.append(nakup);
 
-  let cenyShoptet = null; // Map priceId → text (režim Shoptet)
+  let cenyShoptet = null; // Map priceId → { cena, standard } (režim Shoptet)
   const zvolena = () =>
     varianty.find((v) => String(v.priceId) === (barva ? barva.value : fs.querySelector("input:checked")?.value));
 
   function nastavCenu(v) {
     cena.replaceChildren();
     nakup.querySelector(".ch-nakup__sleva")?.remove();
-    if (rezimShoptet) {
-      const t = cenyShoptet?.get(v.priceId);
-      if (t) cena.append(el("span", "", t));
-      return;
-    }
-    if (v.cenaPuvodni && v.cenaPuvodni > v.cena) {
-      const sleva = Math.round((1 - v.cena / v.cenaPuvodni) * 100);
-      const stitek = el("span", "ch-nakup__sleva", `−${sleva} %`);
-      nakup.prepend(stitek);
-      const puvodni = el("s", "ch-nakup__puvodni", cenaText(v.cenaPuvodni));
-      puvodni.setAttribute("aria-label", `Původní cena ${cenaText(v.cenaPuvodni)}`);
+    // přeškrtnutá původní cena a štítek slevy: hlavní ceník z variants.json, jiný ceník / měna ze standardní ceny Shoptetu
+    const prehled = rezimShoptet
+      ? (() => {
+          const c = cenyShoptet?.get(v.priceId);
+          if (!c) return null;
+          const n = cisloCeny(c.cena), s = cisloCeny(c.standard);
+          return { text: c.cena, puvodni: s > n && n > 0 ? c.standard : null, sleva: s > n && n > 0 ? 1 - n / s : 0 };
+        })()
+      : { text: cenaText(v.cena), puvodni: v.cenaPuvodni > v.cena ? cenaText(v.cenaPuvodni) : null, sleva: v.cenaPuvodni > v.cena ? 1 - v.cena / v.cenaPuvodni : 0 };
+    if (!prehled) return;
+    const procent = Math.round(prehled.sleva * 100);
+    if (prehled.puvodni && procent >= 1) {
+      nakup.prepend(el("span", "ch-nakup__sleva", `−${procent} %`));
+      const puvodni = el("s", "ch-nakup__puvodni", prehled.puvodni);
+      puvodni.setAttribute("aria-label", `Původní cena ${prehled.puvodni}`);
       cena.append(puvodni);
     }
-    cena.append(el("span", "", cenaText(v.cena)));
+    cena.append(el("span", "", prehled.text));
   }
 
   function prekresli() {

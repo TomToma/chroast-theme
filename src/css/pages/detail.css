@@ -115,18 +115,34 @@
 
   /* gramáž: segmenty 62 px vysoké, pod gramáží cena za kg; desktop šířka 400 */
   body.blank-mode-css .ch-detail-nakup { margin-top: var(--space-xl); }
-  /* množstevní sleva (js/detail.js → mnozstevniSlevy) – PROZATÍMNÍ – BEZ NÁVRHU: tabulka s linkami Bluegray,
-     platná úroveň podle počtu kusů v košíku podbarvená; tabulku Shoptetu (.quantity-discounts) nahrazuje */
+  /* množstevní sleva (js/detail.js → mnozstevniSlevy) podle Figmy (mobilní detail – Množstevní sleva; desktop návrh nemá →
+     stejný vzhled): nadpis Dosis bold verzálkami s linkou, řádky Dosis 17 – rozsah │ mátový štítek „Sleva 5 %“ │ cena Kč/ks
+     tučně a pod ní Kč/kg; platná úroveň (počet kusů v košíku) podbarvená. Tabulku Shoptetu (.quantity-discounts) nahrazuje. */
   body.blank-mode-css.ch-detail .p-detail .quantity-discounts { display: none; }
-  body.blank-mode-css .ch-mnozstevni { margin-top: var(--space-l); font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
-  body.blank-mode-css .ch-mnozstevni__nadpis { margin: 0 0 var(--space-xs); font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading); text-transform: uppercase; }
+  body.blank-mode-css .ch-mnozstevni { margin-top: var(--space-l); font: var(--fw-regular) var(--fs-m) / 1.3 var(--font-heading); }
+  body.blank-mode-css .ch-mnozstevni__nadpis {
+    margin: 0;
+    padding-bottom: var(--space-s);
+    border-bottom: 1px solid var(--c-grey-light);
+    font: var(--fw-bold) var(--fs-m) / 1.2 var(--font-heading);
+    text-transform: uppercase;
+  }
   body.blank-mode-css .ch-mnozstevni__tabulka { width: 100%; border-collapse: collapse; }
-  body.blank-mode-css .ch-mnozstevni__tabulka :is(th, td) { padding: var(--space-xs) var(--space-s); border-bottom: 1px solid var(--c-bluegray); font-weight: var(--fw-regular); text-align: left; }
-  body.blank-mode-css .ch-mnozstevni__tabulka tr:first-child > * { border-top: 1px solid var(--c-bluegray); }
-  body.blank-mode-css .ch-mnozstevni__sleva { color: var(--c-grey); }
-  body.blank-mode-css .ch-mnozstevni__tabulka .ch-mnozstevni__cena { text-align: right; white-space: nowrap; }
-  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > * { background: var(--c-bluegray); font-weight: var(--fw-semibold); }
-  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni .ch-mnozstevni__sleva { color: var(--c-black); }
+  body.blank-mode-css .ch-mnozstevni__tabulka :is(th, td) { padding: var(--space-s) var(--space-xs); border-bottom: 1px solid var(--c-grey-light); font-weight: var(--fw-regular); text-align: left; vertical-align: top; }
+  body.blank-mode-css .ch-mnozstevni__tabulka th { white-space: nowrap; }
+  body.blank-mode-css .ch-mnozstevni__stitek {
+    display: inline-block;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-s);
+    background: var(--c-mint);
+    font: var(--fw-regular) var(--fs-xs) / 1.2 var(--font-ui);
+    white-space: nowrap;
+  }
+  body.blank-mode-css .ch-mnozstevni__cena { text-align: right; white-space: nowrap; }
+  body.blank-mode-css .ch-mnozstevni__cena > strong { display: block; font-weight: var(--fw-bold); }
+  body.blank-mode-css .ch-mnozstevni__kg { display: block; font-size: var(--fs-s); }
+  body.blank-mode-css .ch-mnozstevni__kg:empty { display: none; }
+  body.blank-mode-css .ch-mnozstevni__tabulka tr.is-aktivni > * { background: #eff0f2; }   /* Figma: světle šedé podbarvení (lehčí než Bluegray) */
   body.blank-mode-css .ch-detail-nakup .ch-gramaz__volba {
     flex-direction: column;
     gap: var(--space-2xs);

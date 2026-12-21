@@ -179,7 +179,7 @@
     border-bottom: 1px solid var(--c-bluegray);
   }
   body.blank-mode-css.in-kosik .cart-table td { display: block; padding: 0; border: 0; }
-  body.blank-mode-css.in-kosik .cart-table :is(.p-availability, .p-price, .p-label, .show-related) { display: none; }
+  body.blank-mode-css.in-kosik .cart-table :is(.p-availability, .p-price, .p-discount, .p-label, .show-related) { display: none; }   /* .p-discount: % slevy zákazníka (velkoobchod) – cena už je po slevě */
   body.blank-mode-css.in-kosik .cart-p-image { grid-area: foto; align-self: start; }
   body.blank-mode-css.in-kosik .cart-p-image img {
     display: block;
