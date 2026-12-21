@@ -53,7 +53,7 @@ function skupinyProduktu() {
     if (!blok) continue;
     const nadpis = ocisti(titulek.textContent);
     const [, text, href, klic] = ODKAZY_SKUPIN.find(([re]) => re.test(nadpis)) ?? [null, null, null, `skupina-${id}`];
-    titulek.replaceWith(sekce(`ch-uvod-produkty ch-uvod-produkty--${klic}`, nadpis, text && { text, href }, blok));
+    titulek.replaceWith(sekce(`ch-uvod-produkty ch-uvod-produkty--${klic}`, nadpis, text && { text, href }, blok, ovladaniPasu(blok, "Produkt")));
   }
 }
 
@@ -70,13 +70,16 @@ function blog() {
 /** Posuvný pás karet: tečky (jedna na kartu) a šipky; když se vše vejde, ovládání se skryje. */
 function ovladaniPasu(pas, popis) {
   const ovl = el("div", "ch-pas-ovladani");
+  ovl.hidden = true;   // zobrazí ResizeObserver, až když se obsah nevejde (jinak by na desktopu poskočila stránka)
+  // poloha karty v pásu (pás může, ale nemusí být offsetParent karet)
+  const x = (k) => (k.offsetParent === pas ? k.offsetLeft : k.offsetLeft - pas.offsetLeft);
   const tecky = el("div", "ch-pas-tecky");
   const karty = [...pas.children];
   const tlacitkaTecek = karty.map((_, i) => {
     const b = el("button", "ch-pas-tecka");
     b.type = "button";
     b.setAttribute("aria-label", `${popis} ${i + 1}`);
-    b.addEventListener("click", () => pas.scrollTo({ left: karty[i].offsetLeft - pas.offsetLeft, behavior: "smooth" }));
+    b.addEventListener("click", () => pas.scrollTo({ left: x(karty[i]), behavior: "smooth" }));
     tecky.append(b);
     return b;
   });
@@ -95,7 +98,7 @@ function ovladaniPasu(pas, popis) {
     const start = pas.scrollLeft;
     let aktivni = 0;
     karty.forEach((k, i) => {
-      if (Math.abs(k.offsetLeft - pas.offsetLeft - start) < Math.abs(karty[aktivni].offsetLeft - pas.offsetLeft - start)) aktivni = i;
+      if (Math.abs(x(k) - start) < Math.abs(x(karty[aktivni]) - start)) aktivni = i;
     });
     tlacitkaTecek.forEach((b, i) => b.setAttribute("aria-current", String(i === aktivni)));
   };
@@ -183,11 +186,15 @@ function oNas() {
   obal.classList.add("ch-onas");
 }
 
-// ilustrace úvodu nahrané v Shoptetu (Soubory; zdroj assets/ilustrace) → --ilu-<název> pro uvod.css
-const ILUSTRACE = ["paka", "filtr", "automat", "predplatne", "kavarna", "mlynek", "moka", "salek", "kavovar"];
+// ilustrace úvodu nahrané v Shoptetu (Soubory; zdroj assets/ilustrace/hp, vyříznuté z Figmy i s nápisy a zrnky)
+// → --ilu-<název> pro uvod.css; d = dekorace desktop, m = mobil
+const ILUSTRACE = ["hp-espresso", "hp-filtr", "hp-automat", "hp-predplatne", "hp-velkoobchod",
+  "hp-d-mlynek", "hp-d-moka", "hp-d-salek", "hp-d-kavovar", "hp-m-nahore", "hp-m-stred",
+  "hp-brouk", "hp-d-onas-zrnka", "hp-m-onas-zrnka", "hp-d-blog", "hp-m-blog-zrnka",
+  "hp-d-recenze-zrnka", "hp-m-recenze-zrnka", "hp-d-ig-zrnka", "hp-m-ig-zrnka"];
 function ilustrace() {
   const koren = document.documentElement.style;
-  for (const n of ILUSTRACE) koren.setProperty(`--ilu-${n}`, `url("${location.origin}/user/documents/upload/ilu-${n}.svg")`);
+  for (const n of ILUSTRACE) koren.setProperty(`--ilu-${n}`, `url("${location.origin}/user/documents/upload/${n}.svg")`);
 }
 
 export function initUvod() {

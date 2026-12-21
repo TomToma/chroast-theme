@@ -14,6 +14,10 @@
   body.blank-mode-css.type-index main#content > * { order: 20; min-width: 0; }
   body.blank-mode-css.type-index main#content > .banners-row { order: 1; }
   body.blank-mode-css.type-index main#content > .benefitBanner { order: 2; }
+  /* než uvod.js obalí skupiny do sekcí: stejné pořadí (1. skupina nad O nás, další pod), ať stránka neposkočí */
+  body.blank-mode-css.type-index main#content > :is(.homepage-group-title, .products-block) { order: 3; }
+  body.blank-mode-css.type-index main#content > .products-block ~ :is(.homepage-group-title, .products-block) { order: 5; }
+  body.blank-mode-css.type-index main#content > .homepage-blog-wrapper { order: 6; }
   body.blank-mode-css.type-index main#content > .ch-uvod-produkty { order: 3; }
   body.blank-mode-css.type-index main#content > .welcome-wrapper { order: 4; }
   body.blank-mode-css.type-index main#content > .ch-uvod-produkty--radosti { order: 5; }
@@ -21,11 +25,11 @@
   body.blank-mode-css.type-index main#content > .ch-uvod-recenze { order: 7; }
   body.blank-mode-css.type-index main#content > .ch-uvod-instagram { order: 8; }
 
-  /* plná šířka pozadí sekce bez vodorovného posuvníku */
+  /* plná šířka pozadí sekce bez vodorovného posuvníku (border-image do stran = jen vykreslení, ne posuv)
+     – na rozdíl od clip-path neořízne dekorace, které přesahují nad/pod sekci */
   body.blank-mode-css.type-index :is(.banners-row, .benefitBanner, .welcome-wrapper, .ch-uvod-sekce) {
-    box-shadow: 0 0 0 100vmax var(--sekce-pozadi, var(--c-white));
-    clip-path: inset(0 -100vmax);
-    background: var(--sekce-pozadi, var(--c-white));
+    position: relative;
+    border-image: conic-gradient(var(--sekce-pozadi, var(--c-white)) 0 0) fill 0 / / 0 100vmax;
   }
 
   /* ── společná sekce: H2 + obrysové tlačítko (desktop vpravo od nadpisu, mobil pod obsahem přes celou šířku) ── */
@@ -69,7 +73,7 @@
     gap: var(--space-xl);
     max-width: var(--container-max);
     margin-inline: auto;
-    padding: var(--space-xl) var(--uvod-okraj) 3rem;
+    padding: 5.25rem var(--uvod-okraj) 3rem;     /* nahoře místo na zrnka a šálek (mobil) */
     overflow: hidden;
   }
   body.blank-mode-css .ch-hero__nadpis {
@@ -84,25 +88,28 @@
     -webkit-text-stroke: 0.2em var(--c-white);   /* Figma: černé písmo, silný bílý obrys (vně – paint-order) */
     paint-order: stroke fill;
   }
+  /* dlaždice: 1.–3. bílé v jednom rámečku, další (předplatné, velkoobchod) samostatná skupina na žlutém */
   body.blank-mode-css .ch-hero__dlazdice {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     max-width: 30rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  body.blank-mode-css .ch-hero__dlazdice li { display: flex; }
+  body.blank-mode-css .ch-hero__dlazdice li { display: flex; grid-column: 1 / -1; }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(n+4) { grid-column: auto; margin-top: var(--space-l); }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):last-child { grid-column: 1 / -1; }
   body.blank-mode-css .ch-hero__dlazdice a {
     position: relative;
     display: flex;
     flex: 1;
     align-items: center;
     gap: var(--space-m);
-    min-height: 4.5rem;
+    min-height: 6.125rem;                     /* 98 */
     margin: 0 0 -2px;                         /* sousední rámečky splynou */
     padding: var(--space-xs) var(--space-m);
     border: 2px solid var(--c-black);
@@ -113,17 +120,30 @@
     text-transform: uppercase;
   }
   body.blank-mode-css .ch-hero__dlazdice li:first-child a { border-radius: var(--radius-m) var(--radius-m) 0 0; }
-  body.blank-mode-css .ch-hero__dlazdice li:last-child a { margin-bottom: 0; border-radius: 0 0 var(--radius-m) var(--radius-m); }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(3) a { margin-bottom: 0; border-radius: 0 0 var(--radius-m) var(--radius-m); }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(n+4) a {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 8.75rem;                      /* 140 */
+    margin: 0;
+    background: transparent;
+    text-align: center;
+  }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(4) a { border-radius: var(--radius-m) 0 0 var(--radius-m); }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(5) a { margin-left: -2px; border-radius: 0 var(--radius-m) var(--radius-m) 0; }
+  body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):last-child a { border-radius: var(--radius-m); }
   body.blank-mode-css .ch-hero__dlazdice a::before {
     content: "";
     flex: none;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 4rem;
+    height: 3.75rem;
     background: var(--ikona) center / contain no-repeat;
   }
   body.blank-mode-css .ch-hero__dlazdice a:focus-visible { z-index: 1; outline: var(--focus-ring); outline-offset: 2px; }
   @media (hover: hover) {
     body.blank-mode-css .ch-hero__dlazdice a:hover { background: var(--c-bluegray); }
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(n+4) a:hover { background: rgb(255 255 255 / 0.4); }
   }
   body.blank-mode-css .ch-hero__stitek {
     position: absolute;
@@ -136,16 +156,42 @@
     font: var(--fw-semibold) var(--fs-xs) / 1.2 var(--font-heading);
     text-transform: none;
   }
-  body.blank-mode-css .ch-hero__espresso { --ikona: var(--ilu-paka, none); }
-  body.blank-mode-css .ch-hero__filtr { --ikona: var(--ilu-filtr, none); }
-  body.blank-mode-css .ch-hero__automat { --ikona: var(--ilu-automat, none); }
-  body.blank-mode-css .ch-hero__predplatne { --ikona: var(--ilu-predplatne, none); }
-  body.blank-mode-css .ch-hero__velkoobchod { --ikona: var(--ilu-kavarna, none); }
-  /* dekorace po stranách (od tabletu): mlýnek a moka vlevo, šálek a kávovar vpravo */
-  body.blank-mode-css .ch-hero::before,
+  body.blank-mode-css .ch-hero__espresso { --ikona: var(--ilu-hp-espresso, none); }
+  body.blank-mode-css .ch-hero__filtr { --ikona: var(--ilu-hp-filtr, none); }
+  body.blank-mode-css .ch-hero__automat { --ikona: var(--ilu-hp-automat, none); }
+  body.blank-mode-css .ch-hero__predplatne { --ikona: var(--ilu-hp-predplatne, none); }
+  body.blank-mode-css .ch-hero__velkoobchod { --ikona: var(--ilu-hp-velkoobchod, none); }
+
+  /* dekorace (hotové výřezy z Figmy i s nápisy a zrnky; rozměry v px návrhu)
+     mobil: zrnka + šálek nad nadpisem, moka + kávovar mezi nadpisem a dlaždicemi */
+  body.blank-mode-css .ch-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--ilu-hp-m-nahore, none) center top 0.75rem / min(100%, 30rem) auto no-repeat;
+  }
   body.blank-mode-css .ch-hero::after { content: none; }
+  body.blank-mode-css .ch-hero__dlazdice::before {
+    content: "";
+    position: relative;
+    z-index: 2;
+    grid-column: 1 / -1;
+    width: 111.9%;                            /* 404 / 361 */
+    aspect-ratio: 404 / 160;
+    margin: calc(0.75rem - var(--space-xl)) -3.9% -4.2% -8%;   /* přesah vlevo 29, kávovar zasahuje 15 přes rámeček */
+    pointer-events: none;
+    background: var(--ilu-hp-m-stred, none) center / contain no-repeat;
+  }
+
   @media (min-width: 1024px) {
-    body.blank-mode-css .ch-hero { min-height: 38.75rem; padding-top: 5.5rem; align-content: start; }  /* 620 */
+    body.blank-mode-css .ch-hero {
+      --k: clamp(0.5px, (100vw - 560px) / 880, 1px);   /* dekorace: 1440 → 1 : 1, 1024 → ~0,53 (vejdou se vedle nadpisu a dlaždic) */
+      min-height: 38.875rem;                     /* 622 */
+      padding-top: 5.25rem;
+      align-content: start;
+    }
+    body.blank-mode-css .ch-hero__dlazdice::before { content: none; }
     body.blank-mode-css .ch-hero::before,
     body.blank-mode-css .ch-hero::after {
       content: "";
@@ -155,29 +201,34 @@
       background-repeat: no-repeat;
     }
     body.blank-mode-css .ch-hero::before {
-      background-image: var(--ilu-mlynek, none), var(--ilu-moka, none);
-      background-size: 8.5rem auto, 7.5rem auto;
-      background-position: 3.5rem 3.5rem, 4.5rem 25rem;
+      background-image: var(--ilu-hp-d-mlynek, none), var(--ilu-hp-d-moka, none);
+      background-size: calc(200 * var(--k)) auto, calc(192 * var(--k)) auto;
+      background-position: calc(44 * var(--k)) calc(14 * var(--k)), left calc(48 * var(--k)) bottom calc(45 * var(--k));   /* spodní od spodku – na menším desktopu pod řadou dlaždic */
     }
     body.blank-mode-css .ch-hero::after {
-      background-image: var(--ilu-salek, none), var(--ilu-kavovar, none);
-      background-size: 9rem auto, 17rem auto;
-      background-position: right 4.5rem top 6rem, right -1.5rem bottom -1rem;
+      background-image: var(--ilu-hp-d-salek, none), var(--ilu-hp-d-kavovar, none);
+      background-size: calc(194 * var(--k)) auto, calc(320 * var(--k)) auto;
+      background-position: right calc(62 * var(--k)) top calc(2 * var(--k)), right calc(-54 * var(--k)) bottom calc(-26 * var(--k));
     }
     body.blank-mode-css .ch-hero__dlazdice {
       grid-template-columns: repeat(6, 10rem);   /* 3 dlaždice 320 v řadě; další řada na středu */
       max-width: none;
       width: auto;
     }
-    body.blank-mode-css .ch-hero__dlazdice li { grid-column: span 2; }
-    body.blank-mode-css .ch-hero__dlazdice a {
+    body.blank-mode-css .ch-hero__dlazdice li,
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(n+4) { grid-column: span 2; }
+    body.blank-mode-css .ch-hero__dlazdice a,
+    body.blank-mode-css .ch-hero__dlazdice li:nth-child(n+4) a {
+      flex-direction: row;
       justify-content: center;
+      gap: var(--space-m);
       min-height: 7rem;                          /* 112 */
       margin: 0 0 0 -2px;
       border-radius: 0;
       font-size: var(--fs-h3);
+      text-align: left;
     }
-    body.blank-mode-css .ch-hero__dlazdice a::before { width: 4.5rem; height: 4.5rem; }
+    body.blank-mode-css .ch-hero__dlazdice a::before { width: 4.75rem; height: 4.25rem; }
     /* zaoblení skupin: 1.–3. dlaždice jedna řada, zbytek druhá */
     body.blank-mode-css .ch-hero__dlazdice li:nth-child(1) a,
     body.blank-mode-css .ch-hero__dlazdice li:nth-child(4) a { margin-left: 0; border-radius: var(--radius-m) 0 0 var(--radius-m); }
@@ -187,7 +238,6 @@
     /* druhá řada na střed: 1 dlaždice → sloupce 3–4, 2 dlaždice → 2–5 */
     body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):last-child { grid-column: 3 / span 2; }
     body.blank-mode-css .ch-hero__dlazdice li:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
-    body.blank-mode-css .ch-hero__dlazdice li:nth-child(4) { margin-top: var(--space-l); }
   }
 
   /* ── modrý pruh výhod (banner Konkurenční výhody, umístění Úvodní stránka): mobil pod sebou, desktop v řadě ── */
@@ -222,7 +272,8 @@
 
   /* ── O nás (Úvodní text): lososová; fotka vlevo (bílý rámeček), text vpravo; odstavec jen s odkazem = tlačítko ── */
   body.blank-mode-css.type-index .welcome-wrapper { --sekce-pozadi: var(--c-salmon); }
-  body.blank-mode-css.type-index .welcome-wrapper .welcome-wrapper { box-shadow: none; clip-path: none; }
+  body.blank-mode-css.type-index .welcome-wrapper .welcome-wrapper { border-image: none; }
+  body.blank-mode-css.type-index main#content > .welcome-wrapper { z-index: 1; }   /* zrnka u fotky přesahují do další sekce */
   body.blank-mode-css.type-index .welcome > div {
     display: grid;
     gap: var(--space-l);
@@ -247,9 +298,12 @@
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 338 / 223;                  /* výřez jako v návrhu (mobil 338×223, desktop 624×351) */
+    object-fit: cover;
     border: 4px solid var(--c-white);
     border-radius: var(--radius-m);
   }
+  @media (min-width: 1024px) { body.blank-mode-css.type-index .welcome img { aspect-ratio: 624 / 351; } }
   body.blank-mode-css.type-index .welcome p:has(> img:only-child) { margin: 0; }
   body.blank-mode-css.type-index .welcome p:has(> a:only-child) a {
     display: flex;
@@ -418,5 +472,39 @@
       border-radius: var(--radius-m);
     }
     body.blank-mode-css .ch-instagram__fotky li:nth-child(n + 7) { display: block; }
+  }
+
+  /* ── tečky pod posuvnými produkty (mobil; na desktopu se vejdou → skryté samy) ── */
+  body.blank-mode-css .ch-uvod-produkty .ch-pas-sipky { display: none; }
+  body.blank-mode-css .ch-uvod-produkty .ch-pas-tecka:not([aria-current="true"]) { background: var(--c-grey-light); }   /* Figma: šedé tečky na bílé */
+
+  /* ── dekorace sekcí (výřezy z Figmy, assets/ilustrace/hp; adresy --ilu-* z uvod.js) ──
+     rozměry a polohy v px návrhu: mobil 390, od 1024 desktop 1440 */
+  body.blank-mode-css .ch-onas > p:has(> img) { position: relative; }
+  body.blank-mode-css .ch-onas > p:has(> img)::before,
+  body.blank-mode-css .ch-onas > p:has(> img)::after,
+  body.blank-mode-css :is(.ch-uvod-blog, .ch-uvod-recenze, .ch-uvod-instagram)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    background: center / contain no-repeat;
+  }
+  /* brouk na levém horním rohu fotky O nás, zrnka u pravého dolního */
+  body.blank-mode-css .ch-onas > p:has(> img)::before { top: -28px; left: 21px; width: 54px; height: 65px; background-image: var(--ilu-hp-brouk, none); }
+  body.blank-mode-css .ch-onas > p:has(> img)::after { bottom: -37px; right: 19px; width: 76px; height: 146px; background-image: var(--ilu-hp-m-onas-zrnka, none); }
+  /* zrnka (u blogu i hrnek) přes horní okraj sekce */
+  body.blank-mode-css .ch-uvod-blog::before { top: -13px; right: 40px; width: 77px; height: 72px; background-image: var(--ilu-hp-m-blog-zrnka, none); }
+  body.blank-mode-css .ch-uvod-recenze::before { top: -16px; right: 39px; width: 77px; height: 84px; background-image: var(--ilu-hp-m-recenze-zrnka, none); }
+  body.blank-mode-css .ch-uvod-instagram::before { top: -13px; right: 19px; width: 84px; height: 83px; background-image: var(--ilu-hp-m-ig-zrnka, none); }
+  @media (max-width: 1023px) {
+    body.blank-mode-css .ch-uvod-instagram .ch-uvod-sekce__nadpis { padding-right: 5.5rem; }   /* nadpis pod zrnky na 2 řádky (Figma) */
+  }
+  @media (min-width: 1024px) {
+    body.blank-mode-css .ch-onas > p:has(> img)::before { top: -43px; left: 29px; width: 70px; height: 82px; }
+    body.blank-mode-css .ch-onas > p:has(> img)::after { top: auto; bottom: -100px; right: 34px; width: 106px; height: 206px; background-image: var(--ilu-hp-d-onas-zrnka, none); }
+    body.blank-mode-css .ch-uvod-blog::before { top: -13px; right: auto; left: calc(var(--uvod-okraj) + 207px); width: 173px; height: 128px; background-image: var(--ilu-hp-d-blog, none); }
+    body.blank-mode-css .ch-uvod-recenze::before { top: -17px; right: calc(var(--uvod-okraj) + 202px); width: 102px; height: 127px; background-image: var(--ilu-hp-d-recenze-zrnka, none); }
+    body.blank-mode-css .ch-uvod-instagram::before { top: -14px; right: calc(var(--uvod-okraj) + 329px); width: 110px; height: 108px; background-image: var(--ilu-hp-d-ig-zrnka, none); }
   }
 }

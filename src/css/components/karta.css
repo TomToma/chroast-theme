@@ -388,8 +388,7 @@
     color: var(--c-black);
     font: var(--fw-semibold) var(--fs-s) / 1 var(--font-heading);
     letter-spacing: var(--ls-small);
-    text-transform: uppercase;
-    appearance: none;
+    appearance: none;                         /* barvy jako „Black“ (Figma HP), ne verzálkami */
     cursor: pointer;
   }
   body.blank-mode-css .ch-barva::after {
