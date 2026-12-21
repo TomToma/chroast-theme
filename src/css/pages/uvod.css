@@ -58,11 +58,11 @@
     body.blank-mode-css .ch-uvod-sekce__vse { order: 0; }
   }
 
-  /* ── úvod: HTML Carousel s .ch-hero (HTML v docs/internal/hp-uvod.html); ilustrace = soubory nahrané v Shoptetu ── */
+  /* ── úvod: HTML Carousel s .ch-hero (HTML v docs/internal/hp-uvod.html); ilustrace = soubory nahrané v Shoptetu,
+        adresy (--ilu-*) doplní uvod.js podle domény e-shopu (CSS je z jsDelivr, relativní url() by mířila tam) ── */
   body.blank-mode-css.type-index .banners-row { --sekce-pozadi: var(--c-yellow); margin: 0; }
   body.blank-mode-css.type-index .banners-row :is(.carousel-indicators, .carousel-control, .left, .right) { display: none; }
   body.blank-mode-css .ch-hero {
-    --ilu: "/user/documents/upload/ilu-";
     position: relative;
     display: grid;
     justify-items: center;
@@ -76,14 +76,13 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    color: var(--c-white);
-    font: var(--fw-bold) clamp(2.125rem, 1.4rem + 3vw, 4rem) / 1.05 var(--font-heading);
+    color: var(--c-black);
+    font: var(--fw-bold) clamp(2.125rem, 1.4rem + 3vw, 4rem) / 1.1 var(--font-heading);
     letter-spacing: 0.01em;
     text-align: center;
     text-transform: uppercase;
-    -webkit-text-stroke: 0.12em var(--c-black);
+    -webkit-text-stroke: 0.2em var(--c-white);   /* Figma: černé písmo, silný bílý obrys (vně – paint-order) */
     paint-order: stroke fill;
-    text-shadow: 0.06em 0.06em 0 var(--c-black);
   }
   body.blank-mode-css .ch-hero__dlazdice {
     position: relative;
@@ -137,11 +136,11 @@
     font: var(--fw-semibold) var(--fs-xs) / 1.2 var(--font-heading);
     text-transform: none;
   }
-  body.blank-mode-css .ch-hero__espresso { --ikona: url("/user/documents/upload/ilu-paka.svg"); }
-  body.blank-mode-css .ch-hero__filtr { --ikona: url("/user/documents/upload/ilu-filtr.svg"); }
-  body.blank-mode-css .ch-hero__automat { --ikona: url("/user/documents/upload/ilu-automat.svg"); }
-  body.blank-mode-css .ch-hero__predplatne { --ikona: url("/user/documents/upload/ilu-predplatne.svg"); }
-  body.blank-mode-css .ch-hero__velkoobchod { --ikona: url("/user/documents/upload/ilu-kavarna.svg"); }
+  body.blank-mode-css .ch-hero__espresso { --ikona: var(--ilu-paka, none); }
+  body.blank-mode-css .ch-hero__filtr { --ikona: var(--ilu-filtr, none); }
+  body.blank-mode-css .ch-hero__automat { --ikona: var(--ilu-automat, none); }
+  body.blank-mode-css .ch-hero__predplatne { --ikona: var(--ilu-predplatne, none); }
+  body.blank-mode-css .ch-hero__velkoobchod { --ikona: var(--ilu-kavarna, none); }
   /* dekorace po stranách (od tabletu): mlýnek a moka vlevo, šálek a kávovar vpravo */
   body.blank-mode-css .ch-hero::before,
   body.blank-mode-css .ch-hero::after { content: none; }
@@ -156,12 +155,12 @@
       background-repeat: no-repeat;
     }
     body.blank-mode-css .ch-hero::before {
-      background-image: url("/user/documents/upload/ilu-mlynek.svg"), url("/user/documents/upload/ilu-moka.svg");
+      background-image: var(--ilu-mlynek, none), var(--ilu-moka, none);
       background-size: 8.5rem auto, 7.5rem auto;
       background-position: 3.5rem 3.5rem, 4.5rem 25rem;
     }
     body.blank-mode-css .ch-hero::after {
-      background-image: url("/user/documents/upload/ilu-salek.svg"), url("/user/documents/upload/ilu-kavovar.svg");
+      background-image: var(--ilu-salek, none), var(--ilu-kavovar, none);
       background-size: 9rem auto, 17rem auto;
       background-position: right 4.5rem top 6rem, right -1.5rem bottom -1rem;
     }

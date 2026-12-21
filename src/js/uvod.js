@@ -183,8 +183,16 @@ function oNas() {
   obal.classList.add("ch-onas");
 }
 
+// ilustrace úvodu nahrané v Shoptetu (Soubory; zdroj assets/ilustrace) → --ilu-<název> pro uvod.css
+const ILUSTRACE = ["paka", "filtr", "automat", "predplatne", "kavarna", "mlynek", "moka", "salek", "kavovar"];
+function ilustrace() {
+  const koren = document.documentElement.style;
+  for (const n of ILUSTRACE) koren.setProperty(`--ilu-${n}`, `url("${location.origin}/user/documents/upload/ilu-${n}.svg")`);
+}
+
 export function initUvod() {
   if (!document.body.classList.contains("type-index")) return;
+  ilustrace();
   skupinyProduktu();
   oNas();
   blog();
