@@ -13,7 +13,7 @@
  * Část 2: lišta s nákupem (Figma „Sticky“: po odscrollování pod hlavní tlačítko – desktop v levém sloupci pod fotkou,
  *   mobil přichycená dole) a galerie s tečkami a šipkami (Detail – galerie / merch).
  */
-import { jednoduchyNakup, nactiData, nakupDetailu, popisChuti } from "./karta.js";
+import { jednoduchyNakup, nactiData, nakupDetailu, nasobCenu, popisChuti, urovneSlev } from "./karta.js";
 import { rozbalovaciOtazky } from "./vypis.js";
 
 const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu" };
@@ -528,10 +528,7 @@ function hlavaZKratkeho(info, preskocit = null) {
  * rozsah │ štítek „Sleva 5 %“ │ cena Kč/ks tučně, pod ní Kč/kg (jen káva – gramy vybrané varianty: gramyZvolene()).
  */
 function mnozstevniSlevy(koren, gramyZvolene = () => 0) {
-  const urovne = [...document.querySelectorAll(".p-detail .quantity-discounts .js-quantity-discounts__item")]
-    .map((e) => ({ od: Number(e.dataset.amount), pomer: Number(e.dataset.priceRatio) }))
-    .filter((u) => u.od > 0 && u.pomer > 0)
-    .sort((a, b) => a.od - b.od);
+  const urovne = urovneSlev();
   const nakup = koren.querySelector(".ch-nakup");
   if (urovne.length < 2 || !nakup) return;
   const box = el("div", "ch-mnozstevni");
@@ -558,20 +555,18 @@ function mnozstevniSlevy(koren, gramyZvolene = () => 0) {
   koren.classList.add("ch-ma-mnozstevni");
 
   function prepocitej() {
-    const text = ocisti(nakup.querySelector(".ch-nakup__castka, .ch-nakup__cena > span:last-child")?.textContent ?? "");
-    const m = text.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
-    const zaklad = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
-    if (!zaklad) return; // cenu v režimu Shoptet (jiný ceník) karta doplní později – tabulka už stojí, ceny se jen dopíšou (bez posunu)
-    const vzdyHalere = /,\d{2}\b/.test(text); // €12,70 → vždy 2 místa; Kč jako Shoptet: 189 Kč, ale 199,50 Kč
+    const castka = nakup.querySelector(".ch-nakup__castka");
+    const text = ocisti(castka?.dataset.zaklad ?? nakup.querySelector(".ch-nakup__cena > span:last-child")?.textContent ?? "");
+    if (!/\d/.test(text)) return; // cenu v režimu Shoptet (jiný ceník) karta doplní později – tabulka už stojí, ceny se jen dopíšou (bez posunu)
+    const vzdyHalere = /,\d{2}\b/.test(text); // €12,70 → vždy 2 místa
     const ks = nakup.querySelector(".ch-pocet:not([hidden]) output")?.textContent;
     const pocet = Number(ks) || 1;
     const aktivni = radky.filter((r) => r.u.od <= pocet).at(-1);
     const g = gramyZvolene();
-    const format = (c, des) => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des }).format(c);
     for (const r of radky) {
-      const c = Math.round(zaklad * r.u.pomer * 100) / 100;
-      r.cena.textContent = `${text.replace(m[0], format(c, vzdyHalere || !Number.isInteger(c) ? 2 : 0))}/ks`;
-      r.kg.textContent = g ? `${text.replace(m[0], format((c * 1000) / g, vzdyHalere ? 2 : 0))}/kg` : "";
+      const zaKs = nasobCenu(text, r.u.pomer);
+      r.cena.textContent = `${zaKs}/ks`;
+      r.kg.textContent = g ? `${nasobCenu(zaKs, 1000 / g, vzdyHalere ? 2 : 0)}/kg` : "";
       r.tr.classList.toggle("is-aktivni", r === aktivni);
     }
   }

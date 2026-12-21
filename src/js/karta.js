@@ -67,6 +67,23 @@ function cisloCeny(text) {
   return m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
 }
 
+/** Cena v textu × koeficient, zapsaná jako Shoptet (199,50 Kč, 189 Kč; v měně s haléři vždy 2 místa). */
+export function nasobCenu(text, koef, desetiny = null) {
+  const m = String(text ?? "").match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
+  if (!m) return text;
+  const c = Math.round(cisloCeny(m[0]) * koef * 100) / 100;
+  const des = desetiny ?? (/,\d{2}\b/.test(text) || !Number.isInteger(c) ? 2 : 0);
+  return text.replace(m[0], new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des }).format(c));
+}
+
+/** Množstevní slevy Shoptetu na detailu (skrytá .quantity-discounts): [{ od, pomer }] vzestupně; [] když nejsou. */
+export function urovneSlev() {
+  return [...document.querySelectorAll(".p-detail .quantity-discounts .js-quantity-discounts__item")]
+    .map((e) => ({ od: Number(e.dataset.amount), pomer: Number(e.dataset.priceRatio) }))
+    .filter((u) => u.od > 0 && u.pomer > 0)
+    .sort((a, b) => a.od - b.od);
+}
+
 /**
  * Ceny variant pro přihlášeného zákazníka z HTML detailu: priceId → { cena, standard } (texty, „1 155 Kč“).
  * standard = standardní cena Shoptetu (z ní Shoptet počítá slevu – akce i nižší ceník, např. velkoobchod).
@@ -287,8 +304,21 @@ function vylepsiKartu(karta, produkt, rezimShoptet, moznosti = {}) {
         })()
       : { text: cenaText(v.cena), puvodni: v.cenaPuvodni > v.cena ? cenaText(v.cenaPuvodni) : null, sleva: v.cenaPuvodni > v.cena ? 1 - v.cena / v.cenaPuvodni : 0 };
     if (!prehled) return;
+    // detail a jeho lišta: v košíku je tolik kusů, že platí množstevní sleva → cena za 1 ks po slevě (jako v košíku)
+    const zaklad = prehled.text;
+    if (karta.matches(".ch-detail-nakup, .ch-detail-lista")) {
+      const ks = kosik().get(v.priceId)?.quantity ?? 0;
+      const pomer = urovneSlev().filter((u) => u.od <= ks).at(-1)?.pomer ?? 1;
+      if (pomer < 1) {
+        const puvodni = prehled.puvodni ?? zaklad;
+        prehled.text = nasobCenu(zaklad, pomer);
+        prehled.puvodni = puvodni;
+        prehled.sleva = 1 - cisloCeny(prehled.text) / cisloCeny(puvodni);
+      }
+    }
     const procent = Math.round(prehled.sleva * 100);
     const castka = el("span", "ch-nakup__castka", prehled.text);
+    castka.dataset.zaklad = zaklad; // cena za 1 ks bez množstevní slevy – z ní počítá tabulka slev
     if (prehled.puvodni && procent >= 1) {
       const stitek = el("span", "ch-nakup__sleva", `−${procent} %`);
       const puvodni = el("s", "ch-nakup__puvodni", prehled.puvodni);
