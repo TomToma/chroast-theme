@@ -222,17 +222,20 @@
   @media (min-width: 1024px) {
     body.blank-mode-css.in-krok-2 .cart-row { grid-template-columns: minmax(0, 1fr) 25.3125rem; column-gap: 3.5rem; }
     body.blank-mode-css.in-krok-2 .cart-row .cart-content > * { grid-column: 1; }
-    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .site-msg-custom { grid-column: 1 / -1; grid-row: 1; }
-    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .cart-header { grid-column: 1 / -1; grid-row: 2; }
-    /* rekapitulace vpravo přes všechny řádky (prázdné řádky navíc mají výšku 0, mezery řeší okraje) */
+    /* hláška a kroky nahoře přes obě kolony – přes order, ne pevný řádek: bez hlášky (informační pruh vypnutý) by
+       pevný 1. řádek zůstal volný a osobní údaje by do něj skočily nad kroky */
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .site-msg-custom { grid-column: 1 / -1; order: -2; }
+    body.blank-mode-css.in-krok-2 .cart-row .cart-content > .cart-header { grid-column: 1 / -1; order: -1; }
+    /* rekapitulace vpravo přes všechny řádky pod kroky (prázdné řádky navíc mají výšku 0, mezery řeší okraje) */
     body.blank-mode-css.in-krok-2 .cart-row .cart-content > .order-summary {
       grid-column: 2;
-      grid-row: 3 / span 20;
+      grid-row: 2 / span 20;
       position: sticky;
       top: calc(var(--hl-vyska, 5.5rem) + var(--space-l));
       align-self: start;
       margin-top: 3.5rem;
     }
+    body.blank-mode-css.in-krok-2 .cart-row:has(.cart-content > .site-msg-custom) .cart-content > .order-summary { grid-row: 3 / span 20; }
     body.blank-mode-css.in-krok-2 .co-contact-information { margin-top: 3.5rem; }
     body.blank-mode-css.in-krok-2 .next-step { justify-content: space-between; margin-top: 3rem; }
   }

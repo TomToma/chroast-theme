@@ -85,8 +85,33 @@
     letter-spacing: 0.01em;
     text-align: center;
     text-transform: uppercase;
-    -webkit-text-stroke: 0.2em var(--c-white);   /* Figma: černé písmo, silný bílý obrys (vně – paint-order) */
-    paint-order: stroke fill;
+    /* Figma: černé písmo, silný bílý obrys vně (0,1em). Ne -webkit-text-stroke: Chrome ho ve špičkách A/V/W
+       spojuje ostře (stroke-linejoin nebere) → nad písmeny trčely „výrůstky“. Prstenec stínů má rohy kulaté. */
+    text-shadow:
+      0.1em 0em 0 var(--c-white),
+      0.097em 0.026em 0 var(--c-white),
+      0.087em 0.05em 0 var(--c-white),
+      0.071em 0.071em 0 var(--c-white),
+      0.05em 0.087em 0 var(--c-white),
+      0.026em 0.097em 0 var(--c-white),
+      0.0em 0.1em 0 var(--c-white),
+      -0.026em 0.097em 0 var(--c-white),
+      -0.05em 0.087em 0 var(--c-white),
+      -0.071em 0.071em 0 var(--c-white),
+      -0.087em 0.05em 0 var(--c-white),
+      -0.097em 0.026em 0 var(--c-white),
+      -0.1em 0em 0 var(--c-white),
+      -0.097em -0.026em 0 var(--c-white),
+      -0.087em -0.05em 0 var(--c-white),
+      -0.071em -0.071em 0 var(--c-white),
+      -0.05em -0.087em 0 var(--c-white),
+      -0.026em -0.097em 0 var(--c-white),
+      0em -0.1em 0 var(--c-white),
+      0.026em -0.097em 0 var(--c-white),
+      0.05em -0.087em 0 var(--c-white),
+      0.071em -0.071em 0 var(--c-white),
+      0.087em -0.05em 0 var(--c-white),
+      0.097em -0.026em 0 var(--c-white);
   }
   /* dlaždice: 1.–3. bílé v jednom rámečku, další (předplatné, velkoobchod) samostatná skupina na žlutém */
   body.blank-mode-css .ch-hero__dlazdice {
