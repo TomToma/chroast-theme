@@ -18,12 +18,6 @@ import { rozbalovaciOtazky } from "./vypis.js";
 
 const PRIPRAVA = { espresso: "Espresso", filtr: "Filtr", kancelar: "Do automatu" };
 const CHUT = { "Sladké": "Sladká", "Ovocné": "Ovocná", "Exotické": "Exotická" };
-// společné pro všechny kávy (Figma: USP pod tlačítkem) – texty od klienta, měnit tady
-const USP = [
-  ["zrnko", "Pražíme v úterý a ve čtvrtek"],
-  ["balik", "Expedujeme následující pracovní den"],
-  ["doprava", "Od 750 Kč doprava zdarma"],
-];
 
 const el = (tag, className, text) => {
   const e = document.createElement(tag);
@@ -62,13 +56,11 @@ function udaje(produkt) {
   return dl.childElementCount ? dl : null;
 }
 
-function usp() {
-  const ul = el("ul", "ch-detail-usp");
-  for (const [ikona, text] of USP) {
-    const li = el("li", `ch-detail-usp__${ikona}`, text);
-    ul.append(li);
-  }
-  return ul;
+/** Výhody pod nákupem (Figma: USP pod tlačítkem) = bannery Konkurenční výhody s umístěním Stránka produktu (texty a ikony v adminu).
+ *  Shoptet je vypíše do .p-detail – do té doby skryté v CSS; jen u kávy (merch je v návrhu nemá). */
+function vyhody(za) {
+  const b = document.querySelector(".p-detail > .benefitBanner");
+  if (b) za.after(b);
 }
 
 const ocisti = (t) => t.replace(/[\s\u00a0]+/g, " ").trim();
@@ -589,7 +581,8 @@ async function vylepsiDetail() {
   // nákup: pseudo-karta pro nakupDetailu (struktura, kterou kód karty očekává)
   const koren = pseudoKarta("ch-detail-nakup");
 
-  info.prepend(hlava, koren, usp());
+  info.prepend(hlava, koren);
+  vyhody(koren);
   // pojistka jako u karet: ceny z mikrodat stránky (vypsal Shoptet teď) musí sedět s variants.json
   const cenyNaStrance = new Map();
   for (const o of document.querySelectorAll('.p-detail [itemprop="offers"]')) {

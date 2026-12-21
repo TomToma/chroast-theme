@@ -1,0 +1,105 @@
+@layer pages {
+  /* ── Hlavní stránka (Figma Homepage). Okraje jako patička: 16 mobil, gutter tablet, 80 desktop. ── */
+  body.blank-mode-css.type-index { --uvod-okraj: var(--space-m); }
+  @media (min-width: 768px) { body.blank-mode-css.type-index { --uvod-okraj: var(--gutter); } }
+  @media (min-width: 1200px) { body.blank-mode-css.type-index { --uvod-okraj: 5rem; } }
+
+  /* levý sloupec je na HP jen kvůli prvku Instagram (rozvržení dva sloupce) – fotky přesune uvod.js */
+  body.blank-mode-css.type-index .sidebar-left { display: none; }
+
+  /* plná šířka pozadí sekce bez vodorovného posuvníku */
+  body.blank-mode-css.type-index :is(.benefitBanner, .ch-instagram) {
+    box-shadow: 0 0 0 100vmax var(--sekce-pozadi);
+    clip-path: inset(0 -100vmax);
+    background: var(--sekce-pozadi);
+  }
+
+  /* ── modrý pruh výhod (banner Konkurenční výhody, umístění Úvodní stránka): mobil pod sebou, desktop v řadě ── */
+  body.blank-mode-css.type-index .benefitBanner {
+    --sekce-pozadi: var(--c-blue);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: var(--space-xl) var(--uvod-okraj);
+    font: var(--fw-bold) var(--fs-m) / 1.3 var(--font-heading);
+  }
+  body.blank-mode-css.type-index .benefitBanner__item { display: flex; align-items: center; gap: var(--space-l); }
+  body.blank-mode-css.type-index .benefitBanner__picture { flex: none; width: 2.5rem; }
+  body.blank-mode-css.type-index .benefitBanner__img { display: block; width: 2.5rem; height: 2.5rem; object-fit: contain; }
+  body.blank-mode-css.type-index .benefitBanner__title { display: none; } /* název banneru – text je v __data */
+  @media (min-width: 1024px) {
+    body.blank-mode-css.type-index .benefitBanner {
+      flex-direction: row;
+      justify-content: center;
+      gap: 4rem;
+      padding-block: 1.875rem;               /* pruh 104 */
+    }
+    body.blank-mode-css.type-index .benefitBanner__item { gap: var(--space-m); }
+  }
+
+  /* ── Sleduj nás na Instagramu: žlutá, nadpis + Dej nám follow; desktop 8 fotek v řadě (zaoblený pás), mobil 3×2 přes celou šířku ── */
+  body.blank-mode-css .ch-instagram {
+    --sekce-pozadi: var(--c-yellow);
+    display: grid;
+    gap: var(--space-xl);
+    padding: 3.5rem 0 3rem;
+  }
+  body.blank-mode-css .ch-instagram__hlava { display: contents; }
+  body.blank-mode-css .ch-instagram__nadpis {
+    margin: 0;
+    padding-inline: var(--uvod-okraj);
+    font-size: var(--fs-h2);
+    letter-spacing: var(--ls-h2);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  body.blank-mode-css .ch-instagram__follow {
+    order: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    margin-inline: var(--uvod-okraj);
+    padding: 0 var(--space-l);
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius-m);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: var(--fw-bold) var(--fs-m) / 1 var(--font-heading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  @media (hover: hover) {
+    body.blank-mode-css .ch-instagram__follow:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  body.blank-mode-css .ch-instagram__follow:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  body.blank-mode-css .ch-instagram__fotky {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+  }
+  body.blank-mode-css .ch-instagram__fotky li:nth-child(n + 7) { display: none; }
+  body.blank-mode-css .ch-instagram__fotky a { display: block; }
+  body.blank-mode-css .ch-instagram__fotky a:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+  body.blank-mode-css .ch-instagram__fotky img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  @media (min-width: 768px) {
+    body.blank-mode-css .ch-instagram {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding: 5rem var(--uvod-okraj);
+      max-width: var(--container-max);
+      margin-inline: auto;
+    }
+    body.blank-mode-css .ch-instagram__nadpis { padding: 0; }
+    body.blank-mode-css .ch-instagram__follow { order: 0; margin: 0; }
+    body.blank-mode-css .ch-instagram__fotky {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      border-radius: var(--radius-m);
+    }
+    body.blank-mode-css .ch-instagram__fotky li:nth-child(n + 7) { display: block; }
+  }
+}

@@ -166,38 +166,28 @@
     body.blank-mode-css .ch-detail-nakup :is(.ch-do-kosiku, .ch-pocet) { width: 10rem; margin-left: var(--space-l); } /* 160 */
   }
 
-  /* USP: mobil 3 sloupce (ikona nad textem, na středu), desktop pod sebou (ikona vlevo) */
-  body.blank-mode-css .ch-detail-usp {
+  /* výhody (bannery Konkurenční výhody → JS přesune pod nákup u kávy): mobil 3 sloupce (ikona nad textem, na středu),
+     desktop pod sebou (ikona vlevo). Na místě, kam je dá Shoptet (konec .p-detail), skryté. */
+  body.blank-mode-css .p-detail > .benefitBanner { display: none; }
+  body.blank-mode-css .p-info-wrapper .benefitBanner {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-m);
     margin: var(--space-xl) 0 0;
-    padding: 0;
-    list-style: none;
     font-size: var(--fs-m);
     line-height: 1.4;
     text-align: center;
   }
-  body.blank-mode-css .ch-detail-usp li::before {
-    content: "";
-    display: block;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin: 0 auto var(--space-xs);
-    background: var(--usp) center / contain no-repeat;
-  }
-  body.blank-mode-css .ch-detail-usp__zrnko { --usp: var(--usp-zrnko); }
-  body.blank-mode-css .ch-detail-usp__balik { --usp: var(--usp-balik); }
-  body.blank-mode-css .ch-detail-usp__doprava { --usp: var(--usp-doprava); }
+  body.blank-mode-css .p-info-wrapper .benefitBanner__img { display: block; width: 2.5rem; height: 2.5rem; margin: 0 auto var(--space-xs); object-fit: contain; }
+  body.blank-mode-css .p-info-wrapper .benefitBanner__title { display: none; } /* název banneru – text je v __data */
   @media (min-width: 1024px) {
-    body.blank-mode-css .ch-detail-usp {
+    body.blank-mode-css .p-info-wrapper .benefitBanner {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-s);
-      margin-top: var(--space-xl);
       text-align: left;
     }
-    body.blank-mode-css .ch-detail-usp li { display: flex; align-items: center; gap: var(--space-s); }
-    body.blank-mode-css .ch-detail-usp li::before { width: 2rem; height: 2rem; margin: 0; flex: none; }
+    body.blank-mode-css .p-info-wrapper .benefitBanner__item { display: flex; align-items: center; gap: var(--space-s); }
+    body.blank-mode-css .p-info-wrapper .benefitBanner__img { width: 2rem; height: 2rem; margin: 0; flex: none; }
   }
 
   /* ── galerie: [‹ tečky ›] pod fotkou; mobil šipky přes fotku ── */
