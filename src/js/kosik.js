@@ -65,6 +65,8 @@ async function radky() {
       if (chut) r.querySelector(".p-name")?.append(el("p", "ch-kos-chut", chut));
     }
     const gramaz = el("td", "ch-kos-gramaz", varianta?.label ?? varText);
+    const varSpan = odkaz?.querySelector(".main-link-variant"); // telefon: hmotnost pod názvem – stejný zápis jako sloupec („250 g“)
+    if (varSpan && varianta?.label) varSpan.textContent = varianta.label;
     // Kč/kg z ceny položky celkem ÷ počet kusů (Shoptet ji účtuje tomuto zákazníkovi – ceník, množstevní sleva);
     // „Cena za m. j.“ v košíku množstevní slevu nezahrnuje. Měrnou cenu Shoptet do košíku nevypisuje.
     const celkem = r.querySelector(".p-total .price-final")?.textContent.replace(/\s+/g, " ").trim() ?? "";

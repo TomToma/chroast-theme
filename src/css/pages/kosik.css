@@ -171,8 +171,8 @@
     grid-template-areas:
       "foto nazev nazev smazat"
       "foto pocet cena  cena"
-      "foto gramaz kg   kg";
-    grid-template-rows: auto auto minmax(1.25rem, auto);
+      "foto pocet kg    kg";
+    grid-template-rows: auto auto auto;
     align-items: center;
     gap: var(--space-xs) var(--space-s);
     padding-block: var(--space-m);
@@ -187,8 +187,8 @@
       "foto nazev nazev smazat"
       "foto pocet cena  cena"
       "foto pocet sleva sleva"
-      "foto gramaz kg   kg";
-    grid-template-rows: auto auto auto minmax(1.25rem, auto);
+      "foto pocet kg    kg";
+    grid-template-rows: auto auto auto auto;
   }
   body.blank-mode-css.in-kosik .cart-table .ch-kos-sleva { grid-area: sleva; justify-self: end; }
   body.blank-mode-css.in-kosik .ch-kos-sleva__stitek {
@@ -225,14 +225,25 @@
       padding-bottom: calc(var(--space-2xs) + var(--fs-ui-s) * 1.4);
     }
   }
-  body.blank-mode-css.in-kosik .cart-table tr[data-ch] .main-link-variant { display: none; } /* gramáž má vlastní sloupec */
+  /* hmotnost: telefon pod názvem (jako náhled košíku), desktop ve vlastním sloupci */
+  body.blank-mode-css.in-kosik .cart-table .main-link-variant {
+    display: block;
+    margin-top: var(--space-2xs);
+    font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
+    text-transform: none;
+  }
+  body.blank-mode-css.in-kosik .ch-kos-gramaz { display: none; }
+  @media (min-width: 768px) {
+    body.blank-mode-css.in-kosik .cart-table tr[data-ch] .main-link-variant { display: none; }
+    body.blank-mode-css.in-kosik .ch-kos-gramaz { display: block; }
+  }
   body.blank-mode-css.in-kosik .ch-kos-chut {
     margin: var(--space-2xs) 0 0;
     font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui);
   }
   body.blank-mode-css.in-kosik .cart-table .p-quantity { grid-area: pocet; }
   body.blank-mode-css.in-kosik .ch-kos-gramaz { grid-area: gramaz; }
-  body.blank-mode-css.in-kosik .ch-kos-kg { grid-area: kg; }
+  body.blank-mode-css.in-kosik .ch-kos-kg { grid-area: kg; justify-self: end; }
   body.blank-mode-css.in-kosik :is(.ch-kos-gramaz, .ch-kos-kg) { font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
   body.blank-mode-css.in-kosik .cart-table .p-total { display: contents; }
   body.blank-mode-css.in-kosik .cart-table .p-total > .price-final {
@@ -339,7 +350,7 @@
     body.blank-mode-css.in-kosik .cart-p-image img { width: 5rem; border-radius: 2px; }
     body.blank-mode-css.in-kosik .cart-table .p-name { align-self: center; }
     body.blank-mode-css.in-kosik .cart-table .p-total > form { align-self: center; justify-self: start; margin-left: -0.75rem; }
-    body.blank-mode-css.in-kosik :is(.ch-kos-gramaz, .ch-kos-kg) { font-size: var(--fs-ui-m); text-align: center; }
+    body.blank-mode-css.in-kosik :is(.ch-kos-gramaz, .ch-kos-kg) { justify-self: stretch; font-size: var(--fs-ui-m); text-align: center; }
   }
 
   /* ── pod položkami: kupón + doprava zdarma ── */
