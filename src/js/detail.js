@@ -555,15 +555,16 @@ function mnozstevniSlevy(koren) {
     const text = ocisti(nakup.querySelector(".ch-nakup__cena > span:last-child")?.textContent ?? "");
     const m = text.match(/\d(?:[\d\s\u00a0.]*\d)?(?:,\d+)?/);
     const zaklad = m ? Number(m[0].replace(/[\s\u00a0.]/g, "").replace(",", ".")) : 0;
-    box.hidden = !zaklad;
-    if (!zaklad) return;
-    const des = /,\d{2}\b/.test(text) ? 2 : 0;
-    const f = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des });
+    if (!zaklad) return; // cenu v režimu Shoptet (jiný ceník) karta doplní později – tabulka už stojí, ceny se jen dopíšou (bez posunu)
+    const vzdyHalere = /,\d{2}\b/.test(text); // €12,70 → vždy 2 místa; Kč jako Shoptet: 189 Kč, ale 199,50 Kč
     const ks = nakup.querySelector(".ch-pocet:not([hidden]) output")?.textContent;
     const pocet = Number(ks) || 1;
     const aktivni = radky.filter((r) => r.u.od <= pocet).at(-1);
     for (const r of radky) {
-      r.cena.textContent = `${text.replace(m[0], f.format(zaklad * r.u.pomer))} / ks`;
+      const c = Math.round(zaklad * r.u.pomer * 100) / 100;
+      const des = vzdyHalere || !Number.isInteger(c) ? 2 : 0;
+      const cislo = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: des, maximumFractionDigits: des }).format(c);
+      r.cena.textContent = `${text.replace(m[0], cislo)} / ks`;
       r.tr.classList.toggle("is-aktivni", r === aktivni);
     }
   }
