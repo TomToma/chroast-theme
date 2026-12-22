@@ -107,7 +107,7 @@
   body.blank-mode-css.in-krok-1 .payment-info .sublabel a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
   /* logo dopravce: všechna ve stejném čtverci jako Zásilkovna (uživatel 22. 12.) – 40 × 40, desktop 50 × 50, zaoblení 4.
      Rozměr předem (loga nemají width/height → bez posunu obsahu); obrázek se do čtverce vejde celý (contain).
-     Jemný obrys, aby bílý čtverec nesplynul s bílým řádkem. Loga mají být čtvercová (PPL: docs/internal/figma/doprava-ppl-ctverec-*.png). */
+     Jemný obrys, aby bílý čtverec nesplynul s bílým řádkem. Loga mají být čtvercová (PPL: docs/internal/figma/doprava-ppl-ctverec-modry-150.png, bez podtitulku kvůli ostrosti). */
   body.blank-mode-css.in-krok-1 .payment-logo { grid-area: logo; display: block; width: 2.5rem; height: 2.5rem; }
   body.blank-mode-css.in-krok-1 .payment-logo img {
     display: block;
