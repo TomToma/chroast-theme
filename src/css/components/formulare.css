@@ -58,14 +58,15 @@
   body.blank-mode-css .tooltip.top .tooltip-arrow { bottom: -0.375rem; margin-left: -0.375rem; border-top-color: var(--c-black); }
   body.blank-mode-css .tooltip.bottom .tooltip-arrow { top: -0.375rem; margin-left: -0.375rem; border-bottom-color: var(--c-black); }
 
-  /* ── zaškrtávátko (Komponenty → checkbox, export 17. 12.): 16 × 16, bílé, okraj Bluegray, zaoblení 2, zaškrtnuté = černá fajfka ── */
+  /* ── zaškrtávátko (Komponenty → checkbox, export 17. 12.): 16 × 16, bílé, zaoblení 2, zaškrtnuté = černá fajfka;
+     okraj Grey místo Bluegray z návrhu – Bluegray na bílé nebyl vidět (uživatel 22. 12.) ── */
   body.blank-mode-css:is(.ordering-process, .in-login, .in-registrace, .customer-page) .form-group:has(> input[type="checkbox"]) { flex-direction: row; align-items: flex-start; gap: var(--space-s); }
   body.blank-mode-css:is(.ordering-process, .in-login, .in-registrace, .customer-page) .form-group > input[type="checkbox"] {
     flex: none;
     width: 1rem;
     height: 1rem;
     margin: 0.1875rem 0 0;
-    border: 1.5px solid var(--c-bluegray);
+    border: 1.5px solid var(--c-grey);
     border-radius: 2px;
     background: var(--c-white) center / 0.75rem no-repeat;
     appearance: none;
