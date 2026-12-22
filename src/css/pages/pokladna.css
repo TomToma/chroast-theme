@@ -105,10 +105,18 @@
   body.blank-mode-css.in-krok-1 .payment-info > :is(.sublabel, .ch-popis) { display: block; margin-top: 0.125rem; font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
   body.blank-mode-css.in-krok-1 .payment-info .sublabel a { color: var(--c-black); text-decoration: underline; text-underline-offset: 0.15em; }
   body.blank-mode-css.in-krok-1 .payment-info .sublabel a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-  /* logo: výška předem – loga nemají rozměry (bez posunu obsahu); zaoblení 4 (uživatel 22. 12.).
-     Logo PPL je teď čtverec 50 × 50 s logem uprostřed (export z Figmy) → výška 40 / desktop 50, jinak by bylo nečitelně malé. */
-  body.blank-mode-css.in-krok-1 .payment-logo { grid-area: logo; display: flex; align-items: center; height: 2.5rem; }
-  body.blank-mode-css.in-krok-1 .payment-logo img { display: block; width: auto; max-width: 4.5rem; height: auto; max-height: 100%; border-radius: var(--radius-s); }
+  /* logo dopravce: všechna ve stejném čtverci jako Zásilkovna (uživatel 22. 12.) – 40 × 40, desktop 50 × 50, zaoblení 4.
+     Rozměr předem (loga nemají width/height → bez posunu obsahu); obrázek se do čtverce vejde celý (contain).
+     Jemný obrys, aby bílý čtverec nesplynul s bílým řádkem. Loga mají být čtvercová (PPL: docs/internal/figma/doprava-ppl-ctverec-*.png). */
+  body.blank-mode-css.in-krok-1 .payment-logo { grid-area: logo; display: block; width: 2.5rem; height: 2.5rem; }
+  body.blank-mode-css.in-krok-1 .payment-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-s);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
   body.blank-mode-css.in-krok-1 .payment-shipping-price {
     grid-area: cena;
     justify-self: end;
@@ -134,7 +142,7 @@
       min-height: 4.4375rem;                     /* 71 */
       padding: var(--space-l);
     }
-    body.blank-mode-css.in-krok-1 .payment-logo { justify-content: center; height: 3.125rem; }
+    body.blank-mode-css.in-krok-1 .payment-logo { justify-self: center; width: 3.125rem; height: 3.125rem; }
   }
 
   /* ── rekapitulace ── */
