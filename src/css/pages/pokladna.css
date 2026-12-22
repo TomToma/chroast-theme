@@ -105,8 +105,10 @@
   body.blank-mode-css.in-krok-1 .payment-info > :is(.sublabel, .ch-popis) { display: block; margin-top: 0.125rem; font: var(--fw-regular) var(--fs-ui-s) / 1.4 var(--font-ui); }
   body.blank-mode-css.in-krok-1 .payment-info .sublabel a { color: var(--c-black); text-decoration: underline; text-underline-offset: 0.15em; }
   body.blank-mode-css.in-krok-1 .payment-info .sublabel a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-  body.blank-mode-css.in-krok-1 .payment-logo { grid-area: logo; display: flex; align-items: center; height: 1.5rem; } /* výška předem – loga nemají rozměry (bez posunu obsahu) */
-  body.blank-mode-css.in-krok-1 .payment-logo img { display: block; width: auto; max-width: 3rem; height: auto; max-height: 100%; }
+  /* logo: výška předem – loga nemají rozměry (bez posunu obsahu); zaoblení 4 (uživatel 22. 12.).
+     Logo PPL je teď čtverec 50 × 50 s logem uprostřed (export z Figmy) → výška 40 / desktop 50, jinak by bylo nečitelně malé. */
+  body.blank-mode-css.in-krok-1 .payment-logo { grid-area: logo; display: flex; align-items: center; height: 2.5rem; }
+  body.blank-mode-css.in-krok-1 .payment-logo img { display: block; width: auto; max-width: 4.5rem; height: auto; max-height: 100%; border-radius: var(--radius-s); }
   body.blank-mode-css.in-krok-1 .payment-shipping-price {
     grid-area: cena;
     justify-self: end;
@@ -132,8 +134,7 @@
       min-height: 4.4375rem;                     /* 71 */
       padding: var(--space-l);
     }
-    body.blank-mode-css.in-krok-1 .payment-logo { justify-content: center; height: 2.0625rem; }
-    body.blank-mode-css.in-krok-1 .payment-logo img { max-width: 4.5rem; }
+    body.blank-mode-css.in-krok-1 .payment-logo { justify-content: center; height: 3.125rem; }
   }
 
   /* ── rekapitulace ── */
